@@ -36,8 +36,6 @@
 
   <!-- LINE LIFF SDK -->
   <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
-  <!-- QRCode.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
     body {
@@ -219,7 +217,7 @@
       <div id="dash-tab-pay" class="px-5 mt-5 flex-1 fade-in">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-slate-800">เลือกยอดที่ต้องการชำระ</h3>
-          <span class="text-xs text-slate-400">ล็อกยอดอัตโนมัติใน QR</span>
+          <span class="text-xs text-slate-400">ตรวจสลิปอัตโนมัติ</span>
         </div>
 
         <div id="payment-options-list" class="space-y-3"></div>
@@ -287,14 +285,14 @@
                 class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold py-4 px-5 rounded-2xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-between">
           <span class="flex items-center gap-2">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-            สร้าง QR ชำระเงิน
+            ไปหน้าชำระเงิน
           </span>
           <span id="btn-go-pay-amount" class="text-lg font-bold">฿0</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== VIEW 3: สร้าง QR ล็อกยอด + อัปโหลดสลิป (PAYMENT & SLIP) ==================== -->
+    <!-- ==================== VIEW 3: แสดงรูป QR ร้านค้า + อัปโหลดสลิป (PAYMENT & SLIP) ==================== -->
     <section id="view-payment" class="hidden flex-1 flex flex-col fade-in pb-10">
       <div class="bg-white px-4 py-3.5 border-b border-slate-100 flex items-center gap-3 sticky top-0 z-20">
         <button onclick="switchView('view-dashboard')" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 transition">
@@ -312,22 +310,34 @@
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs">QR</div>
               <div>
-                <p class="text-sm font-bold tracking-wide">THAI QR PAYMENT</p>
-                <p class="text-[11px] text-sky-200">พร้อมเพย์ (ล็อกจำนวนเงินอัตโนมัติ)</p>
+                <p class="text-sm font-bold tracking-wide">QR ชำระค่างวดร้านค้า</p>
+                <p class="text-[11px] text-sky-200">สบายโฟนบางแสน (Sbayfon)</p>
               </div>
             </div>
             <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-medium">
-              ล็อกยอด
+              กรอกยอดเอง
             </span>
           </div>
 
           <div class="p-5 flex flex-col items-center text-center">
-            <!-- ซ่อนตัวสร้าง QR ดิบไว้เพื่อนำมาวาดเป็นการ์ดรูปภาพเต็มใบ (รองรับกดค้างเซฟใน LINE iOS/Android 100%) -->
-            <div id="qrcode-container" class="hidden"></div>
+            <!-- แถบแจ้งยอดที่ต้องโอนตัวใหญ่ชัดเจน (ลูกค้ากรอกยอดนี้ในแอปธนาคาร) -->
+            <div class="w-full bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 mb-4">
+              <p class="text-xs font-medium text-emerald-800">ยอดที่ต้องโอน (<span id="pay-label-type">-</span>)</p>
+              <div class="flex items-center justify-center gap-2 mt-1">
+                <p id="pay-locked-amount" class="text-3xl font-bold text-emerald-700">฿0.00</p>
+                <button onclick="copyTransferAmount()" class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg transition shadow-sm">
+                  คัดลอกยอด
+                </button>
+              </div>
+              <p class="text-[11px] text-amber-700 font-medium mt-1">* กรุณากรอกยอดเงินให้ตรงตามจำนวนด้านบน</p>
+            </div>
 
-            <!-- การ์ดรูปภาพ QR ล็อกยอดเต็มใบ (กดค้างเพื่อบันทึกรูปได้ทันที) -->
-            <div class="w-full max-w-[290px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white relative">
-              <img id="qr-card-image" src="" alt="Thai QR Payment Card"
+            <!-- รูปภาพ QR ของร้าน Sbayfon (กดค้างเพื่อบันทึกรูปได้ทันที) -->
+            <div class="w-full max-w-[300px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white relative">
+              <img id="qr-card-image"
+                   src="https://img1.pic.in.th/images/352167E0-5D16-4CEA-8B67-EA6CE9DC31A9.jpg"
+                   alt="QR ชำระเงิน สบายโฟนบางแสน"
+                   onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=QR+Sbayfon'"
                    class="w-full h-auto block select-auto"
                    style="-webkit-touch-callout: default;">
             </div>
@@ -337,18 +347,13 @@
               <span>กดค้างที่รูป QR ด้านบนเพื่อบันทึก หรือแคปหน้าจอได้เลย</span>
             </div>
 
-            <div class="mt-3">
-              <p class="text-xs text-slate-500">ยอดที่ต้องชำระ (<span id="pay-label-type">-</span>)</p>
-              <p id="pay-locked-amount" class="text-3xl font-bold text-promptpay-dark mt-0.5">฿0.00</p>
-            </div>
-
             <div class="w-full mt-4 bg-slate-50 rounded-2xl p-3.5 text-left border border-slate-100 space-y-1.5">
               <div class="flex justify-between text-xs">
-                <span class="text-slate-500">ชื่อบัญชี:</span>
+                <span class="text-slate-500">ชื่อบัญชีร้านค้า:</span>
                 <span id="pay-account-name" class="font-semibold text-slate-800">-</span>
               </div>
               <div class="flex justify-between items-center text-xs">
-                <span class="text-slate-500">พร้อมเพย์:</span>
+                <span class="text-slate-500">รหัสอ้างอิงร้านค้า:</span>
                 <div class="flex items-center gap-2">
                   <span id="pay-promptpay-id" class="font-semibold text-slate-800 font-mono">-</span>
                   <button onclick="copyPromptPay()" class="text-emerald-600 hover:text-emerald-700 font-medium bg-emerald-50 px-2 py-0.5 rounded-md">
@@ -358,7 +363,7 @@
               </div>
             </div>
 
-            <!-- ปุ่มบันทึกรูป QR และปุ่มขยายเต็มจอ (แก้ปัญหาโหลดรูปไม่ติดใน LINE iOS) -->
+            <!-- ปุ่มบันทึกรูป QR และปุ่มขยายเต็มจอ -->
             <div class="w-full mt-4 grid grid-cols-2 gap-2.5">
               <button onclick="downloadQRCode()" class="py-3 px-3 rounded-2xl bg-promptpay-dark hover:bg-promptpay-light active:scale-[0.98] text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -375,7 +380,7 @@
               <p class="font-semibold text-emerald-800">วิธีชำระเงินผ่านแอปธนาคาร (ฟรีค่าธรรมเนียม):</p>
               <p>1. กดค้างที่รูป QR เพื่อบันทึก (หรือกดปุ่มบันทึกรูป / แคปหน้าจอ)</p>
               <p>2. เปิดแอปธนาคารของท่าน → เลือก <b>สแกนจ่าย</b> → เลือกรูป QR จากอัลบั้ม</p>
-              <p>3. กดยืนยันโอน (ยอดเงินจะถูกล็อกให้อัตโนมัติ) แล้วนำสลิปมาแนบด้านล่าง</p>
+              <p>3. กรอกยอดเงินตามที่แจ้งด้านบน แล้วนำสลิปมาแนบส่งตรวจด้านล่าง</p>
             </div>
           </div>
         </div>
@@ -492,6 +497,9 @@
       // URL ของ Google Apps Script Web App
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec",
 
+      // ลิงก์รูปภาพ QR Code รับชำระเงินของร้าน
+      QR_IMAGE_URL: "https://img1.pic.in.th/images/352167E0-5D16-4CEA-8B67-EA6CE9DC31A9.jpg",
+
       // ข้อมูลปลายทางรับเงินของร้าน (Biller ID ธนาคารกรุงเทพ Merchant Pro และชื่อร้าน)
       PROMPTPAY_ID: "006001031300529",
       ACCOUNT_NAME: "Sbayfon (สบายโฟนบางแสน)"
@@ -510,7 +518,7 @@
       paymentOptions: [],
       selectedOption: null,
       customAmount: "",
-      qrCardDataUrl: null,
+      qrCardDataUrl: CONFIG.QR_IMAGE_URL,
       slipBase64: null,
       slipMimeType: "image/jpeg"
     };
@@ -529,852 +537,7 @@
 
     /**
      * =========================================================================
-     * 2. เริ่มต้นการทำงาน (INITIALIZATION) - แยกตรวจ LIFF กับ Firebase ชัดเจน
-     * =========================================================================
-     */
-    window.addEventListener("DOMContentLoaded", async () => {
-      const cleanLiffId = String(CONFIG.LIFF_ID || "")
-        .replace(/^https?:\/\/liff\.line\.me\//i, "")
-        .trim();
-
-      if (!cleanLiffId || cleanLiffId === "YOUR_LIFF_ID_HERE") {
-        showLoadingError(
-          "ยังไม่ได้ตั้งค่า LIFF_ID",
-          "กรุณาแก้ค่า LIFF_ID ในตัวแปร CONFIG ของไฟล์ index.html เป็นรหัสจริง เช่น 2001234567-AbCdEfGh"
-        );
-        return;
-      }
-
-      // ขั้นที่ 1: เชื่อมต่อ LINE LIFF
-      try {
-        setLoadingText("กำลังเชื่อมต่อ LINE LIFF...");
-        await liff.init({ liffId: cleanLiffId });
-
-        if (!liff.isLoggedIn()) {
-          liff.login();
-          return;
-        }
-
-        const profile = await liff.getProfile();
-        state.lineUser = {
-          userId: profile.userId,
-          displayName: profile.displayName,
-          pictureUrl: profile.pictureUrl || "https://placehold.co/96x96/06C755/ffffff?text=LINE"
-        };
-      } catch (err) {
-        console.error("LINE LIFF Error:", err);
-        showLoadingError(
-          "เชื่อมต่อ LINE LIFF ไม่สำเร็จ",
-          `[LIFF] ${err.code ? err.code + ": " : ""}${err.message || err}`
-        );
-        return;
-      }
-
-      // ขั้นที่ 2: เชื่อมต่อ Firebase
-      try {
-        if (!CONFIG.FIREBASE_URL || CONFIG.FIREBASE_URL.includes("YOUR-PROJECT-ID")) {
-          showLoadingError(
-            "เชื่อมต่อ LINE สำเร็จ! (รอตั้งค่า Firebase)",
-            `ดึงโปรไฟล์ LINE คุณ "${state.lineUser.displayName}" สำเร็จแล้ว แต่ยังไม่ได้ใส่ FIREBASE_URL จริงในไฟล์ index.html`
-          );
-          return;
-        }
-
-        await checkUserBinding();
-      } catch (err) {
-        console.error("Firebase Error:", err);
-        showLoadingError(
-          "เชื่อมต่อฐานข้อมูล Firebase ไม่สำเร็จ",
-          `[Firebase] ${err.message || err} (ตรวจสอบ FIREBASE_URL และ Rules ของ Realtime Database)`
-        );
-      }
-    });
-
-    async function checkUserBinding() {
-      setLoadingText("กำลังตรวจสอบข้อมูลบัญชีลูกค้า...");
-      const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
-      const bindRes = await fetch(`${baseUrl}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`);
-      if (!bindRes.ok) {
-        throw new Error(`HTTP ${bindRes.status} - ตรวจสอบสิทธิ์ (Rules) หรือ URL ของ Firebase`);
-      }
-      const bindData = await bindRes.json();
-
-      if (bindData && bindData.deviceCode) {
-        state.deviceCode = String(bindData.deviceCode);
-        await fetchContractAndRender(state.deviceCode);
-      } else {
-        renderBindView();
-      }
-    }
-
-    async function fetchContractAndRender(deviceCode) {
-      setLoadingText("กำลังโหลดข้อมูลค่างวดและประวัติ...");
-      const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
-      const res = await fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`);
-      const contract = await res.json();
-
-      if (!contract) {
-        showToast("ไม่พบข้อมูลสัญญารหัส " + deviceCode + " กรุณาติดต่อแอดมิน", "error");
-        renderBindView();
-        return;
-      }
-
-      state.contract = contract;
-      await loadPaymentHistory(deviceCode);
-      renderDashboard();
-    }
-
-    async function loadPaymentHistory(deviceCode) {
-      try {
-        const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/paymentHistory/${encodeURIComponent(deviceCode)}.json`);
-        const rawData = await res.json();
-
-        let records = [];
-        if (Array.isArray(rawData)) {
-          records = rawData.filter(Boolean);
-        } else if (rawData && typeof rawData === "object") {
-          records = Object.entries(rawData).map(([key, val]) => ({ id: key, ...val }));
-        } else if (state.contract && Array.isArray(state.contract.history)) {
-          records = state.contract.history.filter(Boolean);
-        }
-
-        records.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
-        state.paymentHistory = records;
-      } catch (err) {
-        console.error("Load History Error:", err);
-        state.paymentHistory = [];
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 3. ฟังก์ชันผูกบัญชีลูกค้า (ACCOUNT BINDING)
-     * =========================================================================
-     */
-    function renderBindView() {
-      document.getElementById("bind-avatar").src = state.lineUser.pictureUrl;
-      document.getElementById("bind-line-name").textContent = state.lineUser.displayName;
-      switchView("view-bind");
-    }
-
-    async function handleBindAccount() {
-      const deviceCode = document.getElementById("input-device-code").value.trim();
-      const phoneInput = document.getElementById("input-phone").value.replace(/\D/g, "");
-
-      if (!deviceCode || phoneInput.length < 9) {
-        showToast("กรุณากรอกรหัสเครื่องและเบอร์โทรศัพท์ให้ครบถ้วน", "error");
-        return;
-      }
-
-      const btn = document.getElementById("btn-bind-submit");
-      btn.disabled = true;
-      btn.innerHTML = `<span class="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> กำลังตรวจสอบ...`;
-
-      try {
-        const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`);
-        const contract = await res.json();
-
-        if (!contract) {
-          showToast("ไม่พบรหัสเครื่อง " + deviceCode + " ในระบบ", "error");
-          return;
-        }
-
-        const savedPhone = String(contract.phone || "").replace(/\D/g, "");
-        if (savedPhone !== phoneInput) {
-          showToast("เบอร์โทรศัพท์ไม่ตรงกับข้อมูลในสัญญา", "error");
-          return;
-        }
-
-        const nowIso = new Date().toISOString();
-        await Promise.all([
-          fetch(`${baseUrl}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ deviceCode, boundAt: nowIso })
-          }),
-          fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ lineUserId: state.lineUser.userId })
-          })
-        ]);
-
-        state.deviceCode = deviceCode;
-        state.contract = contract;
-        await loadPaymentHistory(deviceCode);
-        showToast("ผูกบัญชีสำเร็จ! ยินดีต้อนรับ", "success");
-        renderDashboard();
-      } catch (err) {
-        console.error(err);
-        showToast("ไม่สามารถเชื่อมต่อฐานข้อมูลได้ กรุณาลองใหม่", "error");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>ยืนยันและผูกบัญชี</span><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 4. แสดงข้อมูลสัญญาและตัวเลือกยอดชำระ (DASHBOARD)
-     * =========================================================================
-     */
-    function renderDashboard() {
-      const c = state.contract;
-      const totalInst = Number(c.totalInstallments || 0);
-      const paidInst = Number(c.paidInstallments || 0);
-      const nextInst = Math.min(paidInst + 1, totalInst || paidInst + 1);
-      const instAmt = Number(c.installmentAmount || 0);
-      const overdueAmt = Number(c.overdueAmount || 0);
-      const payoffAmt = Number(c.payoffAmount || 0);
-
-      document.getElementById("dash-avatar").src = state.lineUser.pictureUrl;
-      document.getElementById("dash-customer-name").textContent = c.customerName || state.lineUser.displayName;
-      document.getElementById("dash-device-code").textContent = state.deviceCode;
-      document.getElementById("dash-current-inst").textContent = nextInst;
-      document.getElementById("dash-paid-inst").textContent = paidInst;
-      document.getElementById("dash-total-inst").textContent = totalInst;
-
-      const percent = totalInst > 0 ? Math.min(100, Math.round((paidInst / totalInst) * 100)) : 0;
-      document.getElementById("dash-progress-bar").style.width = `${percent}%`;
-
-      const badge = document.getElementById("dash-status-badge");
-      if (overdueAmt > 0) {
-        badge.textContent = "มียอดค้างชำระ";
-        badge.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-rose-500/20 text-rose-300 border border-rose-400/30";
-      } else {
-        badge.textContent = "สถานะปกติ";
-        badge.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
-      }
-
-      document.getElementById("card-installment").textContent = formatTHB(instAmt);
-      document.getElementById("card-overdue").textContent = formatTHB(overdueAmt);
-      document.getElementById("card-payoff").textContent = formatTHB(payoffAmt);
-
-      const options = [];
-
-      if (instAmt > 0) {
-        options.push({
-          id: "INSTALLMENT",
-          title: `ชำระค่างวดปกติ (งวดที่ ${nextInst})`,
-          subtitle: "ชำระค่างวด 1 งวดตามปกติ",
-          installmentLabel: `${nextInst}`,
-          amount: instAmt,
-          badge: "แนะนำ",
-          badgeColor: "bg-emerald-100 text-emerald-700"
-        });
-      }
-
-      if (overdueAmt > 0) {
-        const overdueCount = instAmt > 0 ? Math.max(1, Math.round(overdueAmt / instAmt)) : 1;
-        const endInst = Math.min(nextInst + overdueCount, totalInst || nextInst + overdueCount);
-        const rangeLabel = endInst > nextInst ? `${nextInst}-${endInst}` : `${nextInst}`;
-
-        options.push({
-          id: "OVERDUE_PLUS_CURRENT",
-          title: `ชำระยอดค้าง + งวดปัจจุบัน (งวดที่ ${rangeLabel})`,
-          subtitle: `รวมยอดค้าง ${formatTHB(overdueAmt)} + ค่างวด ${formatTHB(instAmt)}`,
-          installmentLabel: rangeLabel,
-          amount: overdueAmt + instAmt,
-          badge: "เคลียร์ยอดค้าง",
-          badgeColor: "bg-rose-100 text-rose-700"
-        });
-      }
-
-      if (payoffAmt > 0) {
-        const payoffLabel = totalInst > nextInst ? `${nextInst}-${totalInst}` : "ปิดยอด";
-        options.push({
-          id: "PAYOFF",
-          title: "ชำระปิดบัญชีทั้งหมด",
-          subtitle: `ปิดยอดคงเหลือทั้งหมด (งวดที่ ${payoffLabel})`,
-          installmentLabel: payoffLabel,
-          amount: payoffAmt,
-          badge: "ปิดสัญญา",
-          badgeColor: "bg-blue-100 text-blue-700"
-        });
-      }
-
-      options.push({
-        id: "CUSTOM",
-        title: "ระบุจำนวนเงินเอง",
-        subtitle: `ชำระบางส่วนหรือกำหนดยอดเอง (งวดที่ ${nextInst})`,
-        installmentLabel: `${nextInst}`,
-        amount: Number(state.customAmount) || 0,
-        badge: "กำหนดเอง",
-        badgeColor: "bg-slate-200 text-slate-700"
-      });
-
-      state.paymentOptions = options;
-      state.selectedOption = options[0] || null;
-      renderPaymentOptions();
-      renderSchedule();
-      renderPaymentHistory();
-      switchDashTab(state.activeDashTab || "pay");
-      switchView("view-dashboard");
-    }
-
-    function switchDashTab(tabName) {
-      state.activeDashTab = tabName;
-      const tabPay = document.getElementById("dash-tab-pay");
-      const tabSchedule = document.getElementById("dash-tab-schedule");
-      const tabHistory = document.getElementById("dash-tab-history");
-      const btnPay = document.getElementById("tab-btn-pay");
-      const btnSchedule = document.getElementById("tab-btn-schedule");
-      const btnHistory = document.getElementById("tab-btn-history");
-      const stickyBar = document.getElementById("sticky-pay-bar");
-
-      const activeClass = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1";
-      const inactiveClass = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1";
-
-      tabPay.classList.toggle("hidden", tabName !== "pay");
-      tabSchedule.classList.toggle("hidden", tabName !== "schedule");
-      tabHistory.classList.toggle("hidden", tabName !== "history");
-      stickyBar.classList.toggle("hidden", tabName !== "pay");
-
-      btnPay.className = tabName === "pay" ? activeClass : inactiveClass;
-      btnSchedule.className = tabName === "schedule" ? activeClass : inactiveClass;
-      btnHistory.className = tabName === "history" ? activeClass : inactiveClass;
-    }
-
-    async function refreshPaymentHistory() {
-      if (!state.deviceCode) return;
-      showToast("กำลังอัปเดตประวัติการชำระ...", "info");
-      await loadPaymentHistory(state.deviceCode);
-      renderSchedule();
-      renderPaymentHistory();
-      showToast("อัปเดตข้อมูลล่าสุดแล้ว", "success");
-    }
-
-    /**
-     * =========================================================================
-     * 4.5 คำนวณตารางวันครบกำหนดชำระ (วันที่ซื้อ + เพิ่มทีละ 1 เดือน)
-     *     และตรวจสอบว่าเดือนไหน ชำระครบ / ชำระไม่ครบ / ยังไม่ชำระ / เกินกำหนด
-     * =========================================================================
-     */
-    function parsePurchaseDate(dateStr) {
-      if (!dateStr) return null;
-      const thaiDigits = "๐๑๒๓๔๕๖๗๘๙";
-      const str = String(dateStr)
-        .replace(/[๐-๙]/g, ch => thaiDigits.indexOf(ch))
-        .replace(/\s+/g, " ")
-        .trim();
-
-      const thaiMonths = {
-        "มกราคม": 0, "ม.ค.": 0, "ม.ค": 0, "มค": 0,
-        "กุมภาพันธ์": 1, "ก.พ.": 1, "ก.พ": 1, "กพ": 1,
-        "มีนาคม": 2, "มี.ค.": 2, "มี.ค": 2, "มีค": 2,
-        "เมษายน": 3, "เม.ย.": 3, "เม.ย": 3, "เมย": 3,
-        "พฤษภาคม": 4, "พ.ค.": 4, "พ.ค": 4, "พค": 4,
-        "มิถุนายน": 5, "มิ.ย.": 5, "มิ.ย": 5, "มิย": 5,
-        "กรกฎาคม": 6, "ก.ค.": 6, "ก.ค": 6, "กค": 6,
-        "สิงหาคม": 7, "ส.ค.": 7, "ส.ค": 7, "สค": 7,
-        "กันยายน": 8, "ก.ย.": 8, "ก.ย": 8, "กย": 8,
-        "ตุลาคม": 9, "ต.ค.": 9, "ต.ค": 9, "ตค": 9,
-        "พฤศจิกายน": 10, "พ.ย.": 10, "พ.ย": 10, "พย": 10,
-        "ธันวาคม": 11, "ธ.ค.": 11, "ธ.ค": 11, "ธค": 11
-      };
-
-      const thaiMatch = str.match(/(\d{1,2})\s*([\u0E00-\u0E7F\.]+)\s*(\d{2,4})/);
-      if (thaiMatch) {
-        const day = parseInt(thaiMatch[1], 10);
-        const monthKey = thaiMatch[2].trim();
-        let year = parseInt(thaiMatch[3], 10);
-        if (year < 100) year += (year >= 50 ? 2500 : 2000);
-        if (year > 2400) year -= 543;
-        if (thaiMonths[monthKey] !== undefined) {
-          return new Date(year, thaiMonths[monthKey], day);
-        }
-      }
-
-      const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
-      if (isoMatch) {
-        let year = parseInt(isoMatch[1], 10);
-        const month = parseInt(isoMatch[2], 10) - 1;
-        const day = parseInt(isoMatch[3], 10);
-        if (year > 2400) year -= 543;
-        return new Date(year, month, day);
-      }
-
-      const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if (slashMatch) {
-        let p1 = parseInt(slashMatch[1], 10);
-        let p2 = parseInt(slashMatch[2], 10);
-        let year = parseInt(slashMatch[3], 10);
-        if (year < 100) year += (year >= 50 ? 2500 : 2000);
-        if (year > 2400) year -= 543;
-
-        let day = p1;
-        let month = p2 - 1;
-        if (p2 > 12 && p1 <= 12) {
-          month = p1 - 1;
-          day = p2;
-        }
-        return new Date(year, month, day);
-      }
-
-      const d = new Date(str);
-      return isNaN(d.getTime()) ? null : d;
-    }
-
-    function addMonthsKeepDay(baseDate, monthsToAdd, overrideDay) {
-      const targetYear = baseDate.getFullYear();
-      const targetMonth = baseDate.getMonth() + monthsToAdd;
-      const desiredDay = overrideDay > 0 ? overrideDay : baseDate.getDate();
-      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
-      return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
-    }
-
-    function formatThaiShortDate(dateObj) {
-      if (!dateObj || isNaN(dateObj.getTime())) return "-";
-      return dateObj.toLocaleDateString("th-TH", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-    }
-
-    function buildInstallmentSchedule() {
-      const c = state.contract || {};
-      const totalInst = Number(c.totalInstallments || 0);
-      const paidInst = Number(c.paidInstallments || 0);
-      const instAmt = Number(c.installmentAmount || 0);
-      const baseDate = parsePurchaseDate(c.purchaseDate);
-      const dueDayNum = parseInt(c.dueDay, 10) || (baseDate ? baseDate.getDate() : 0);
-
-      const paidMap = {};
-      const pendingMap = {};
-
-      (state.paymentHistory || []).forEach(item => {
-        const status = (item.status || "APPROVED").toUpperCase();
-        if (status === "REJECTED") return;
-
-        const amt = Number(item.amount || item.slipAmount || item.expectedAmount || 0);
-        if (amt <= 0) return;
-
-        const rawInst = String(item.installmentNo || "").trim();
-        const rangeMatch = rawInst.match(/(\d+)\s*-\s*(\d+)/);
-        const singleMatch = rawInst.match(/(\d+)/);
-
-        if (rangeMatch) {
-          const start = parseInt(rangeMatch[1], 10);
-          const end = parseInt(rangeMatch[2], 10);
-          let remain = amt;
-          for (let n = start; n <= end; n++) {
-            const share = n === end ? remain : Math.min(remain, instAmt || remain);
-            if (status === "PENDING_ADMIN") pendingMap[n] = (pendingMap[n] || 0) + share;
-            else paidMap[n] = (paidMap[n] || 0) + share;
-            remain = Math.max(0, remain - share);
-          }
-        } else if (singleMatch) {
-          const n = parseInt(singleMatch[1], 10);
-          if (status === "PENDING_ADMIN") pendingMap[n] = (pendingMap[n] || 0) + amt;
-          else paidMap[n] = (paidMap[n] || 0) + amt;
-        }
-      });
-
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-
-      const items = [];
-      for (let i = 1; i <= totalInst; i++) {
-        const dueDate = baseDate ? addMonthsKeepDay(baseDate, i, dueDayNum) : null;
-        let paidAmount = paidMap[i] || 0;
-        const pendingAmount = pendingMap[i] || 0;
-
-        if (i <= paidInst && paidAmount < instAmt) {
-          paidAmount = instAmt;
-        }
-
-        const remaining = Math.max(0, instAmt - paidAmount);
-        let status = "UPCOMING";
-
-        if (instAmt > 0 && remaining <= 0.01) {
-          status = "PAID";
-        } else if (paidAmount > 0 && remaining > 0.01) {
-          status = "PARTIAL";
-        } else if (dueDate) {
-          const diffDays = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-          if (diffDays < 0) status = "OVERDUE";
-          else if (diffDays <= 7) status = "DUE_SOON";
-          else status = "UPCOMING";
-        } else {
-          status = "UPCOMING";
-        }
-
-        items.push({
-          installmentNo: i,
-          dueDate,
-          expectedAmount: instAmt,
-          paidAmount,
-          pendingAmount,
-          remaining,
-          status
-        });
-      }
-
-      return { baseDate, dueDayNum, items };
-    }
-
-    function renderSchedule() {
-      const c = state.contract || {};
-      const listEl = document.getElementById("schedule-list");
-      const infoEl = document.getElementById("schedule-purchase-info");
-      const nextDueRow = document.getElementById("dash-next-due-row");
-      const nextDueText = document.getElementById("dash-next-due-text");
-      const alertBadge = document.getElementById("tab-schedule-alert");
-
-      const { baseDate, dueDayNum, items } = buildInstallmentSchedule();
-
-      if (baseDate) {
-        infoEl.textContent = `วันที่ซื้อ ${formatThaiShortDate(baseDate)} • ครบกำหนดทุกวันที่ ${dueDayNum}`;
-      } else {
-        infoEl.textContent = dueDayNum ? `ครบกำหนดชำระทุกวันที่ ${dueDayNum} ของเดือน` : "ไม่พบข้อมูลวันที่ซื้อในสัญญา";
-      }
-
-      let paidCount = 0;
-      let partialCount = 0;
-      let overdueOrUnpaidCount = 0;
-      let alertCount = 0;
-      let nextUnpaidItem = null;
-
-      items.forEach(item => {
-        if (item.status === "PAID") {
-          paidCount++;
-        } else if (item.status === "PARTIAL") {
-          partialCount++;
-          alertCount++;
-          if (!nextUnpaidItem) nextUnpaidItem = item;
-        } else {
-          overdueOrUnpaidCount++;
-          if (item.status === "OVERDUE") alertCount++;
-          if (!nextUnpaidItem) nextUnpaidItem = item;
-        }
-      });
-
-      document.getElementById("sch-count-paid").textContent = `${paidCount} งวด`;
-      document.getElementById("sch-count-partial").textContent = `${partialCount} งวด`;
-      document.getElementById("sch-count-unpaid").textContent = `${overdueOrUnpaidCount} งวด`;
-
-      if (alertCount > 0) {
-        alertBadge.textContent = alertCount;
-        alertBadge.classList.remove("hidden");
-      } else {
-        alertBadge.classList.add("hidden");
-      }
-
-      if (nextUnpaidItem && nextUnpaidItem.dueDate) {
-        nextDueRow.classList.remove("hidden");
-        const label = nextUnpaidItem.status === "OVERDUE"
-          ? `งวดที่ ${nextUnpaidItem.installmentNo} (${formatThaiShortDate(nextUnpaidItem.dueDate)} • เกินกำหนด)`
-          : nextUnpaidItem.status === "PARTIAL"
-            ? `งวดที่ ${nextUnpaidItem.installmentNo} (ชำระไม่ครบ ขาด ${formatTHB(nextUnpaidItem.remaining)})`
-            : `งวดที่ ${nextUnpaidItem.installmentNo} • ${formatThaiShortDate(nextUnpaidItem.dueDate)}`;
-        nextDueText.textContent = label;
-        nextDueText.className = nextUnpaidItem.status === "OVERDUE"
-          ? "font-semibold text-rose-300"
-          : nextUnpaidItem.status === "PARTIAL"
-            ? "font-semibold text-amber-300"
-            : "font-semibold text-emerald-300";
-      } else if (dueDayNum > 0) {
-        nextDueRow.classList.remove("hidden");
-        const instNum = nextUnpaidItem ? nextUnpaidItem.installmentNo : (Number(c.paidInstallments || 0) + 1);
-        nextDueText.textContent = `งวดที่ ${instNum} • ชำระทุกวันที่ ${dueDayNum} ของเดือน`;
-        nextDueText.className = "font-semibold text-emerald-300";
-      } else {
-        nextDueRow.classList.add("hidden");
-      }
-
-      if (items.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
-            <p class="text-sm font-semibold text-slate-700">ยังไม่มีข้อมูลตารางงวดชำระ</p>
-            <p class="text-xs text-slate-400 mt-1">กรุณาติดต่อแอดมินหากข้อมูลสัญญาไม่ครบถ้วน</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = items.map(item => {
-        const dueLabel = item.dueDate ? formatThaiShortDate(item.dueDate) : `งวดที่ ${item.installmentNo}`;
-        const monthYear = item.dueDate
-          ? item.dueDate.toLocaleDateString("th-TH", { month: "long", year: "numeric" })
-          : `งวดที่ ${item.installmentNo}`;
-
-        let badgeHtml = "";
-        let borderClass = "border-slate-100";
-        let iconClass = "bg-slate-100 text-slate-600";
-        let subText = `ครบกำหนด ${dueLabel}`;
-        let actionBtn = "";
-
-        if (item.status === "PAID") {
-          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ชำระครบแล้ว</span>`;
-          iconClass = "bg-emerald-50 text-emerald-600";
-          subText = `ครบกำหนด ${dueLabel} • จ่ายแล้ว ${formatTHB(item.paidAmount)}`;
-        } else if (item.status === "PARTIAL") {
-          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">ชำระไม่ครบ</span>`;
-          borderClass = "border-amber-200 bg-amber-50/30";
-          iconClass = "bg-amber-100 text-amber-700";
-          subText = `ครบกำหนด ${dueLabel} • จ่ายแล้ว ${formatTHB(item.paidAmount)} / ${formatTHB(item.expectedAmount)}`;
-          actionBtn = `
-            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระส่วนที่เหลืองวดที่ ${item.installmentNo}')"
-                    class="mt-2 w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
-              ชำระส่วนที่เหลือ ${formatTHB(item.remaining)}
-            </button>
-          `;
-        } else if (item.status === "OVERDUE") {
-          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">ยังไม่ชำระ (เกินกำหนด)</span>`;
-          borderClass = "border-rose-200 bg-rose-50/30";
-          iconClass = "bg-rose-100 text-rose-600";
-          actionBtn = `
-            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระค่างวดที่ ${item.installmentNo}')"
-                    class="mt-2 w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
-              ชำระงวดนี้ ${formatTHB(item.remaining)}
-            </button>
-          `;
-        } else if (item.status === "DUE_SOON") {
-          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">ถึงกำหนดชำระ</span>`;
-          borderClass = "border-blue-200 bg-blue-50/20";
-          iconClass = "bg-blue-100 text-blue-700";
-          actionBtn = `
-            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระค่างวดที่ ${item.installmentNo}')"
-                    class="mt-2 w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
-              ชำระงวดนี้ ${formatTHB(item.remaining)}
-            </button>
-          `;
-        } else {
-          badgeHtml = `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">ยังไม่ชำระ</span>`;
-        }
-
-        const pendingTag = item.pendingAmount > 0
-          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">รอตรวจ ${formatTHB(item.pendingAmount)}</span>`
-          : "";
-
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border ${borderClass} shadow-sm">
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl ${iconClass} flex items-center justify-center shrink-0 font-bold text-xs">
-                  ง.${item.installmentNo}
-                </div>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <p class="text-sm font-semibold text-slate-800">${monthYear}</p>
-                    ${badgeHtml}
-                    ${pendingTag}
-                  </div>
-                  <p class="text-xs text-slate-500 mt-0.5">${subText}</p>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                ${
-                  item.status === "PARTIAL"
-                    ? `<p class="text-[10px] text-amber-600 font-medium">ขาดอีก</p><p class="text-base font-bold text-amber-600">${formatTHB(item.remaining)}</p>`
-                    : `<p class="text-base font-bold ${item.status === "PAID" ? "text-emerald-600" : item.status === "OVERDUE" ? "text-rose-600" : "text-slate-800"}">${formatTHB(item.expectedAmount)}</p>`
-                }
-              </div>
-            </div>
-            ${actionBtn}
-          </div>
-        `;
-      }).join("");
-    }
-
-    function payInstallmentFromSchedule(installmentNo, amount, title) {
-      if (!amount || amount <= 0) return;
-      state.selectedOption = {
-        id: "INSTALLMENT",
-        title: title || `ชำระค่างวดที่ ${installmentNo}`,
-        installmentLabel: String(installmentNo),
-        amount: Math.round(amount * 100) / 100
-      };
-      openPaymentView();
-    }
-
-    function renderPaymentHistory() {
-      const listEl = document.getElementById("history-list");
-      const countBadge = document.getElementById("tab-history-count");
-      const totalPaidEl = document.getElementById("history-total-paid");
-      const totalCountEl = document.getElementById("history-total-count");
-
-      const records = state.paymentHistory || [];
-      countBadge.textContent = records.length;
-
-      const approvedTotal = records.reduce((sum, item) => {
-        const st = (item.status || "APPROVED").toUpperCase();
-        return st === "APPROVED" ? sum + Number(item.amount || item.slipAmount || 0) : sum;
-      }, 0);
-
-      totalPaidEl.textContent = formatTHB(approvedTotal);
-      totalCountEl.textContent = `${records.length} ครั้ง`;
-
-      if (records.length === 0) {
-        listEl.innerHTML = `
-          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
-            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mx-auto flex items-center justify-center mb-3">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-            </div>
-            <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการชำระเงิน</p>
-            <p class="text-xs text-slate-400 mt-1">เมื่อมีการชำระค่างวด ประวัติจะแสดงที่หน้านี้</p>
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = records.map(item => {
-        const status = (item.status || "APPROVED").toUpperCase();
-        const amount = Number(item.amount || item.slipAmount || item.expectedAmount || 0);
-        const instNo = item.installmentNo || "-";
-        const dateText = formatThaiDate(item.date || item.createdAt);
-        const cleanNote = (item.note && String(item.note).trim() !== "ข้อมูลจากชีตผ่อน") ? String(item.note).trim() : "";
-
-        let statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ชำระแล้ว</span>`;
-        let iconBox = `<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-xs">ง.${instNo}</div>`;
-
-        if (status === "PENDING_ADMIN") {
-          statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">รอแอดมินตรวจ</span>`;
-          iconBox = `<div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold text-xs">ง.${instNo}</div>`;
-        } else if (status === "REJECTED") {
-          statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">ไม่ผ่าน</span>`;
-          iconBox = `<div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 font-bold text-xs">ง.${instNo}</div>`;
-        }
-
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              ${iconBox}
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <p class="text-sm font-semibold text-slate-800">งวดที่ ${instNo}</p>
-                  ${statusBadge}
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5 truncate">${dateText}</p>
-                ${cleanNote ? `<p class="text-[11px] text-slate-400 truncate">${cleanNote}</p>` : ""}
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-base font-bold ${status === "REJECTED" ? "text-slate-400 line-through" : "text-slate-800"}">${formatTHB(amount)}</p>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderPaymentOptions() {
-      const container = document.getElementById("payment-options-list");
-      container.innerHTML = "";
-
-      state.paymentOptions.forEach((opt) => {
-        const isSelected = state.selectedOption && state.selectedOption.id === opt.id;
-        const isCustom = opt.id === "CUSTOM";
-
-        const card = document.createElement("div");
-        card.setAttribute("role", "button");
-        card.tabIndex = 0;
-        card.onclick = () => selectPaymentOption(opt.id);
-        card.className = `w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer ${
-          isSelected
-            ? "border-emerald-500 bg-emerald-50/50 shadow-sm"
-            : "border-slate-200 bg-white hover:border-slate-300"
-        }`;
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="mt-1 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
-                isSelected ? "border-emerald-600 bg-emerald-600" : "border-slate-300"
-              }">
-                ${isSelected ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : ""}
-              </div>
-              <div>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-semibold text-sm text-slate-800">${opt.title}</span>
-                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${opt.badgeColor}">${opt.badge}</span>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">${opt.subtitle}</p>
-              </div>
-            </div>
-            <div class="text-right shrink-0">
-              ${
-                isCustom
-                  ? `<p id="custom-option-display" class="text-sm font-bold ${isSelected ? "text-emerald-700" : "text-slate-400"}">${opt.amount > 0 ? formatTHB(opt.amount) : "กรอกยอด"}</p>`
-                  : `<p class="text-base font-bold ${isSelected ? "text-emerald-700" : "text-slate-800"}">${formatTHB(opt.amount)}</p>`
-              }
-            </div>
-          </div>
-          ${
-            isCustom && isSelected
-              ? `
-                <div class="mt-3 pt-3 border-t border-emerald-200/70" onclick="event.stopPropagation()">
-                  <label for="input-custom-amount" class="block text-xs font-medium text-slate-600 mb-1.5">
-                    ระบุจำนวนเงินที่ต้องการชำระ (บาท)
-                  </label>
-                  <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">฿</span>
-                    <input id="input-custom-amount" type="number" inputmode="decimal" min="1" step="any"
-                           value="${state.customAmount}"
-                           oninput="handleCustomAmountInput(this.value)"
-                           placeholder="เช่น 500 หรือ 1500"
-                           class="w-full pl-8 pr-4 py-3 rounded-xl border border-emerald-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-base font-semibold text-slate-800 bg-white transition">
-                  </div>
-                </div>
-              `
-              : ""
-          }
-        `;
-        container.appendChild(card);
-      });
-
-      updatePayButton();
-    }
-
-    function updatePayButton() {
-      const goBtn = document.getElementById("btn-go-pay");
-      const amtText = document.getElementById("btn-go-pay-amount");
-      const amount = state.selectedOption ? Number(state.selectedOption.amount || 0) : 0;
-
-      if (state.selectedOption && amount > 0) {
-        goBtn.disabled = false;
-        amtText.textContent = formatTHB(amount);
-      } else {
-        goBtn.disabled = true;
-        amtText.textContent = "฿0";
-      }
-    }
-
-    function handleCustomAmountInput(rawValue) {
-      state.customAmount = rawValue;
-      const numVal = parseFloat(rawValue);
-      const validAmount = !isNaN(numVal) && numVal > 0 ? Math.round(numVal * 100) / 100 : 0;
-
-      const customOpt = state.paymentOptions.find(o => o.id === "CUSTOM");
-      if (customOpt) customOpt.amount = validAmount;
-      if (state.selectedOption && state.selectedOption.id === "CUSTOM") {
-        state.selectedOption.amount = validAmount;
-      }
-
-      const displayEl = document.getElementById("custom-option-display");
-      if (displayEl) {
-        displayEl.textContent = validAmount > 0 ? formatTHB(validAmount) : "กรอกยอด";
-      }
-      updatePayButton();
-    }
-
-    function selectPaymentOption(optionId) {
-      state.selectedOption = state.paymentOptions.find(o => o.id === optionId) || null;
-      renderPaymentOptions();
-
-      if (optionId === "CUSTOM") {
-        setTimeout(() => {
-          const inputEl = document.getElementById("input-custom-amount");
-          if (inputEl) inputEl.focus();
-        }, 50);
-      }
-    }
-
-    /**
-     * =========================================================================
-     * 5. สร้าง PROMPTPAY DYNAMIC QR CODE (ล็อกจำนวนเงินตามมาตรฐาน EMVCo)
+     * 5. แสดงรูป QR ร้านค้า (Sbayfon) และคัดลอกยอดโอน
      * =========================================================================
      */
     function openPaymentView() {
@@ -1390,120 +553,19 @@
       document.getElementById("pay-account-name").textContent = CONFIG.ACCOUNT_NAME;
       document.getElementById("pay-promptpay-id").textContent = formatPromptPayDisplay(CONFIG.PROMPTPAY_ID);
 
-      const payload = generatePromptPayPayload(CONFIG.PROMPTPAY_ID, opt.amount);
-
-      const qrBox = document.getElementById("qrcode-container");
-      qrBox.innerHTML = "";
-      new QRCode(qrBox, {
-        text: payload,
-        width: 420,
-        height: 420,
-        colorDark: "#0f172a",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.M
-      });
-
-      // สร้างรูปการ์ด QR ความละเอียดสูง (มีกรอบชื่อบัญชี + ยอดเงิน + รหัสเครื่องในรูปเดียว)
-      setTimeout(() => {
-        buildQrPaymentCard(opt);
-      }, 60);
+      state.qrCardDataUrl = CONFIG.QR_IMAGE_URL;
+      document.getElementById("qr-card-image").src = CONFIG.QR_IMAGE_URL;
+      document.getElementById("modal-qr-img").src = CONFIG.QR_IMAGE_URL;
 
       clearSlipSelection();
       switchView("view-payment");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /**
-     * วาดการ์ด Thai QR Payment เต็มใบลงบน Canvas แล้วแปลงเป็นรูป PNG
-     * เพื่อให้ลูกค้าใน LINE (iOS/Android) กดค้างเซฟรูปหรือแชร์ลงอัลบั้มได้ 100%
-     */
-    function buildQrPaymentCard(opt) {
-      const qrBox = document.getElementById("qrcode-container");
-      const rawCanvas = qrBox.querySelector("canvas");
-      const rawImg = qrBox.querySelector("img");
-
-      const drawCard = (qrSource) => {
-        const w = 720;
-        const h = 920;
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-
-        // พื้นหลังสีขาว
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, w, h);
-
-        // แถบหัว Thai QR Payment สีกรมท่า
-        ctx.fillStyle = "#113566";
-        ctx.fillRect(0, 0, w, 132);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 36px Prompt, Inter, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("THAI QR PAYMENT", w / 2, 62);
-
-        ctx.fillStyle = "#bae6fd";
-        ctx.font = "500 22px Prompt, Inter, sans-serif";
-        ctx.fillText("พร้อมเพย์ (ล็อกจำนวนเงินอัตโนมัติ)", w / 2, 102);
-
-        // กรอบสีอ่อนรอบ QR
-        const qrSize = 420;
-        const qrX = (w - qrSize) / 2;
-        const qrY = 175;
-        ctx.fillStyle = "#f8fafc";
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 3;
-        ctx.fillRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
-        ctx.strokeRect(qrX - 24, qrY - 24, qrSize + 48, qrSize + 48);
-
-        // วาง QR Code ความละเอียดสูง
-        ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
-
-        // แสดงยอดเงินล็อก
-        ctx.fillStyle = "#64748b";
-        ctx.font = "500 22px Prompt, Inter, sans-serif";
-        ctx.fillText(`ยอดชำระ (รหัส ${state.deviceCode} • งวดที่ ${opt.installmentLabel})`, w / 2, 672);
-
-        ctx.fillStyle = "#113566";
-        ctx.font = "bold 56px Prompt, Inter, sans-serif";
-        ctx.fillText(formatTHB(opt.amount, true), w / 2, 742);
-
-        // เส้นคั่น
-        ctx.strokeStyle = "#e2e8f0";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(60, 780);
-        ctx.lineTo(w - 60, 780);
-        ctx.stroke();
-
-        // ชื่อบัญชีและพร้อมเพย์
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "600 26px Prompt, Inter, sans-serif";
-        ctx.fillText(CONFIG.ACCOUNT_NAME, w / 2, 830);
-
-        ctx.fillStyle = "#475569";
-        ctx.font = "500 22px Prompt, Inter, sans-serif";
-        ctx.fillText(`พร้อมเพย์: ${formatPromptPayDisplay(CONFIG.PROMPTPAY_ID)}`, w / 2, 872);
-
-        const cardDataUrl = canvas.toDataURL("image/png");
-        state.qrCardDataUrl = cardDataUrl;
-        document.getElementById("qr-card-image").src = cardDataUrl;
-        document.getElementById("modal-qr-img").src = cardDataUrl;
-      };
-
-      if (rawCanvas) {
-        drawCard(rawCanvas);
-      } else if (rawImg && rawImg.complete) {
-        drawCard(rawImg);
-      } else if (rawImg) {
-        rawImg.onload = () => drawCard(rawImg);
-      }
-    }
-
     function openFullscreenQR() {
-      if (!state.qrCardDataUrl) return;
-      document.getElementById("modal-qr-img").src = state.qrCardDataUrl;
+      const imgUrl = CONFIG.QR_IMAGE_URL;
+      if (!imgUrl) return;
+      document.getElementById("modal-qr-img").src = imgUrl;
       document.getElementById("modal-qr-fullscreen").classList.remove("hidden");
     }
 
@@ -1511,92 +573,58 @@
       document.getElementById("modal-qr-fullscreen").classList.add("hidden");
     }
 
-    function generatePromptPayPayload(targetId, amount) {
-      const cleanId = String(targetId).replace(/\D/g, "");
-      let accTag = "";
-
-      if (cleanId.length >= 15) {
-        accTag = formatTLV("03", cleanId);
-      } else if (cleanId.length === 13) {
-        accTag = formatTLV("02", cleanId);
-      } else {
-        const formattedPhone = ("0066" + cleanId.replace(/^0/, "")).slice(-13);
-        accTag = formatTLV("01", formattedPhone);
-      }
-
-      const merchantInfo = formatTLV("00", "A000000677010111") + accTag;
-
-      const data = [
-        formatTLV("00", "01"),
-        formatTLV("01", amount > 0 ? "12" : "11"),
-        formatTLV("29", merchantInfo),
-        formatTLV("53", "764"),
-        amount > 0 ? formatTLV("54", Number(amount).toFixed(2)) : "",
-        formatTLV("58", "TH")
-      ].join("");
-
-      const dataToCrc = data + "6304";
-      return dataToCrc + crc16CCITT(dataToCrc);
-    }
-
-    function formatTLV(tag, value) {
-      const len = String(value.length).padStart(2, "0");
-      return `${tag}${len}${value}`;
-    }
-
-    function crc16CCITT(str) {
-      let crc = 0xFFFF;
-      for (let i = 0; i < str.length; i++) {
-        crc ^= str.charCodeAt(i) << 8;
-        for (let j = 0; j < 8; j++) {
-          if ((crc & 0x8000) !== 0) {
-            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
-          } else {
-            crc = (crc << 1) & 0xFFFF;
-          }
-        }
-      }
-      return crc.toString(16).toUpperCase().padStart(4, "0");
+    function copyTransferAmount() {
+      if (!state.selectedOption) return;
+      const amtStr = Number(state.selectedOption.amount || 0).toFixed(2);
+      copyTextToClipboard(amtStr, `คัดลอกยอดเงิน ${amtStr} บาทแล้ว`);
     }
 
     function copyPromptPay() {
       const cleanId = String(CONFIG.PROMPTPAY_ID).replace(/\D/g, "");
+      copyTextToClipboard(cleanId, "คัดลอกรหัสอ้างอิงร้านค้าแล้ว");
+    }
+
+    function copyTextToClipboard(text, successMsg) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(cleanId).then(() => {
-          showToast("คัดลอกเบอร์พร้อมเพย์แล้ว", "success");
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, "success");
         }).catch(() => {
-          showToast("พร้อมเพย์: " + cleanId, "info");
+          fallbackCopyText(text, successMsg);
         });
       } else {
-        const tempInput = document.createElement("input");
-        tempInput.value = cleanId;
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        document.execCommand("copy");
-        document.body.removeChild(tempInput);
-        showToast("คัดลอกเบอร์พร้อมเพย์แล้ว", "success");
+        fallbackCopyText(text, successMsg);
       }
     }
 
+    function fallbackCopyText(text, successMsg) {
+      const tempInput = document.createElement("input");
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast(successMsg, "success");
+    }
+
     async function downloadQRCode() {
-      const dataUrl = state.qrCardDataUrl;
-      if (!dataUrl) {
+      const imgUrl = CONFIG.QR_IMAGE_URL;
+      if (!imgUrl) {
         showToast("ไม่พบรูป QR Code", "error");
         return;
       }
 
-      const fileName = `QR_${state.deviceCode}_${state.selectedOption.amount}THB.png`;
+      const fileName = `QR_Sbayfon_${state.deviceCode}.jpg`;
 
-      // 1) ลองใช้ Native Share Sheet บนมือถือ (กดแล้วเลือก "บันทึกรูปภาพ" ลงอัลบั้มได้ทันที)
+      // 1) ลองดึงรูปเป็นไฟล์และใช้ Native Share Sheet บนมือถือ
       try {
-        const res = await fetch(dataUrl);
+        const res = await fetch(imgUrl, { mode: "cors" });
         const blob = await res.blob();
-        const file = new File([blob], fileName, { type: "image/png" });
+        const file = new File([blob], fileName, { type: blob.type || "image/jpeg" });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: "QR ชำระค่างวด",
+            title: "QR ชำระค่างวด สบายโฟนบางแสน",
             text: `ยอดชำระ ${formatTHB(state.selectedOption.amount, true)}`
           });
           return;
@@ -1605,20 +633,9 @@
         if (err && err.name === "AbortError") return;
       }
 
-      // 2) กรณีอยู่ในแอป LINE บน iOS (ที่บล็อก <a download>) ให้เปิดภาพเต็มจอเพื่อให้กดค้างเซฟได้ทันที
-      const isLineInApp = /Line/i.test(navigator.userAgent);
-      if (isLineInApp) {
-        openFullscreenQR();
-        showToast("แตะค้างที่รูป QR แล้วเลือก 'บันทึกรูปภาพ' ได้เลย", "info");
-        return;
-      }
-
-      // 3) เบราว์เซอร์ทั่วไป ดาวน์โหลดไฟล์ตรง
-      const link = document.createElement("a");
-      link.download = fileName;
-      link.href = dataUrl;
-      link.click();
-      showToast("กำลังดาวน์โหลดรูป QR Code...", "success");
+      // 2) เปิดภาพเต็มจอเพื่อให้กดค้าง "บันทึกรูปภาพ" ลงอัลบั้มได้ 100% บนมือถือและ LINE iOS/Android
+      openFullscreenQR();
+      showToast("แตะค้างที่รูป QR แล้วเลือก 'บันทึกรูปภาพ' ได้เลย", "info");
     }
 
     /**
