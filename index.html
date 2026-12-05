@@ -165,6 +165,14 @@
           <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden">
             <div id="dash-progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
+          <!-- แสดงวันครบกำหนดชำระงวดถัดไป -->
+          <div id="dash-next-due-row" class="hidden mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs">
+            <span class="text-slate-300 flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              ครบกำหนดงวดถัดไป
+            </span>
+            <span id="dash-next-due-text" class="font-semibold text-emerald-300">-</span>
+          </div>
         </div>
       </div>
 
@@ -186,16 +194,22 @@
       </div>
 
       <div class="px-5 mt-5">
-        <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-2 gap-1">
+        <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-3 gap-1">
           <button id="tab-btn-pay" onclick="switchDashTab('pay')"
-                  class="py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-            ชำระค่างวด
+                  class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            <span>ชำระงวด</span>
+          </button>
+          <button id="tab-btn-schedule" onclick="switchDashTab('schedule')"
+                  class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <span>ตารางงวด</span>
+            <span id="tab-schedule-alert" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-500 text-white">0</span>
           </button>
           <button id="tab-btn-history" onclick="switchDashTab('history')"
-                  class="py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            ประวัติการชำระ
+                  class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>ประวัติ</span>
             <span id="tab-history-count" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-300/80 text-slate-700">0</span>
           </button>
         </div>
@@ -208,13 +222,38 @@
         </div>
 
         <div id="payment-options-list" class="space-y-3"></div>
+      </div>
 
-        <div class="mt-6 bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 flex items-start gap-3">
-          <svg class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <p class="text-xs text-blue-800 leading-relaxed">
-            หลังจากสแกน QR ชำระเงินแล้ว กรุณาอัปโหลดสลิปในหน้าถัดไปเพื่อให้ระบบตรวจสอบและบันทึกยอดลงบัญชีทันที
-          </p>
+      <!-- แท็บใหม่: ตารางวันครบกำหนดชำระรายเดือน (SCHEDULE) -->
+      <div id="dash-tab-schedule" class="hidden px-5 mt-5 flex-1 fade-in pb-8">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">ตารางวันครบกำหนดชำระ</h3>
+            <p id="schedule-purchase-info" class="text-xs text-slate-500 mt-0.5">นับจากวันที่ซื้อ + เพิ่มทีละ 1 เดือน</p>
+          </div>
+          <button onclick="refreshPaymentHistory()" class="text-xs text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-1 bg-emerald-50 px-2.5 py-1 rounded-lg transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            อัปเดต
+          </button>
         </div>
+
+        <!-- สรุปสถานะงวด (ครบ / ไม่ครบ / ยังไม่ชำระ) -->
+        <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-2.5">
+            <p class="text-[11px] text-emerald-700">ชำระครบแล้ว</p>
+            <p id="sch-count-paid" class="text-base font-bold text-emerald-700 mt-0.5">0 งวด</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-2.5">
+            <p class="text-[11px] text-amber-700">ชำระไม่ครบ</p>
+            <p id="sch-count-partial" class="text-base font-bold text-amber-600 mt-0.5">0 งวด</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-100 rounded-2xl p-2.5">
+            <p class="text-[11px] text-rose-700">ค้าง/ยังไม่จ่าย</p>
+            <p id="sch-count-unpaid" class="text-base font-bold text-rose-600 mt-0.5">0 งวด</p>
+          </div>
+        </div>
+
+        <div id="schedule-list" class="space-y-2.5"></div>
       </div>
 
       <div id="dash-tab-history" class="hidden px-5 mt-5 flex-1 fade-in pb-8">
@@ -723,6 +762,7 @@
       state.paymentOptions = options;
       state.selectedOption = options[0] || null;
       renderPaymentOptions();
+      renderSchedule();
       renderPaymentHistory();
       switchDashTab(state.activeDashTab || "pay");
       switchView("view-dashboard");
@@ -731,34 +771,387 @@
     function switchDashTab(tabName) {
       state.activeDashTab = tabName;
       const tabPay = document.getElementById("dash-tab-pay");
+      const tabSchedule = document.getElementById("dash-tab-schedule");
       const tabHistory = document.getElementById("dash-tab-history");
       const btnPay = document.getElementById("tab-btn-pay");
+      const btnSchedule = document.getElementById("tab-btn-schedule");
       const btnHistory = document.getElementById("tab-btn-history");
       const stickyBar = document.getElementById("sticky-pay-bar");
 
-      if (tabName === "history") {
-        tabPay.classList.add("hidden");
-        tabHistory.classList.remove("hidden");
-        stickyBar.classList.add("hidden");
+      const activeClass = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1";
+      const inactiveClass = "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1";
 
-        btnHistory.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5";
-        btnPay.className = "py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5";
-      } else {
-        tabHistory.classList.add("hidden");
-        tabPay.classList.remove("hidden");
-        stickyBar.classList.remove("hidden");
+      tabPay.classList.toggle("hidden", tabName !== "pay");
+      tabSchedule.classList.toggle("hidden", tabName !== "schedule");
+      tabHistory.classList.toggle("hidden", tabName !== "history");
+      stickyBar.classList.toggle("hidden", tabName !== "pay");
 
-        btnPay.className = "py-2.5 px-3 rounded-xl text-sm font-semibold transition-all bg-white text-emerald-700 shadow-sm flex items-center justify-center gap-1.5";
-        btnHistory.className = "py-2.5 px-3 rounded-xl text-sm font-medium transition-all text-slate-600 hover:text-slate-800 flex items-center justify-center gap-1.5";
-      }
+      btnPay.className = tabName === "pay" ? activeClass : inactiveClass;
+      btnSchedule.className = tabName === "schedule" ? activeClass : inactiveClass;
+      btnHistory.className = tabName === "history" ? activeClass : inactiveClass;
     }
 
     async function refreshPaymentHistory() {
       if (!state.deviceCode) return;
       showToast("กำลังอัปเดตประวัติการชำระ...", "info");
       await loadPaymentHistory(state.deviceCode);
+      renderSchedule();
       renderPaymentHistory();
       showToast("อัปเดตข้อมูลล่าสุดแล้ว", "success");
+    }
+
+    /**
+     * =========================================================================
+     * 4.5 คำนวณตารางวันครบกำหนดชำระ (วันที่ซื้อ + เพิ่มทีละ 1 เดือน)
+     *     และตรวจสอบว่าเดือนไหน ชำระครบ / ชำระไม่ครบ / ยังไม่ชำระ / เกินกำหนด
+     * =========================================================================
+     */
+    function parsePurchaseDate(dateStr) {
+      if (!dateStr) return null;
+      // แปลงเลขไทย ๐-๙ เป็นเลขอารบิก และจัดช่องว่างให้เรียบร้อย
+      const thaiDigits = "๐๑๒๓๔๕๖๗๘๙";
+      const str = String(dateStr)
+        .replace(/[๐-๙]/g, ch => thaiDigits.indexOf(ch))
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const thaiMonths = {
+        "มกราคม": 0, "ม.ค.": 0, "ม.ค": 0, "มค": 0,
+        "กุมภาพันธ์": 1, "ก.พ.": 1, "ก.พ": 1, "กพ": 1,
+        "มีนาคม": 2, "มี.ค.": 2, "มี.ค": 2, "มีค": 2,
+        "เมษายน": 3, "เม.ย.": 3, "เม.ย": 3, "เมย": 3,
+        "พฤษภาคม": 4, "พ.ค.": 4, "พ.ค": 4, "พค": 4,
+        "มิถุนายน": 5, "มิ.ย.": 5, "มิ.ย": 5, "มิย": 5,
+        "กรกฎาคม": 6, "ก.ค.": 6, "ก.ค": 6, "กค": 6,
+        "สิงหาคม": 7, "ส.ค.": 7, "ส.ค": 7, "สค": 7,
+        "กันยายน": 8, "ก.ย.": 8, "ก.ย": 8, "กย": 8,
+        "ตุลาคม": 9, "ต.ค.": 9, "ต.ค": 9, "ตค": 9,
+        "พฤศจิกายน": 10, "พ.ย.": 10, "พ.ย": 10, "พย": 10,
+        "ธันวาคม": 11, "ธ.ค.": 11, "ธ.ค": 11, "ธค": 11
+      };
+
+      // 1) รูปแบบภาษาไทย เช่น "5 สิงหาคม 2569", "5 ส.ค. 69"
+      const thaiMatch = str.match(/(\d{1,2})\s*([\u0E00-\u0E7F\.]+)\s*(\d{2,4})/);
+      if (thaiMatch) {
+        const day = parseInt(thaiMatch[1], 10);
+        const monthKey = thaiMatch[2].trim();
+        let year = parseInt(thaiMatch[3], 10);
+        if (year < 100) year += (year >= 50 ? 2500 : 2000);
+        if (year > 2400) year -= 543;
+        if (thaiMonths[monthKey] !== undefined) {
+          return new Date(year, thaiMonths[monthKey], day);
+        }
+      }
+
+      // 2) รูปแบบ ISO เช่น YYYY-MM-DD
+      const isoMatch = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+      if (isoMatch) {
+        let year = parseInt(isoMatch[1], 10);
+        const month = parseInt(isoMatch[2], 10) - 1;
+        const day = parseInt(isoMatch[3], 10);
+        if (year > 2400) year -= 543;
+        return new Date(year, month, day);
+      }
+
+      // 3) รูปแบบ DD/MM/YYYY หรือ MM/DD/YYYY (กรณีชีตเป็นฟอร์แมตอเมริกา เช่น 5/26/2024)
+      const slashMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (slashMatch) {
+        let p1 = parseInt(slashMatch[1], 10);
+        let p2 = parseInt(slashMatch[2], 10);
+        let year = parseInt(slashMatch[3], 10);
+        if (year < 100) year += (year >= 50 ? 2500 : 2000);
+        if (year > 2400) year -= 543;
+
+        let day = p1;
+        let month = p2 - 1;
+        if (p2 > 12 && p1 <= 12) {
+          month = p1 - 1;
+          day = p2;
+        }
+        return new Date(year, month, day);
+      }
+
+      const d = new Date(str);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function addMonthsKeepDay(baseDate, monthsToAdd, overrideDay) {
+      const targetYear = baseDate.getFullYear();
+      const targetMonth = baseDate.getMonth() + monthsToAdd;
+      const desiredDay = overrideDay > 0 ? overrideDay : baseDate.getDate();
+      // หาวันสุดท้ายของเดือนปลายทาง เพื่อกันกรณีวันที่ 31 บวกไปเดือน ก.พ. แล้วเลยเดือน
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
+    }
+
+    function formatThaiShortDate(dateObj) {
+      if (!dateObj || isNaN(dateObj.getTime())) return "-";
+      return dateObj.toLocaleDateString("th-TH", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function buildInstallmentSchedule() {
+      const c = state.contract || {};
+      const totalInst = Number(c.totalInstallments || 0);
+      const paidInst = Number(c.paidInstallments || 0);
+      const instAmt = Number(c.installmentAmount || 0);
+      const baseDate = parsePurchaseDate(c.purchaseDate);
+      const dueDayNum = parseInt(c.dueDay, 10) || (baseDate ? baseDate.getDate() : 0);
+
+      // รวมยอดชำระที่อนุมัติแล้วและรายการรอตรวจแยกตามเลขงวด
+      const paidMap = {};
+      const pendingMap = {};
+
+      (state.paymentHistory || []).forEach(item => {
+        const status = (item.status || "APPROVED").toUpperCase();
+        if (status === "REJECTED") return;
+
+        const amt = Number(item.amount || item.slipAmount || item.expectedAmount || 0);
+        if (amt <= 0) return;
+
+        const rawInst = String(item.installmentNo || "").trim();
+        const rangeMatch = rawInst.match(/(\d+)\s*-\s*(\d+)/);
+        const singleMatch = rawInst.match(/(\d+)/);
+
+        if (rangeMatch) {
+          const start = parseInt(rangeMatch[1], 10);
+          const end = parseInt(rangeMatch[2], 10);
+          let remain = amt;
+          for (let n = start; n <= end; n++) {
+            const share = n === end ? remain : Math.min(remain, instAmt || remain);
+            if (status === "PENDING_ADMIN") pendingMap[n] = (pendingMap[n] || 0) + share;
+            else paidMap[n] = (paidMap[n] || 0) + share;
+            remain = Math.max(0, remain - share);
+          }
+        } else if (singleMatch) {
+          const n = parseInt(singleMatch[1], 10);
+          if (status === "PENDING_ADMIN") pendingMap[n] = (pendingMap[n] || 0) + amt;
+          else paidMap[n] = (paidMap[n] || 0) + amt;
+        }
+      });
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const items = [];
+      for (let i = 1; i <= totalInst; i++) {
+        const dueDate = baseDate ? addMonthsKeepDay(baseDate, i, dueDayNum) : null;
+        let paidAmount = paidMap[i] || 0;
+        const pendingAmount = pendingMap[i] || 0;
+
+        // หากในชีตหลักระบุว่าครบแล้ว (งวด <= paidInstallments) แต่ในประวัติยังไม่มีข้อมูล ให้ถือว่าชำระครบแล้ว
+        if (i <= paidInst && paidAmount < instAmt) {
+          paidAmount = instAmt;
+        }
+
+        const remaining = Math.max(0, instAmt - paidAmount);
+        let status = "UPCOMING"; // PAID, PARTIAL, OVERDUE, DUE_SOON, UPCOMING
+
+        if (instAmt > 0 && remaining <= 0.01) {
+          status = "PAID";
+        } else if (paidAmount > 0 && remaining > 0.01) {
+          status = "PARTIAL";
+        } else if (dueDate) {
+          const diffDays = Math.ceil((dueDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+          if (diffDays < 0) status = "OVERDUE";
+          else if (diffDays <= 7) status = "DUE_SOON";
+          else status = "UPCOMING";
+        } else {
+          status = "UPCOMING";
+        }
+
+        items.push({
+          installmentNo: i,
+          dueDate,
+          expectedAmount: instAmt,
+          paidAmount,
+          pendingAmount,
+          remaining,
+          status
+        });
+      }
+
+      return { baseDate, dueDayNum, items };
+    }
+
+    function renderSchedule() {
+      const c = state.contract || {};
+      const listEl = document.getElementById("schedule-list");
+      const infoEl = document.getElementById("schedule-purchase-info");
+      const nextDueRow = document.getElementById("dash-next-due-row");
+      const nextDueText = document.getElementById("dash-next-due-text");
+      const alertBadge = document.getElementById("tab-schedule-alert");
+
+      const { baseDate, dueDayNum, items } = buildInstallmentSchedule();
+
+      if (baseDate) {
+        infoEl.textContent = `วันที่ซื้อ ${formatThaiShortDate(baseDate)} • ครบกำหนดทุกวันที่ ${dueDayNum}`;
+      } else {
+        infoEl.textContent = dueDayNum ? `ครบกำหนดชำระทุกวันที่ ${dueDayNum} ของเดือน` : "ไม่พบข้อมูลวันที่ซื้อในสัญญา";
+      }
+
+      // หาจำนวนแต่ละสถานะ + หางวดถัดไปที่ยังไม่ครบ
+      let paidCount = 0;
+      let partialCount = 0;
+      let overdueOrUnpaidCount = 0;
+      let alertCount = 0;
+      let nextUnpaidItem = null;
+
+      items.forEach(item => {
+        if (item.status === "PAID") {
+          paidCount++;
+        } else if (item.status === "PARTIAL") {
+          partialCount++;
+          alertCount++;
+          if (!nextUnpaidItem) nextUnpaidItem = item;
+        } else {
+          overdueOrUnpaidCount++;
+          if (item.status === "OVERDUE") alertCount++;
+          if (!nextUnpaidItem) nextUnpaidItem = item;
+        }
+      });
+
+      document.getElementById("sch-count-paid").textContent = `${paidCount} งวด`;
+      document.getElementById("sch-count-partial").textContent = `${partialCount} งวด`;
+      document.getElementById("sch-count-unpaid").textContent = `${overdueOrUnpaidCount} งวด`;
+
+      if (alertCount > 0) {
+        alertBadge.textContent = alertCount;
+        alertBadge.classList.remove("hidden");
+      } else {
+        alertBadge.classList.add("hidden");
+      }
+
+      // อัปเดตแถบวันครบกำหนดงวดถัดไปบนหัว Dashboard
+      if (nextUnpaidItem && nextUnpaidItem.dueDate) {
+        nextDueRow.classList.remove("hidden");
+        const label = nextUnpaidItem.status === "OVERDUE"
+          ? `งวดที่ ${nextUnpaidItem.installmentNo} (${formatThaiShortDate(nextUnpaidItem.dueDate)} • เกินกำหนด)`
+          : nextUnpaidItem.status === "PARTIAL"
+            ? `งวดที่ ${nextUnpaidItem.installmentNo} (ชำระไม่ครบ ขาด ${formatTHB(nextUnpaidItem.remaining)})`
+            : `งวดที่ ${nextUnpaidItem.installmentNo} • ${formatThaiShortDate(nextUnpaidItem.dueDate)}`;
+        nextDueText.textContent = label;
+        nextDueText.className = nextUnpaidItem.status === "OVERDUE"
+          ? "font-semibold text-rose-300"
+          : nextUnpaidItem.status === "PARTIAL"
+            ? "font-semibold text-amber-300"
+            : "font-semibold text-emerald-300";
+      } else if (dueDayNum > 0) {
+        nextDueRow.classList.remove("hidden");
+        const instNum = nextUnpaidItem ? nextUnpaidItem.installmentNo : (Number(c.paidInstallments || 0) + 1);
+        nextDueText.textContent = `งวดที่ ${instNum} • ชำระทุกวันที่ ${dueDayNum} ของเดือน`;
+        nextDueText.className = "font-semibold text-emerald-300";
+      } else {
+        nextDueRow.classList.add("hidden");
+      }
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-100">
+            <p class="text-sm font-semibold text-slate-700">ยังไม่มีข้อมูลตารางงวดชำระ</p>
+            <p class="text-xs text-slate-400 mt-1">กรุณาติดต่อแอดมินหากข้อมูลสัญญาไม่ครบถ้วน</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map(item => {
+        const dueLabel = item.dueDate ? formatThaiShortDate(item.dueDate) : `งวดที่ ${item.installmentNo}`;
+        const monthYear = item.dueDate
+          ? item.dueDate.toLocaleDateString("th-TH", { month: "long", year: "numeric" })
+          : `งวดที่ ${item.installmentNo}`;
+
+        let badgeHtml = "";
+        let borderClass = "border-slate-100";
+        let iconClass = "bg-slate-100 text-slate-600";
+        let subText = `ครบกำหนด ${dueLabel}`;
+        let actionBtn = "";
+
+        if (item.status === "PAID") {
+          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ชำระครบแล้ว</span>`;
+          iconClass = "bg-emerald-50 text-emerald-600";
+          subText = `ครบกำหนด ${dueLabel} • จ่ายแล้ว ${formatTHB(item.paidAmount)}`;
+        } else if (item.status === "PARTIAL") {
+          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">ชำระไม่ครบ</span>`;
+          borderClass = "border-amber-200 bg-amber-50/30";
+          iconClass = "bg-amber-100 text-amber-700";
+          subText = `ครบกำหนด ${dueLabel} • จ่ายแล้ว ${formatTHB(item.paidAmount)} / ${formatTHB(item.expectedAmount)}`;
+          actionBtn = `
+            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระส่วนที่เหลืองวดที่ ${item.installmentNo}')"
+                    class="mt-2 w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
+              ชำระส่วนที่เหลือ ${formatTHB(item.remaining)}
+            </button>
+          `;
+        } else if (item.status === "OVERDUE") {
+          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">ยังไม่ชำระ (เกินกำหนด)</span>`;
+          borderClass = "border-rose-200 bg-rose-50/30";
+          iconClass = "bg-rose-100 text-rose-600";
+          actionBtn = `
+            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระค่างวดที่ ${item.installmentNo}')"
+                    class="mt-2 w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
+              ชำระงวดนี้ ${formatTHB(item.remaining)}
+            </button>
+          `;
+        } else if (item.status === "DUE_SOON") {
+          badgeHtml = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">ถึงกำหนดชำระ</span>`;
+          borderClass = "border-blue-200 bg-blue-50/20";
+          iconClass = "bg-blue-100 text-blue-700";
+          actionBtn = `
+            <button onclick="payInstallmentFromSchedule(${item.installmentNo}, ${item.remaining}, 'ชำระค่างวดที่ ${item.installmentNo}')"
+                    class="mt-2 w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-semibold transition shadow-sm">
+              ชำระงวดนี้ ${formatTHB(item.remaining)}
+            </button>
+          `;
+        } else {
+          badgeHtml = `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">ยังไม่ชำระ</span>`;
+        }
+
+        const pendingTag = item.pendingAmount > 0
+          ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">รอตรวจ ${formatTHB(item.pendingAmount)}</span>`
+          : "";
+
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border ${borderClass} shadow-sm">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl ${iconClass} flex items-center justify-center shrink-0 font-bold text-xs">
+                  ง.${item.installmentNo}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <p class="text-sm font-semibold text-slate-800">${monthYear}</p>
+                    ${badgeHtml}
+                    ${pendingTag}
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">${subText}</p>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                ${
+                  item.status === "PARTIAL"
+                    ? `<p class="text-[10px] text-amber-600 font-medium">ขาดอีก</p><p class="text-base font-bold text-amber-600">${formatTHB(item.remaining)}</p>`
+                    : `<p class="text-base font-bold ${item.status === "PAID" ? "text-emerald-600" : item.status === "OVERDUE" ? "text-rose-600" : "text-slate-800"}">${formatTHB(item.expectedAmount)}</p>`
+                }
+              </div>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function payInstallmentFromSchedule(installmentNo, amount, title) {
+      if (!amount || amount <= 0) return;
+      state.selectedOption = {
+        id: "INSTALLMENT",
+        title: title || `ชำระค่างวดที่ ${installmentNo}`,
+        installmentLabel: String(installmentNo),
+        amount: Math.round(amount * 100) / 100
+      };
+      openPaymentView();
     }
 
     function renderPaymentHistory() {
@@ -796,6 +1189,7 @@
         const amount = Number(item.amount || item.slipAmount || item.expectedAmount || 0);
         const instNo = item.installmentNo || "-";
         const dateText = formatThaiDate(item.date || item.createdAt);
+        const cleanNote = (item.note && String(item.note).trim() !== "ข้อมูลจากชีตผ่อน") ? String(item.note).trim() : "";
 
         let statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ชำระแล้ว</span>`;
         let iconBox = `<div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 font-bold text-xs">ง.${instNo}</div>`;
@@ -818,7 +1212,7 @@
                   ${statusBadge}
                 </div>
                 <p class="text-xs text-slate-500 mt-0.5 truncate">${dateText}</p>
-                ${item.note ? `<p class="text-[11px] text-slate-400 truncate">${item.note}</p>` : ""}
+                ${cleanNote ? `<p class="text-[11px] text-slate-400 truncate">${cleanNote}</p>` : ""}
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1149,6 +1543,7 @@
         const result = await res.json();
 
         await loadPaymentHistory(state.deviceCode);
+        renderSchedule();
         renderPaymentHistory();
 
         renderResultView(result, payload);
