@@ -99,7 +99,7 @@
           <button onclick="openCutoffModal()"
                   class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
             <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>ตัดรอบวันนี้: <b id="nav-cutoff-time" class="text-white">23:59</b> น.</span>
+            <span id="nav-cutoff-status">ตัดรอบวันนี้: <b class="text-white">ยังไม่ปิดรอบ</b></span>
           </button>
 
           <button onclick="loadAllData()" id="btn-refresh"
@@ -299,60 +299,60 @@
               <tbody id="logs-table-body" class="divide-y divide-slate-100 text-sm">
                 <!-- Render by JS -->
               </tbody>
-            </table>
-          </div>
+  <!-- ==================== MODAL: บันทึกเวลาตัดรอบในแต่ละวัน (DAILY CUT-OFF LOG) ==================== -->
+  <div id="modal-cutoff" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
-      </section>
-
-      <!-- ==================== TAB 3: รายชื่อลูกค้า (CUSTOMERS) ==================== -->
-      <section id="panel-customers" class="hidden space-y-4 fade-in">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-3">
-          <div class="relative flex-1">
-            <input id="search-customers" type="text" oninput="renderCustomersTable()" placeholder="ค้นหาด้วย รหัสเครื่อง, ชื่อลูกค้า, เบอร์โทร..."
-                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          </div>
-          <select id="filter-customers-bind" onchange="renderCustomersTable()"
-                  class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white font-medium text-slate-700">
-            <option value="BOUND">แสดงเฉพาะที่ผูก LINE แล้ว</option>
-            <option value="ALL">ลูกค้าทั้งหมด (แสดงสูงสุด 200 รายการ)</option>
-          </select>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">บันทึกเวลาตัดรอบแต่ละวัน</h3>
+          <p class="text-xs text-slate-500">สลิปที่เข้าหลังเวลาตัดรอบที่บันทึกไว้ จะปัดไปอยู่วันถัดไป</p>
         </div>
+      </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
-                  <th class="py-3.5 px-4">รหัสเครื่อง</th>
-                  <th class="py-3.5 px-4">ชื่อลูกค้า / รุ่น</th>
-                  <th class="py-3.5 px-4">เบอร์โทร</th>
-                  <th class="py-3.5 px-4 text-center">งวด (จ่ายแล้ว/ทั้งหมด)</th>
-                  <th class="py-3.5 px-4 text-right">ค่างวด</th>
-                  <th class="py-3.5 px-4 text-center">การผูก LINE</th>
-                  <th class="py-3.5 px-4">สถานะสัญญา</th>
-                  <th class="py-3.5 px-4 text-center">จัดการ</th>
-                </tr>
-              </thead>
-              <tbody id="customers-table-body" class="divide-y divide-slate-100 text-sm">
-                <!-- Render by JS -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
-
-  <!-- ==================== MODAL: ดูรูปสลิปขยายใหญ่ (LIGHTBOX) ==================== -->
-  <div id="modal-image" onclick="closeModal('modal-image')" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
-      <button onclick="closeModal('modal-image')" class="self-end mb-2 bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      <!-- ปุ่มด่วน: กดปิดรอบวันนี้ ณ เวลาปัจจุบันทันที -->
+      <button type="button" onclick="quickCloseTodayNow()"
+              class="w-full mb-4 py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-amber-500/20 transition flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <span>บันทึกปิดรอบวันนี้ ณ เวลาปัจจุบัน (<span id="quick-now-clock">--:--</span> น.)</span>
       </button>
-      <img id="modal-image-src" src="" alt="Slip Full" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain bg-slate-900">
-      <a id="modal-image-link" href="#" target="_blank" class="mt-3 text-xs text-emerald-300 hover:underline">เปิดรูปต้นฉบับในแท็บใหม่ ↗</a>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3 mb-4">
+        <p class="text-xs font-bold text-slate-700">หรือเลือกวันที่และเวลาตัดรอบเอง:</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="cutoff-date-input" class="block text-[11px] font-semibold text-slate-500 mb-1">วันที่</label>
+            <input id="cutoff-date-input" type="date" onchange="handleCutoffModalDateChange()"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-amber-500 outline-none text-xs font-semibold text-slate-800 bg-white">
+          </div>
+          <div>
+            <label for="cutoff-time-input" class="block text-[11px] font-semibold text-slate-500 mb-1">เวลาตัดรอบ</label>
+            <input id="cutoff-time-input" type="time" value="22:00"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-amber-500 outline-none text-sm font-bold text-slate-800 bg-white">
+          </div>
+        </div>
+        <button id="btn-save-cutoff" onclick="saveCutoffTimeForDate()"
+                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+          บันทึกเวลาตัดรอบของวันที่เลือก
+        </button>
+      </div>
+
+      <!-- ประวัติการบันทึกเวลาตัดรอบแต่ละวัน -->
+      <div class="border-t border-slate-100 pt-4">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-bold text-slate-700">ประวัติเวลาตัดรอบที่บันทึกไว้</p>
+          <span id="cutoff-record-count" class="text-[11px] text-slate-400">0 วัน</span>
+        </div>
+        <div id="daily-cutoffs-history-list" class="max-h-48 overflow-y-auto space-y-2 pr-1">
+          <!-- Render by JS -->
+        </div>
+      </div>
+
+      <button onclick="closeModal('modal-cutoff')" class="mt-4 w-full py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">
+        ปิดหน้าต่าง
+      </button>
     </div>
   </div>
 
@@ -609,8 +609,7 @@
     const adminState = {
       adminName: "",
       activeTab: "pending",
-      defaultCutoffTime: "23:59",
-      dailyCutoffs: loadSavedDailyCutoffs(), // เก็บแยกตามวันที่ เช่น { "2026-12-05": "21:30", "2026-12-06": "22:15" }
+      dailyCutoffs: loadSavedDailyCutoffs(), // เก็บแยกตามวันที่ เช่น { "2026-12-05": { time: "21:30", closedBy: "บอส" } }
       contracts: {},
       userBindings: {},
       paymentLogs: [],
@@ -815,6 +814,140 @@
       const dateKey = document.getElementById("cutoff-date-input").value;
       const timeVal = document.getElementById("cutoff-time-input").value;
       if (!dateKey || !timeVal) {
+        if (settingsData && settingsData.dailyCutoffs && typeof settingsData.dailyCutoffs === "object") {
+          adminState.dailyCutoffs = { ...adminState.dailyCutoffs, ...settingsData.dailyCutoffs };
+          localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+        }
+
+        updateNavCutoffBadge();
+
+        // ตั้งค่าวันที่เริ่มต้นให้ช่องดูรายวัน (ถ้ายังไม่เคยเลือก)
+        const singleDateInput = document.getElementById("filter-single-date");
+        if (singleDateInput && !singleDateInput.value) {
+          singleDateInput.value = getAccountingDateKey(new Date());
+        }
+
+        adminState.contracts = contractsData || {};
+        adminState.userBindings = bindingsData || {};
+
+        const logsArr = logsData
+          ? Object.entries(logsData).map(([key, val]) => ({ txId: key, ...val }))
+          : [];
+        logsArr.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        adminState.paymentLogs = logsArr;
+
+        updateKPIs();
+        renderPendingQueue();
+        renderLogsTable();
+        renderCustomersTable();
+      } catch (err) {
+        console.error("Load Data Error:", err);
+        showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
+      } finally {
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3.5 ระบบบันทึกเวลาตัดรอบในแต่ละวัน (Daily Cut-off Log)
+     * =========================================================================
+     */
+    function getLocalDateKey(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCutoffRecord(dateKey) {
+      if (!dateKey || !adminState.dailyCutoffs || !adminState.dailyCutoffs[dateKey]) return null;
+      const entry = adminState.dailyCutoffs[dateKey];
+      if (typeof entry === "string") {
+        return { time: entry, closedBy: "-" };
+      }
+      return entry && entry.time ? entry : null;
+    }
+
+    function updateNavCutoffBadge() {
+      const todayKey = getLocalDateKey(new Date());
+      const rec = getCutoffRecord(todayKey);
+      const navEl = document.getElementById("nav-cutoff-status");
+      if (!navEl) return;
+
+      if (rec) {
+        navEl.innerHTML = `ตัดรอบวันนี้: <b class="text-emerald-300">${escapeHtml(rec.time)} น.</b>`;
+      } else {
+        navEl.innerHTML = `ตัดรอบวันนี้: <b class="text-amber-300">ยังไม่ปิดรอบ</b>`;
+      }
+    }
+
+    function getAccountingDateKey(dateInput) {
+      const d = dateInput ? new Date(dateInput) : new Date();
+      if (isNaN(d.getTime())) return "";
+
+      const calendarKey = getLocalDateKey(d);
+      const rec = getCutoffRecord(calendarKey);
+
+      const accDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      // ถ้าวันนั้นมีการบันทึกเวลาตัดรอบไว้แล้ว และสลิปมาหลังเวลาตัดรอบ -> ปัดไปรอบวันถัดไป
+      if (rec && rec.time) {
+        const [cutH, cutM] = rec.time.split(":").map(n => parseInt(n, 10) || 0);
+        const curMinutes = d.getHours() * 60 + d.getMinutes();
+        const cutMinutes = cutH * 60 + cutM;
+        if (curMinutes > cutMinutes) {
+          accDate.setDate(accDate.getDate() + 1);
+        }
+      }
+
+      return getLocalDateKey(accDate);
+    }
+
+    function formatAccountingDateThai(dateKey) {
+      if (!dateKey) return "-";
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+    }
+
+    function openCutoffModal(presetDateKey) {
+      const now = new Date();
+      const targetDate = presetDateKey || getLocalDateKey(now);
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+
+      document.getElementById("quick-now-clock").textContent = `${hh}:${mm}`;
+      document.getElementById("cutoff-date-input").value = targetDate;
+
+      const existing = getCutoffRecord(targetDate);
+      document.getElementById("cutoff-time-input").value = existing ? existing.time : `${hh}:${mm}`;
+
+      renderDailyCutoffsHistory();
+      document.getElementById("modal-cutoff").classList.remove("hidden");
+    }
+
+    function handleCutoffModalDateChange() {
+      const dKey = document.getElementById("cutoff-date-input").value;
+      const existing = getCutoffRecord(dKey);
+      if (existing) {
+        document.getElementById("cutoff-time-input").value = existing.time;
+      }
+    }
+
+    async function quickCloseTodayNow() {
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("cutoff-date-input").value = todayKey;
+      document.getElementById("cutoff-time-input").value = `${hh}:${mm}`;
+      await saveCutoffTimeForDate();
+    }
+
+    async function saveCutoffTimeForDate() {
+      const dateKey = document.getElementById("cutoff-date-input").value;
+      const timeVal = document.getElementById("cutoff-time-input").value;
+      if (!dateKey || !timeVal) {
         showToast("กรุณาเลือกวันที่และเวลาตัดรอบ", "error");
         return;
       }
@@ -824,18 +957,22 @@
       btn.disabled = true;
       btn.textContent = "กำลังบันทึก...";
 
-      adminState.dailyCutoffs[dateKey] = timeVal;
-      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+      const recordObj = {
+        time: timeVal,
+        closedBy: adminState.adminName || "Admin",
+        recordedAt: new Date().toISOString()
+      };
 
-      const todayKey = getLocalDateKey(new Date());
-      document.getElementById("nav-cutoff-time").textContent = getCutoffForDate(todayKey);
+      adminState.dailyCutoffs[dateKey] = recordObj;
+      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+      updateNavCutoffBadge();
 
       try {
         const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
         await fetch(`${base}/adminSettings/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(timeVal)
+          body: JSON.stringify(recordObj)
         });
       } catch (err) {
         console.warn("Save daily cutoff warning:", err);
@@ -847,15 +984,13 @@
       renderDailyCutoffsHistory();
       updateKPIs();
       renderLogsTable();
-      showToast(`บันทึกเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เป็น ${timeVal} น. แล้ว`, "success");
+      showToast(`บันทึกเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เวลา ${timeVal} น. เรียบร้อย`, "success");
     }
 
     async function removeDailyCutoff(dateKey) {
       delete adminState.dailyCutoffs[dateKey];
       localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
-
-      const todayKey = getLocalDateKey(new Date());
-      document.getElementById("nav-cutoff-time").textContent = getCutoffForDate(todayKey);
+      updateNavCutoffBadge();
 
       try {
         const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
@@ -869,167 +1004,31 @@
       renderDailyCutoffsHistory();
       updateKPIs();
       renderLogsTable();
-      showToast(`รีเซ็ตเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เป็นค่าเริ่มต้น (23:59 น.)`, "info");
+      showToast(`ยกเลิกเวลาตัดรอบของวันที่ ${formatAccountingDateThai(dateKey)} แล้ว`, "info");
     }
 
     function renderDailyCutoffsHistory() {
       const container = document.getElementById("daily-cutoffs-history-list");
       const entries = Object.entries(adminState.dailyCutoffs || {}).sort((a, b) => b[0].localeCompare(a[0]));
+      document.getElementById("cutoff-record-count").textContent = `${entries.length} วัน`;
 
       if (entries.length === 0) {
-        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-xl">ยังไม่มีการตั้งเวลาตัดรอบเฉพาะวัน (ใช้ 23:59 น. ทุกวัน)</p>`;
+        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-4 bg-slate-50 rounded-xl">ยังไม่มีบันทึกเวลาตัดรอบรายวัน</p>`;
         return;
       }
 
-      container.innerHTML = entries.map(([dKey, tVal]) => `
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-100 px-3 py-2 rounded-xl text-xs">
-          <div>
-            <span class="font-semibold text-slate-800">${formatAccountingDateThai(dKey)}</span>
-            <span class="text-slate-400 ml-1">(${dKey})</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">${escapeHtml(tVal)} น.</span>
-            <button type="button" onclick="openCutoffModal('${escapeAttr(dKey)}')" class="text-blue-600 hover:underline font-medium">แก้</button>
-            <button type="button" onclick="removeDailyCutoff('${escapeAttr(dKey)}')" class="text-rose-500 hover:underline font-medium">ลบ</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    /**
-     * =========================================================================
-     * 4. คำนวณและแสดงผลตัวเลข KPI (อิงตามรอบเวลาตัดยอดรายวัน)
-     * =========================================================================
-     */
-    function updateKPIs() {
-      const totalCustomers = Object.keys(adminState.contracts).length;
-      const boundCustomers = Object.keys(adminState.userBindings).length;
-
-      const todayAccKey = getAccountingDateKey(new Date());
-      const monthPrefix = todayAccKey.slice(0, 7);
-
-      document.getElementById("kpi-today-date-label").textContent = `รอบ ${formatAccountingDateThai(todayAccKey)}`;
-
-      let todayAmount = 0, todayCount = 0;
-      let monthAmount = 0, monthCount = 0;
-      let allAmount = 0, allCount = 0;
-      let pendingCount = 0;
-
-      adminState.paymentLogs.forEach(log => {
-        const status = (log.status || "").toUpperCase();
-        if (status === "PENDING_ADMIN") {
-          pendingCount++;
-        } else if (status === "APPROVED") {
-          const amt = Number(log.slipAmount || log.expectedAmount || 0);
-          allAmount += amt;
-          allCount++;
-
-          const accKey = getAccountingDateKey(log.createdAt);
-          if (accKey) {
-            if (accKey === todayAccKey) {
-              todayAmount += amt;
-              todayCount++;
-            }
-            if (accKey.startsWith(monthPrefix)) {
-              monthAmount += amt;
-              monthCount++;
-            }
-          }
-        }
-      });
-
-      document.getElementById("kpi-total-customers").textContent = totalCustomers.toLocaleString();
-      document.getElementById("kpi-bound-customers").textContent = boundCustomers.toLocaleString();
-      document.getElementById("kpi-today-amount").textContent = formatTHB(todayAmount);
-      document.getElementById("kpi-today-count").textContent = todayCount.toLocaleString();
-      document.getElementById("kpi-month-amount").textContent = formatTHB(monthAmount);
-      document.getElementById("kpi-month-count").textContent = monthCount.toLocaleString();
-      document.getElementById("kpi-all-amount").textContent = formatTHB(allAmount);
-      document.getElementById("kpi-all-count").textContent = allCount.toLocaleString();
-      document.getElementById("kpi-pending-count").textContent = pendingCount.toLocaleString();
-
-      document.getElementById("badge-pending").textContent = pendingCount;
-      document.getElementById("badge-logs").textContent = adminState.paymentLogs.length;
-    }
-
-    /**
-     * =========================================================================
-     * 5. แสดงผลคิวสลิปรอตรวจสอบ (PENDING_ADMIN)
-     * =========================================================================
-     */
-    function renderPendingQueue() {
-      const container = document.getElementById("pending-list");
-      const pending = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "PENDING_ADMIN");
-
-      if (pending.length === 0) {
-        container.innerHTML = `
-          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200/80">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
-              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            </div>
-            <h3 class="text-base font-bold text-slate-800">ไม่มีสลิปค้างรอตรวจสอบ</h3>
-            <p class="text-xs text-slate-400 mt-1">รายการทั้งหมดได้รับการตรวจสอบเรียบร้อยแล้ว</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = pending.map(tx => {
-        const expected = Number(tx.expectedAmount || 0);
-        const slipAmt = Number(tx.slipAmount || 0);
-        const isMismatch = slipAmt > 0 && Math.abs(slipAmt - expected) > 0.01;
-        const imgUrl = tx.slipImageUrl || "https://placehold.co/300x400/e2e8f0/64748b?text=No+Image";
-
+      container.innerHTML = entries.map(([dKey, rawVal]) => {
+        const rec = typeof rawVal === "string" ? { time: rawVal, closedBy: "-" } : rawVal;
         return `
-          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-rose-200/80 flex flex-col sm:flex-row gap-4">
-            <div class="sm:w-40 shrink-0">
-              <div onclick="openImageModal('${escapeAttr(imgUrl)}')" class="relative group cursor-pointer rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[3/4]">
-                <img src="${escapeAttr(imgUrl)}" alt="Slip" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                     onerror="this.src='https://placehold.co/300x400/e2e8f0/64748b?text=Slip+Image'">
-                <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 transition flex items-center justify-center">
-                  <span class="opacity-0 group-hover:opacity-100 bg-slate-900/80 text-white text-[11px] px-2.5 py-1 rounded-full font-medium">ขยายดูสลิป</span>
-                </div>
-              </div>
+          <div class="flex items-center justify-between bg-slate-50 border border-slate-100 px-3 py-2.5 rounded-xl text-xs">
+            <div>
+              <p class="font-bold text-slate-800">${formatAccountingDateThai(dKey)} <span class="font-normal text-slate-400">(${dKey})</span></p>
+              <p class="text-[11px] text-slate-500">บันทึกโดย: ${escapeHtml(rec.closedBy || "-")}</p>
             </div>
-
-            <div class="flex-1 flex flex-col justify-between min-w-0">
-              <div>
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">รหัส ${escapeHtml(tx.deviceCode)}</span>
-                    <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 ml-1">งวดที่ ${escapeHtml(tx.installmentNo || "-")}</span>
-                  </div>
-                  <span class="text-[11px] text-slate-400 shrink-0">${formatThaiDate(tx.createdAt)}</span>
-                </div>
-
-                <h3 class="text-base font-bold text-slate-800 mt-2 truncate">${escapeHtml(tx.customerName || "ไม่ระบุชื่อ")}</h3>
-
-                <div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-800">
-                  <span class="font-bold">สาเหตุ:</span> ${escapeHtml(tx.failReason || "รอตรวจสอบยืนยัน")}
-                </div>
-
-                <div class="grid grid-cols-2 gap-2 mt-3">
-                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                    <p class="text-[11px] text-slate-500">ยอดที่ลูกค้าเลือก</p>
-                    <p class="text-base font-bold text-slate-800">${formatTHB(expected)}</p>
-                  </div>
-                  <div class="rounded-xl p-2.5 border ${isMismatch ? "bg-rose-50 border-rose-200" : "bg-emerald-50 border-emerald-200"}">
-                    <p class="text-[11px] ${isMismatch ? "text-rose-600" : "text-emerald-700"}">ยอดที่บอทอ่านได้</p>
-                    <p class="text-base font-bold ${isMismatch ? "text-rose-600" : "text-emerald-700"}">${slipAmt > 0 ? formatTHB(slipAmt) : "อ่านไม่ได้"}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex gap-2.5 mt-4 pt-3 border-t border-slate-100">
-                <button onclick="openApproveModal('${escapeAttr(tx.txId)}')"
-                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl shadow-sm transition">
-                  ✓ อนุมัติ & ลงชีต
-                </button>
-                <button onclick="openRejectModal('${escapeAttr(tx.txId)}')"
-                        class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition">
-                  ✕ ปฏิเสธ
-                </button>
-              </div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">${escapeHtml(rec.time)} น.</span>
+              <button type="button" onclick="openCutoffModal('${escapeAttr(dKey)}')" class="text-blue-600 hover:underline font-medium">แก้</button>
+              <button type="button" onclick="removeDailyCutoff('${escapeAttr(dKey)}')" class="text-rose-500 hover:underline font-medium">ลบ</button>
             </div>
           </div>
         `;
@@ -1097,10 +1096,12 @@
         const [sy, sm, sd] = singleDate.split("-").map(Number);
         const prevDt = new Date(sy, sm - 1, sd - 1);
         const prevKey = getLocalDateKey(prevDt);
-        const prevCutoff = getCutoffForDate(prevKey);
-        const curCutoff = getCutoffForDate(singleDate);
-        document.getElementById("single-day-cutoff-info").textContent =
-          `นับยอดตั้งแต่ ${formatAccountingDateThai(prevKey)} หลัง ${prevCutoff} น. ถึง ${formatAccountingDateThai(singleDate)} ${curCutoff} น.`;
+        const prevRec = getCutoffRecord(prevKey);
+        const curRec = getCutoffRecord(singleDate);
+
+        const startText = prevRec ? `หลัง ${prevRec.time} น. (${formatAccountingDateThai(prevKey)})` : `00:00 น.`;
+        const endText = curRec ? `ถึง ${curRec.time} น. (ปิดรอบแล้ว)` : `ยังไม่ปิดรอบ`;
+        document.getElementById("single-day-cutoff-info").textContent = `ช่วงรอบ: ${startText} → ${endText}`;
       }
 
       const todayAccKey = getAccountingDateKey(new Date());
