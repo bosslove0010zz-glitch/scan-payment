@@ -44,11 +44,9 @@
       font-family: 'Prompt', 'Inter', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* ซ่อน Scrollbar แต่ยังเลื่อนได้ */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    /* Animation นุ่มนวลตอนสลับหน้า */
     .fade-in {
       animation: fadeIn 0.25s ease-out forwards;
     }
@@ -60,22 +58,11 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex justify-center">
 
-  <!-- กรอบแอปจำลองขนาดมือถือ (Mobile-first) -->
+  <!-- กรอบแอปขนาดมือถือ (Mobile-first) -->
   <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-xl relative flex flex-col overflow-x-hidden">
 
-    <!-- ==================== Toast Notification (แทน alert) ==================== -->
+    <!-- ==================== Toast Notification ==================== -->
     <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
-      <div class="flex items-center gap-1.5">
-        <span class="inline-block w-2 h-2 rounded-full bg-white animate-pulse"></span>
-        <span class="font-medium">โหมดทดลอง (รหัส: 32451 | เบอร์: 0812345678)</span>
-      </div>
-      <button onclick="resetDemoBinding()" class="bg-amber-700/60 hover:bg-amber-700 px-2 py-1 rounded-md text-[11px] font-medium transition">
-        รีเซ็ตผูกบัญชี
-      </button>
-    </div>
-
-    <!-- ==================== Toast Notification (แทน alert) ==================== -->
-    <div id="toast" class="fixed top-12 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
       <div id="toast-box" class="rounded-2xl px-4 py-3 shadow-lg flex items-center gap-3 text-sm font-medium text-white bg-slate-800">
         <span id="toast-icon"></span>
         <span id="toast-msg"></span>
@@ -84,14 +71,22 @@
 
     <!-- ==================== VIEW 0: LOADING ==================== -->
     <section id="view-loading" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
-      <div class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
-      <p id="loading-text" class="text-slate-600 font-medium">กำลังเชื่อมต่อบัญชี LINE...</p>
-      <p class="text-xs text-slate-400 mt-1">กรุณารอสักครู่</p>
+      <div id="loading-spinner" class="w-12 h-12 border-4 border-emerald-200 border-t-emerald-500 rounded-full animate-spin mb-4"></div>
+      <p id="loading-text" class="text-slate-700 font-semibold">กำลังเชื่อมต่อบัญชี LINE...</p>
+      <p id="loading-subtext" class="text-xs text-slate-400 mt-1">กรุณารอสักครู่</p>
+
+      <!-- กล่องแสดงรายละเอียด Error ชัดๆ เวลาเชื่อมต่อไม่สำเร็จ -->
+      <div id="loading-error-box" class="hidden mt-5 w-full bg-rose-50 border border-rose-200 rounded-2xl p-4 text-left">
+        <p class="text-xs font-bold text-rose-700 mb-1">รายละเอียดข้อผิดพลาด:</p>
+        <p id="loading-error-detail" class="text-xs text-rose-600 font-mono break-words"></p>
+        <button onclick="window.location.reload()" class="mt-3 w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+          โหลดหน้าใหม่อีกครั้ง
+        </button>
+      </div>
     </section>
 
     <!-- ==================== VIEW 1: ผูกบัญชีลูกค้า (ACCOUNT BINDING) ==================== -->
     <section id="view-bind" class="hidden flex-1 flex flex-col p-6 fade-in">
-      <!-- หัวข้อและโปรไฟล์ LINE -->
       <div class="text-center mt-4 mb-6">
         <div class="relative inline-block">
           <img id="bind-avatar" src="https://placehold.co/96x96/e2e8f0/475569?text=LINE" alt="LINE Profile"
@@ -105,7 +100,6 @@
         <p class="text-sm text-slate-500 mt-1">ผูกบัญชีลูกค้าครั้งแรก เพื่อดูยอดผ่อนและชำระเงิน</p>
       </div>
 
-      <!-- ฟอร์มกรอกข้อมูลยืนยันตัวตน -->
       <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-4">
         <div>
           <label for="input-device-code" class="block text-sm font-medium text-slate-700 mb-1.5">
@@ -137,7 +131,6 @@
 
     <!-- ==================== VIEW 2: หน้าข้อมูลลูกค้าและเลือกยอดชำระ (DASHBOARD) ==================== -->
     <section id="view-dashboard" class="hidden flex-1 flex flex-col fade-in pb-28">
-      <!-- Header สีเข้มพรีเมียม -->
       <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white px-5 pt-6 pb-16 rounded-b-[2rem] shadow-md">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
@@ -156,7 +149,6 @@
           </div>
         </div>
 
-        <!-- แถบความคืบหน้างวดผ่อน -->
         <div class="mt-5 bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10">
           <div class="flex justify-between items-end mb-2">
             <div>
@@ -176,7 +168,6 @@
         </div>
       </div>
 
-      <!-- การ์ดสรุปยอดเงิน 3 ช่อง (ลอยทับ Header) -->
       <div class="px-5 -mt-10">
         <div class="bg-white rounded-3xl p-4 shadow-md border border-slate-100 grid grid-cols-3 gap-2 text-center">
           <div class="p-2 rounded-2xl bg-slate-50">
@@ -194,7 +185,6 @@
         </div>
       </div>
 
-      <!-- แถบสลับแท็บ: ชำระค่างวด / ประวัติการชำระ -->
       <div class="px-5 mt-5">
         <div class="bg-slate-200/75 p-1 rounded-2xl grid grid-cols-2 gap-1">
           <button id="tab-btn-pay" onclick="switchDashTab('pay')"
@@ -211,18 +201,14 @@
         </div>
       </div>
 
-      <!-- แท็บ 1: ส่วนเลือกประเภทการชำระเงิน -->
       <div id="dash-tab-pay" class="px-5 mt-5 flex-1 fade-in">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-slate-800">เลือกยอดที่ต้องการชำระ</h3>
           <span class="text-xs text-slate-400">ล็อกยอดอัตโนมัติใน QR</span>
         </div>
 
-        <div id="payment-options-list" class="space-y-3">
-          <!-- สร้างรายการตัวเลือกแบบ Dynamic ด้วย JS -->
-        </div>
+        <div id="payment-options-list" class="space-y-3"></div>
 
-        <!-- คำแนะนำ -->
         <div class="mt-6 bg-blue-50/70 border border-blue-100 rounded-2xl p-3.5 flex items-start gap-3">
           <svg class="w-5 h-5 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <p class="text-xs text-blue-800 leading-relaxed">
@@ -231,7 +217,6 @@
         </div>
       </div>
 
-      <!-- แท็บ 2: ส่วนประวัติการชำระเงินของลูกค้า -->
       <div id="dash-tab-history" class="hidden px-5 mt-5 flex-1 fade-in pb-8">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-bold text-slate-800">ประวัติการชำระเงิน</h3>
@@ -241,7 +226,6 @@
           </button>
         </div>
 
-        <!-- สรุปยอดชำระสะสมจากประวัติ -->
         <div class="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm mb-4 flex items-center justify-between">
           <div>
             <p class="text-[11px] text-slate-500">ยอดชำระสะสม (ที่อนุมัติแล้ว)</p>
@@ -253,13 +237,9 @@
           </div>
         </div>
 
-        <!-- รายการประวัติการชำระ -->
-        <div id="history-list" class="space-y-2.5">
-          <!-- แสดงรายการแบบ Dynamic ด้วย JS -->
-        </div>
+        <div id="history-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- แถบปุ่มชำระเงินด้านล่าง (Sticky Bottom Bar) -->
       <div id="sticky-pay-bar" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200 px-5 py-4 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
         <button id="btn-go-pay" onclick="openPaymentView()" disabled
                 class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold py-4 px-5 rounded-2xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-between">
@@ -274,7 +254,6 @@
 
     <!-- ==================== VIEW 3: สร้าง QR ล็อกยอด + อัปโหลดสลิป (PAYMENT & SLIP) ==================== -->
     <section id="view-payment" class="hidden flex-1 flex flex-col fade-in pb-10">
-      <!-- Top Bar -->
       <div class="bg-white px-4 py-3.5 border-b border-slate-100 flex items-center gap-3 sticky top-0 z-20">
         <button onclick="switchView('view-dashboard')" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 transition">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -286,9 +265,7 @@
       </div>
 
       <div class="p-5 space-y-5">
-        <!-- การ์ด PromptPay QR Code -->
         <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
-          <!-- หัวแถบสีน้ำเงิน Thai QR Payment -->
           <div class="bg-promptpay-dark text-white px-5 py-3.5 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs">QR</div>
@@ -302,19 +279,16 @@
             </span>
           </div>
 
-          <!-- ตัว QR Code -->
           <div class="p-6 flex flex-col items-center text-center">
             <div class="bg-white p-3 rounded-2xl border-2 border-slate-100 shadow-inner inline-block">
               <div id="qrcode-container" class="w-[210px] h-[210px] flex items-center justify-center"></div>
             </div>
 
-            <!-- ยอดเงินที่ล็อกไว้ -->
             <div class="mt-4">
               <p class="text-xs text-slate-500">ยอดที่ต้องชำระ (<span id="pay-label-type">-</span>)</p>
               <p id="pay-locked-amount" class="text-3xl font-bold text-promptpay-dark mt-0.5">฿0.00</p>
             </div>
 
-            <!-- ข้อมูลบัญชีปลายทาง -->
             <div class="w-full mt-4 bg-slate-50 rounded-2xl p-3.5 text-left border border-slate-100 space-y-1.5">
               <div class="flex justify-between text-xs">
                 <span class="text-slate-500">ชื่อบัญชี:</span>
@@ -331,7 +305,6 @@
               </div>
             </div>
 
-            <!-- ปุ่มบันทึกรูป QR -->
             <button onclick="downloadQRCode()" class="w-full mt-4 py-3 rounded-2xl border border-slate-200 hover:bg-slate-50 active:scale-[0.98] text-slate-700 text-sm font-semibold transition flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
               บันทึกรูป QR ลงเครื่อง
@@ -339,17 +312,14 @@
           </div>
         </div>
 
-        <!-- การ์ดอัปโหลดสลิป -->
         <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
           <div class="flex items-center gap-2 mb-3">
             <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold flex items-center justify-center">2</span>
             <h3 class="font-bold text-slate-800 text-base">แนบสลิปการโอนเงิน</h3>
           </div>
 
-          <!-- Input File ซ่อนไว้ -->
           <input id="input-slip-file" type="file" accept="image/*" class="hidden" onchange="handleSlipSelect(event)">
 
-          <!-- กล่องเลือกไฟล์ (แสดงเมื่อยังไม่เลือกรูป) -->
           <label id="slip-dropzone" for="input-slip-file"
                  class="block border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 rounded-2xl p-6 text-center cursor-pointer transition">
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 mx-auto flex items-center justify-center mb-3">
@@ -359,7 +329,6 @@
             <p class="text-xs text-slate-400 mt-1">รองรับไฟล์ JPG, PNG (เห็น QR ในสลิปชัดเจน)</p>
           </label>
 
-          <!-- กล่องแสดงรูปตัวอย่างสลิป -->
           <div id="slip-preview-box" class="hidden space-y-3">
             <div class="relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100">
               <img id="slip-preview-img" src="" alt="Slip Preview" class="w-full max-h-72 object-contain mx-auto">
@@ -370,7 +339,6 @@
             <p id="slip-file-info" class="text-xs text-center text-slate-500"></p>
           </div>
 
-          <!-- ปุ่มส่งตรวจสอบสลิป -->
           <button id="btn-submit-slip" onclick="handleUploadSlip()" disabled
                   class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold py-4 rounded-2xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
             <span id="btn-submit-slip-text">ส่งสลิปตรวจสอบยอด</span>
@@ -381,14 +349,11 @@
 
     <!-- ==================== VIEW 4: ผลการตรวจสอบสลิป (RESULT) ==================== -->
     <section id="view-result" class="hidden flex-1 flex flex-col items-center justify-center p-6 text-center fade-in">
-      <div id="result-icon-wrap" class="w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-md">
-        <!-- SVG ไอคอนถูกใส่ด้วย JS -->
-      </div>
+      <div id="result-icon-wrap" class="w-20 h-20 rounded-full flex items-center justify-center mb-5 shadow-md"></div>
 
       <h2 id="result-title" class="text-2xl font-bold text-slate-800">-</h2>
       <p id="result-desc" class="text-sm text-slate-500 mt-2 max-w-xs leading-relaxed">-</p>
 
-      <!-- ใบสรุปรายการ -->
       <div class="w-full bg-white rounded-3xl p-5 shadow-sm border border-slate-100 mt-6 space-y-3 text-sm">
         <div class="flex justify-between">
           <span class="text-slate-500">รหัสเครื่อง</span>
@@ -432,25 +397,20 @@
      * =========================================================================
      */
     const CONFIG = {
-      // LINE LIFF ID (สร้างจาก LINE Developers Console)
+      // ใส่เฉพาะรหัส LIFF ID เช่น "2001234567-AbCdEfGh" (ไม่ใช่ลิงก์ https://liff.line.me/...)
       LIFF_ID: "2013006380-3434qm9T",
 
       // URL ของ Firebase Realtime Database (ไม่ต้องมี / ปิดท้าย)
       FIREBASE_URL: "https://YOUR-PROJECT-ID-default-rtdb.asia-southeast1.firebasedatabase.app",
 
-      // URL ของ Google Apps Script Web App (สำหรับรับสลิป + ตรวจ Slip API + บันทึกลงแท็บ (ผ่อน))
+      // URL ของ Google Apps Script Web App
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec",
 
-      // ข้อมูลพร้อมเพย์ปลายทาง (รองรับเบอร์โทร 10 หลัก, เลขบัตร/นิติบุคคล 13 หลัก, หรือ e-Wallet 15 หลัก)
+      // ข้อมูลพร้อมเพย์ปลายทาง
       PROMPTPAY_ID: "0812345678",
       ACCOUNT_NAME: "ชื่อบัญชีรับชำระของร้านคุณ"
     };
 
-    /**
-     * =========================================================================
-     * 2. ตัวแปรสถานะแอป (APP STATE)
-     * =========================================================================
-     */
     const state = {
       lineUser: {
         userId: "",
@@ -469,21 +429,40 @@
     };
 
     /**
+     * แสดง Error แบบละเอียดบนหน้า Loading
+     */
+    function showLoadingError(title, detail) {
+      document.getElementById("loading-spinner").classList.add("hidden");
+      document.getElementById("loading-text").textContent = title;
+      document.getElementById("loading-subtext").textContent = "กรุณาตรวจสอบการตั้งค่าแล้วลองใหม่อีกครั้ง";
+      document.getElementById("loading-error-detail").textContent = detail;
+      document.getElementById("loading-error-box").classList.remove("hidden");
+      showToast(title, "error");
+    }
+
+    /**
      * =========================================================================
-     * 3. เริ่มต้นการทำงาน (INITIALIZATION)
+     * 2. เริ่มต้นการทำงาน (INITIALIZATION) - แยกตรวจ LIFF กับ Firebase ชัดเจน
      * =========================================================================
      */
     window.addEventListener("DOMContentLoaded", async () => {
-      try {
-        if (!CONFIG.LIFF_ID || CONFIG.LIFF_ID === "YOUR_LIFF_ID_HERE") {
-          setLoadingText("ยังไม่ได้ตั้งค่า LIFF_ID ในโค้ด CONFIG");
-          showToast("กรุณาใส่ LIFF_ID และ FIREBASE_URL จริงในไฟล์ index.html", "error");
-          return;
-        }
+      // ทำความสะอาด LIFF_ID เผื่อเผลอวางเป็น URL เต็มหรือมีช่องว่าง
+      const cleanLiffId = String(CONFIG.LIFF_ID || "")
+        .replace(/^https?:\/\/liff\.line\.me\//i, "")
+        .trim();
 
-        // เริ่มต้น LINE LIFF
-        setLoadingText("กำลังเชื่อมต่อ LINE...");
-        await liff.init({ liffId: CONFIG.LIFF_ID });
+      if (!cleanLiffId || cleanLiffId === "YOUR_LIFF_ID_HERE") {
+        showLoadingError(
+          "ยังไม่ได้ตั้งค่า LIFF_ID",
+          "กรุณาแก้ค่า LIFF_ID ในตัวแปร CONFIG ของไฟล์ index.html เป็นรหัสจริง เช่น 2001234567-AbCdEfGh"
+        );
+        return;
+      }
+
+      // ขั้นที่ 1: เชื่อมต่อ LINE LIFF
+      try {
+        setLoadingText("กำลังเชื่อมต่อ LINE LIFF...");
+        await liff.init({ liffId: cleanLiffId });
 
         if (!liff.isLoggedIn()) {
           liff.login();
@@ -496,23 +475,43 @@
           displayName: profile.displayName,
           pictureUrl: profile.pictureUrl || "https://placehold.co/96x96/06C755/ffffff?text=LINE"
         };
+      } catch (err) {
+        console.error("LINE LIFF Error:", err);
+        showLoadingError(
+          "เชื่อมต่อ LINE LIFF ไม่สำเร็จ",
+          `[LIFF] ${err.code ? err.code + ": " : ""}${err.message || err}`
+        );
+        return;
+      }
+
+      // ขั้นที่ 2: เชื่อมต่อ Firebase (ถ้า LIFF ผ่านแล้วแต่ติดตรงนี้ จะได้รู้ทันทีว่าเป็นที่ Firebase)
+      try {
+        if (!CONFIG.FIREBASE_URL || CONFIG.FIREBASE_URL.includes("YOUR-PROJECT-ID")) {
+          // หากยังไม่ได้ต่อ Firebase แต่ LIFF ผ่านแล้ว ให้พาไปหน้าผูกบัญชีเพื่อดูหน้าตาได้เลย หรือแจ้งเตือน
+          showLoadingError(
+            "เชื่อมต่อ LINE สำเร็จ! (รอตั้งค่า Firebase)",
+            `ดึงโปรไฟล์ LINE คุณ "${state.lineUser.displayName}" สำเร็จแล้ว แต่ยังไม่ได้ใส่ FIREBASE_URL จริงในไฟล์ index.html`
+          );
+          return;
+        }
 
         await checkUserBinding();
       } catch (err) {
-        console.error("Init Error:", err);
-        setLoadingText("เชื่อมต่อ LINE LIFF ไม่สำเร็จ");
-        showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message, "error");
+        console.error("Firebase Error:", err);
+        showLoadingError(
+          "เชื่อมต่อฐานข้อมูล Firebase ไม่สำเร็จ",
+          `[Firebase] ${err.message || err} (ตรวจสอบ FIREBASE_URL และ Rules ของ Realtime Database)`
+        );
       }
     });
 
-    /**
-     * เช็คว่า LINE User ID นี้เคยผูกกับรหัสเครื่องแล้วหรือยัง
-     */
     async function checkUserBinding() {
       setLoadingText("กำลังตรวจสอบข้อมูลบัญชีลูกค้า...");
-
-      const bindRes = await fetch(`${CONFIG.FIREBASE_URL}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`);
-      if (!bindRes.ok) throw new Error("ไม่สามารถเชื่อมต่อ Firebase ได้");
+      const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      const bindRes = await fetch(`${baseUrl}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`);
+      if (!bindRes.ok) {
+        throw new Error(`HTTP ${bindRes.status} - ตรวจสอบสิทธิ์ (Rules) หรือ URL ของ Firebase`);
+      }
       const bindData = await bindRes.json();
 
       if (bindData && bindData.deviceCode) {
@@ -523,12 +522,10 @@
       }
     }
 
-    /**
-     * ดึงข้อมูลสัญญาและประวัติการชำระของรหัสเครื่องนั้นจาก Firebase
-     */
     async function fetchContractAndRender(deviceCode) {
       setLoadingText("กำลังโหลดข้อมูลค่างวดและประวัติ...");
-      const res = await fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`);
+      const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      const res = await fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`);
       const contract = await res.json();
 
       if (!contract) {
@@ -542,13 +539,10 @@
       renderDashboard();
     }
 
-    /**
-     * ดึงประวัติการชำระเงินของลูกค้าจาก Firebase (/paymentHistory/{deviceCode} หรือ contract.history)
-     */
     async function loadPaymentHistory(deviceCode) {
       try {
-        // ดึงประวัติจากโหนด /paymentHistory/{deviceCode} ที่ซิงค์มาจาก Google Sheets + รายการที่ส่งผ่าน LIFF
-        const res = await fetch(`${CONFIG.FIREBASE_URL}/paymentHistory/${encodeURIComponent(deviceCode)}.json`);
+        const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/paymentHistory/${encodeURIComponent(deviceCode)}.json`);
         const rawData = await res.json();
 
         let records = [];
@@ -557,11 +551,9 @@
         } else if (rawData && typeof rawData === "object") {
           records = Object.entries(rawData).map(([key, val]) => ({ id: key, ...val }));
         } else if (state.contract && Array.isArray(state.contract.history)) {
-          // Fallback เผื่อเก็บประวัติไว้ใน contracts/{deviceCode}/history
           records = state.contract.history.filter(Boolean);
         }
 
-        // เรียงจากวันที่ล่าสุดขึ้นก่อน
         records.sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0));
         state.paymentHistory = records;
       } catch (err) {
@@ -572,7 +564,7 @@
 
     /**
      * =========================================================================
-     * 4. ฟังก์ชันผูกบัญชีลูกค้า (ACCOUNT BINDING)
+     * 3. ฟังก์ชันผูกบัญชีลูกค้า (ACCOUNT BINDING)
      * =========================================================================
      */
     function renderBindView() {
@@ -595,7 +587,8 @@
       btn.innerHTML = `<span class="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> กำลังตรวจสอบ...`;
 
       try {
-        const res = await fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`);
+        const baseUrl = CONFIG.FIREBASE_URL.replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`);
         const contract = await res.json();
 
         if (!contract) {
@@ -609,15 +602,14 @@
           return;
         }
 
-        // ผ่านการยืนยัน -> บันทึกการผูกบัญชีลง Firebase
         const nowIso = new Date().toISOString();
         await Promise.all([
-          fetch(`${CONFIG.FIREBASE_URL}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`, {
+          fetch(`${baseUrl}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ deviceCode, boundAt: nowIso })
           }),
-          fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`, {
+          fetch(`${baseUrl}/contracts/${encodeURIComponent(deviceCode)}.json`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ lineUserId: state.lineUser.userId })
@@ -640,7 +632,7 @@
 
     /**
      * =========================================================================
-     * 5. แสดงข้อมูลสัญญาและตัวเลือกยอดชำระ (DASHBOARD)
+     * 4. แสดงข้อมูลสัญญาและตัวเลือกยอดชำระ (DASHBOARD)
      * =========================================================================
      */
     function renderDashboard() {
@@ -652,7 +644,6 @@
       const overdueAmt = Number(c.overdueAmount || 0);
       const payoffAmt = Number(c.payoffAmount || 0);
 
-      // อัปเดตข้อมูลบน Header
       document.getElementById("dash-avatar").src = state.lineUser.pictureUrl;
       document.getElementById("dash-customer-name").textContent = c.customerName || state.lineUser.displayName;
       document.getElementById("dash-device-code").textContent = state.deviceCode;
@@ -663,7 +654,6 @@
       const percent = totalInst > 0 ? Math.min(100, Math.round((paidInst / totalInst) * 100)) : 0;
       document.getElementById("dash-progress-bar").style.width = `${percent}%`;
 
-      // ป้ายสถานะ
       const badge = document.getElementById("dash-status-badge");
       if (overdueAmt > 0) {
         badge.textContent = "มียอดค้างชำระ";
@@ -673,15 +663,12 @@
         badge.className = "text-xs px-2.5 py-1 rounded-full font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
       }
 
-      // การ์ด 3 ช่อง
       document.getElementById("card-installment").textContent = formatTHB(instAmt);
       document.getElementById("card-overdue").textContent = formatTHB(overdueAmt);
       document.getElementById("card-payoff").textContent = formatTHB(payoffAmt);
 
-      // สร้างตัวเลือกการชำระเงิน
       const options = [];
 
-      // ตัวเลือก 1: ชำระ 1 งวดปกติ
       if (instAmt > 0) {
         options.push({
           id: "INSTALLMENT",
@@ -694,7 +681,6 @@
         });
       }
 
-      // ตัวเลือก 2: ชำระยอดค้าง + งวดปัจจุบัน (แสดงเฉพาะเมื่อมียอดค้าง)
       if (overdueAmt > 0) {
         const overdueCount = instAmt > 0 ? Math.max(1, Math.round(overdueAmt / instAmt)) : 1;
         const endInst = Math.min(nextInst + overdueCount, totalInst || nextInst + overdueCount);
@@ -711,7 +697,6 @@
         });
       }
 
-      // ตัวเลือก 3: ชำระปิดยอดบัญชีทั้งหมด
       if (payoffAmt > 0) {
         const payoffLabel = totalInst > nextInst ? `${nextInst}-${totalInst}` : "ปิดยอด";
         options.push({
@@ -725,7 +710,6 @@
         });
       }
 
-      // ตัวเลือก 4: ระบุจำนวนเงินเอง (ชำระบางส่วน / กำหนดยอดเอง)
       options.push({
         id: "CUSTOM",
         title: "ระบุจำนวนเงินเอง",
@@ -744,9 +728,6 @@
       switchView("view-dashboard");
     }
 
-    /**
-     * สลับแท็บระหว่าง "ชำระค่างวด" และ "ประวัติการชำระ"
-     */
     function switchDashTab(tabName) {
       state.activeDashTab = tabName;
       const tabPay = document.getElementById("dash-tab-pay");
@@ -772,9 +753,6 @@
       }
     }
 
-    /**
-     * รีเฟรชประวัติการชำระล่าสุด
-     */
     async function refreshPaymentHistory() {
       if (!state.deviceCode) return;
       showToast("กำลังอัปเดตประวัติการชำระ...", "info");
@@ -783,9 +761,6 @@
       showToast("อัปเดตข้อมูลล่าสุดแล้ว", "success");
     }
 
-    /**
-     * แสดงรายการประวัติการชำระเงิน
-     */
     function renderPaymentHistory() {
       const listEl = document.getElementById("history-list");
       const countBadge = document.getElementById("tab-history-count");
@@ -795,7 +770,6 @@
       const records = state.paymentHistory || [];
       countBadge.textContent = records.length;
 
-      // คำนวณยอดรวมเฉพาะรายการที่อนุมัติแล้ว (หรือข้อมูลประวัติเดิมที่ไม่มี status)
       const approvedTotal = records.reduce((sum, item) => {
         const st = (item.status || "APPROVED").toUpperCase();
         return st === "APPROVED" ? sum + Number(item.amount || item.slipAmount || 0) : sum;
@@ -863,7 +837,6 @@
         const isSelected = state.selectedOption && state.selectedOption.id === opt.id;
         const isCustom = opt.id === "CUSTOM";
 
-        // ใช้ div แทน button เพื่อรองรับช่อง input ด้านในได้อย่างสมบูรณ์
         const card = document.createElement("div");
         card.setAttribute("role", "button");
         card.tabIndex = 0;
@@ -944,9 +917,7 @@
       const validAmount = !isNaN(numVal) && numVal > 0 ? Math.round(numVal * 100) / 100 : 0;
 
       const customOpt = state.paymentOptions.find(o => o.id === "CUSTOM");
-      if (customOpt) {
-        customOpt.amount = validAmount;
-      }
+      if (customOpt) customOpt.amount = validAmount;
       if (state.selectedOption && state.selectedOption.id === "CUSTOM") {
         state.selectedOption.amount = validAmount;
       }
@@ -972,7 +943,7 @@
 
     /**
      * =========================================================================
-     * 6. สร้าง PROMPTPAY DYNAMIC QR CODE (ล็อกจำนวนเงินตามมาตรฐาน EMVCo)
+     * 5. สร้าง PROMPTPAY DYNAMIC QR CODE (ล็อกจำนวนเงินตามมาตรฐาน EMVCo)
      * =========================================================================
      */
     function openPaymentView() {
@@ -988,10 +959,8 @@
       document.getElementById("pay-account-name").textContent = CONFIG.ACCOUNT_NAME;
       document.getElementById("pay-promptpay-id").textContent = formatPromptPayDisplay(CONFIG.PROMPTPAY_ID);
 
-      // สร้าง Payload PromptPay ที่ล็อกยอดเงิน
       const payload = generatePromptPayPayload(CONFIG.PROMPTPAY_ID, opt.amount);
 
-      // วาด QR Code
       const qrBox = document.getElementById("qrcode-container");
       qrBox.innerHTML = "";
       new QRCode(qrBox, {
@@ -1003,27 +972,20 @@
         correctLevel: QRCode.CorrectLevel.M
       });
 
-      // รีเซ็ตช่องอัปโหลดสลิป
       clearSlipSelection();
       switchView("view-payment");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /**
-     * สร้างสตริง EMVCo PromptPay Payload พร้อม CRC-16/CCITT-FALSE
-     */
     function generatePromptPayPayload(targetId, amount) {
       const cleanId = String(targetId).replace(/\D/g, "");
       let accTag = "";
 
       if (cleanId.length >= 15) {
-        // e-Wallet ID (15 หลัก)
         accTag = formatTLV("03", cleanId);
       } else if (cleanId.length === 13) {
-        // เลขบัตรประชาชน / เลขผู้เสียภาษี (13 หลัก)
         accTag = formatTLV("02", cleanId);
       } else {
-        // เบอร์โทรศัพท์ 10 หลัก -> แปลง 0 นำหน้าเป็น 0066
         const formattedPhone = ("0066" + cleanId.replace(/^0/, "")).slice(-13);
         accTag = formatTLV("01", formattedPhone);
       }
@@ -1031,12 +993,12 @@
       const merchantInfo = formatTLV("00", "A000000677010111") + accTag;
 
       const data = [
-        formatTLV("00", "01"),                           // Payload Format Indicator
-        formatTLV("01", amount > 0 ? "12" : "11"),       // 12 = Dynamic QR (ล็อกยอดเงิน)
-        formatTLV("29", merchantInfo),                   // PromptPay Merchant Account Info
-        formatTLV("53", "764"),                          // Currency: THB (764)
-        amount > 0 ? formatTLV("54", Number(amount).toFixed(2)) : "", // Transaction Amount (ล็อกจำนวนเงิน)
-        formatTLV("58", "TH")                            // Country Code
+        formatTLV("00", "01"),
+        formatTLV("01", amount > 0 ? "12" : "11"),
+        formatTLV("29", merchantInfo),
+        formatTLV("53", "764"),
+        amount > 0 ? formatTLV("54", Number(amount).toFixed(2)) : "",
+        formatTLV("58", "TH")
       ].join("");
 
       const dataToCrc = data + "6304";
@@ -1098,7 +1060,7 @@
 
     /**
      * =========================================================================
-     * 7. ย่อรูปและอัปโหลดสลิป (SLIP UPLOAD & VERIFICATION)
+     * 6. ย่อรูปและอัปโหลดสลิป (SLIP UPLOAD & VERIFICATION)
      * =========================================================================
      */
     function handleSlipSelect(event) {
@@ -1110,7 +1072,6 @@
         return;
       }
 
-      // ย่อขนาดภาพฝั่งลูกค้า (สูงสุด 1200px) เพื่อส่งไวและไม่เกินลิมิต Apps Script แต่ยังอ่าน QR ในสลิปได้คมชัด
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
@@ -1173,22 +1134,20 @@
         lineUserId: state.lineUser.userId,
         customerName: state.contract.customerName,
         paymentType: state.selectedOption.id,
-        installmentNo: state.selectedOption.installmentLabel, // ส่งไปลงคอลัมน์ B ของแท็บ (ผ่อน)
+        installmentNo: state.selectedOption.installmentLabel,
         expectedAmount: state.selectedOption.amount,
         imageBase64: state.slipBase64,
         mimeType: state.slipMimeType
       };
 
       try {
-        // ส่งไปตรวจสอบที่ Google Apps Script Web App
         const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
           method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" }, // หลีกเลี่ยง CORS preflight ของ Apps Script
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
         const result = await res.json();
 
-        // โหลดประวัติล่าสุดจาก Firebase หลังส่งสลิป
         await loadPaymentHistory(state.deviceCode);
         renderPaymentHistory();
 
@@ -1204,7 +1163,7 @@
 
     /**
      * =========================================================================
-     * 8. แสดงหน้าสรุปผลการตรวจสลิป (RESULT VIEW)
+     * 7. แสดงหน้าสรุปผลการตรวจสลิป (RESULT VIEW)
      * =========================================================================
      */
     function renderResultView(result, payload) {
@@ -1255,7 +1214,7 @@
 
     /**
      * =========================================================================
-     * 9. HELPER FUNCTIONS
+     * 8. HELPER FUNCTIONS
      * =========================================================================
      */
     function switchView(viewId) {
@@ -1280,7 +1239,7 @@
     function formatThaiDate(dateInput) {
       if (!dateInput) return "-";
       const d = new Date(dateInput);
-      if (isNaN(d.getTime())) return String(dateInput); // กรณีในชีตเก็บเป็นข้อความวันที่ภาษาไทยอยู่แล้ว
+      if (isNaN(d.getTime())) return String(dateInput);
       return d.toLocaleDateString("th-TH", {
         day: "numeric",
         month: "short",
@@ -1323,10 +1282,6 @@
         toast.classList.add("opacity-0", "-translate-y-2");
         toast.classList.remove("opacity-100", "translate-y-0");
       }, 3200);
-    }
-
-    function delay(ms) {
-      return new Promise(resolve => setTimeout(resolve, ms));
     }
   </script>
 </body>
