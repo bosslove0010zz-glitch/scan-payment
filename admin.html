@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard | ระบบตรวจสลิปและสรุปยอดผ่อนชำระ</title>
+
+  <!-- Google Fonts: Prompt & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Prompt', 'Inter', sans-serif;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed top-5 right-5 z-50 max-w-sm pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div id="toast-box" class="rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 text-sm font-medium text-white bg-slate-900">
+      <span id="toast-icon" class="font-bold"></span>
+      <span id="toast-msg"></span>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN LOGIN OVERLAY ==================== -->
+  <div id="login-overlay" class="fixed inset-0 z-40 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-7 shadow-2xl border border-slate-100 fade-in">
+      <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+      </div>
+      <h1 class="text-xl font-bold text-center text-slate-800">เข้าสู่ระบบแอดมิน</h1>
+      <p class="text-xs text-center text-slate-500 mt-1 mb-6">ระบบตรวจสอบสลิปและสรุปยอดผ่อนชำระ</p>
+
+      <div class="space-y-4">
+        <div>
+          <label for="login-name" class="block text-xs font-semibold text-slate-600 mb-1.5">ชื่อแอดมิน (ใช้บันทึกชื่อผู้อนุมัติ)</label>
+          <input id="login-name" type="text" placeholder="เช่น แอดมินบอส"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm bg-slate-50 focus:bg-white">
+        </div>
+        <div>
+          <label for="login-pin" class="block text-xs font-semibold text-slate-600 mb-1.5">รหัสผ่าน (PIN)</label>
+          <input id="login-pin" type="password" inputmode="numeric" placeholder="กรอกรหัส PIN"
+                 onkeydown="if(event.key==='Enter') handleAdminLogin()"
+                 class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm bg-slate-50 focus:bg-white">
+        </div>
+        <button onclick="handleAdminLogin()"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold py-3.5 rounded-xl shadow-md shadow-emerald-600/20 transition text-sm">
+          เข้าสู่ระบบ
+        </button>
+      </div>
+      <p class="text-[11px] text-center text-slate-400 mt-4">ค่าเริ่มต้น PIN คือ 1234 (เปลี่ยนได้ใน CONFIG)</p>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP LAYOUT ==================== -->
+  <div id="admin-app" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Navbar -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500 flex items-center justify-center font-bold text-white shadow-sm">
+            AD
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Admin Dashboard</h1>
+            <p class="text-[11px] text-slate-400">ระบบตรวจสลิป & สรุปยอดผ่อนชำระ</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <span id="last-sync-text" class="hidden md:inline-block text-xs text-slate-400">อัปเดตล่าสุด: -</span>
+          <button onclick="loadAllData()" id="btn-refresh"
+                  class="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+            <svg id="refresh-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">รีเฟรช</span>
+          </button>
+          <div class="hidden sm:flex items-center gap-2 bg-white/5 border border-white/10 px-3 py-1.5 rounded-xl">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="nav-admin-name" class="text-xs font-medium text-slate-200">Admin</span>
+          </div>
+          <button onclick="handleAdminLogout()" title="ออกจากระบบ"
+                  class="bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 p-2 rounded-xl transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Warning Banner if APPS_SCRIPT_URL is not configured -->
+    <div id="script-warning" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+      <div class="max-w-7xl mx-auto flex items-center gap-2 text-xs text-amber-800">
+        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>ยังไม่ได้ใส่ <b>APPS_SCRIPT_URL</b> จริงในไฟล์ <code>admin.html</code> (สามารถดูยอดและรายการได้ แต่จะยังกดอนุมัติ/ปฏิเสธลงชีตไม่ได้จนกว่าจะใส่ลิงก์ Web App)</span>
+      </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+      <!-- ==================== KPI SUMMARY CARDS ==================== -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <!-- Card 1: Total Customers -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ลูกค้าในระบบทั้งหมด</p>
+          <p id="kpi-total-customers" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+          <p class="text-[11px] text-emerald-600 font-medium mt-1">
+            ผูก LINE แล้ว <span id="kpi-bound-customers" class="font-bold">0</span> คน
+          </p>
+        </div>
+
+        <!-- Card 2: Today Approved -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ยอดชำระเข้าวันนี้</p>
+          <p id="kpi-today-amount" class="text-xl sm:text-2xl font-bold text-emerald-600 mt-1">฿0</p>
+          <p class="text-[11px] text-slate-400 mt-1"><span id="kpi-today-count">0</span> รายการ (อนุมัติแล้ว)</p>
+        </div>
+
+        <!-- Card 3: Month Approved -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ยอดชำระเดือนนี้</p>
+          <p id="kpi-month-amount" class="text-xl sm:text-2xl font-bold text-blue-600 mt-1">฿0</p>
+          <p class="text-[11px] text-slate-400 mt-1"><span id="kpi-month-count">0</span> รายการ (อนุมัติแล้ว)</p>
+        </div>
+
+        <!-- Card 4: All-Time Approved -->
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+          <p class="text-xs font-medium text-slate-500">ยอดชำระสะสมทั้งหมด</p>
+          <p id="kpi-all-amount" class="text-xl sm:text-2xl font-bold text-slate-800 mt-1">฿0</p>
+          <p class="text-[11px] text-slate-400 mt-1"><span id="kpi-all-count">0</span> รายการ (อนุมัติแล้ว)</p>
+        </div>
+
+        <!-- Card 5: Pending Review -->
+        <div onclick="switchAdminTab('pending')" class="col-span-2 lg:col-span-1 bg-gradient-to-br from-rose-50 to-amber-50 hover:from-rose-100 hover:to-amber-100 cursor-pointer transition rounded-2xl p-4 sm:p-5 shadow-sm border border-rose-200">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-semibold text-rose-700">สลิปรอแอดมินตรวจ</p>
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          </div>
+          <p id="kpi-pending-count" class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1">0</p>
+          <p class="text-[11px] text-rose-600/80 mt-1">คลิกเพื่อตรวจสอบทันที →</p>
+        </div>
+      </section>
+
+      <!-- ==================== NAVIGATION TABS ==================== -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2 overflow-x-auto">
+          <button id="tab-pending" onclick="switchAdminTab('pending')"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm">
+            <span>คิวสลิปรอตรวจ</span>
+            <span id="badge-pending" class="px-2 py-0.5 text-xs rounded-full bg-rose-500 text-white font-bold">0</span>
+          </button>
+
+          <button id="tab-logs" onclick="switchAdminTab('logs')"
+                  class="px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+            <span>ประวัติรับเงินทั้งหมด</span>
+            <span id="badge-logs" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600 font-semibold">0</span>
+          </button>
+
+          <button id="tab-customers" onclick="switchAdminTab('customers')"
+                  class="px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-50 border border-slate-200">
+            <span>รายชื่อลูกค้า</span>
+          </button>
+        </div>
+
+        <button onclick="exportTransactionsCSV()"
+                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Export Excel (CSV)
+        </button>
+      </div>
+
+      <!-- ==================== TAB 1: คิวสลิปรอตรวจสอบ (PENDING QUEUE) ==================== -->
+      <section id="panel-pending" class="space-y-4 fade-in">
+        <div id="pending-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Render by JS -->
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: ประวัติรับเงินทั้งหมด (ALL LOGS) ==================== -->
+      <section id="panel-logs" class="hidden space-y-4 fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input id="search-logs" type="text" oninput="renderLogsTable()" placeholder="ค้นหาด้วย รหัสเครื่อง, ชื่อลูกค้า, หรือรหัสธุรกรรม..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <select id="filter-logs-status" onchange="renderLogsTable()"
+                  class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white font-medium text-slate-700">
+            <option value="ALL">ทุกสถานะ</option>
+            <option value="APPROVED">อนุมัติแล้ว (APPROVED)</option>
+            <option value="PENDING_ADMIN">รอตรวจ (PENDING)</option>
+            <option value="REJECTED">ปฏิเสธแล้ว (REJECTED)</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                  <th class="py-3.5 px-4">วัน-เวลา</th>
+                  <th class="py-3.5 px-4">ลูกค้า / รหัสเครื่อง</th>
+                  <th class="py-3.5 px-4">งวดที่</th>
+                  <th class="py-3.5 px-4 text-right">ยอดที่เลือก</th>
+                  <th class="py-3.5 px-4 text-right">ยอดรับจริง</th>
+                  <th class="py-3.5 px-4 text-center">สถานะ</th>
+                  <th class="py-3.5 px-4">ผู้ตรวจ / หมายเหตุ</th>
+                  <th class="py-3.5 px-4 text-center">สลิป</th>
+                </tr>
+              </thead>
+              <tbody id="logs-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Render by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: รายชื่อลูกค้า (CUSTOMERS) ==================== -->
+      <section id="panel-customers" class="hidden space-y-4 fade-in">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input id="search-customers" type="text" oninput="renderCustomersTable()" placeholder="ค้นหาด้วย รหัสเครื่อง, ชื่อลูกค้า, เบอร์โทร..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <select id="filter-customers-bind" onchange="renderCustomersTable()"
+                  class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white font-medium text-slate-700">
+            <option value="BOUND">แสดงเฉพาะที่ผูก LINE แล้ว</option>
+            <option value="ALL">ลูกค้าทั้งหมด (แสดงสูงสุด 200 รายการ)</option>
+          </select>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500">
+                  <th class="py-3.5 px-4">รหัสเครื่อง</th>
+                  <th class="py-3.5 px-4">ชื่อลูกค้า / รุ่น</th>
+                  <th class="py-3.5 px-4">เบอร์โทร</th>
+                  <th class="py-3.5 px-4 text-center">งวด (จ่ายแล้ว/ทั้งหมด)</th>
+                  <th class="py-3.5 px-4 text-right">ค่างวด</th>
+                  <th class="py-3.5 px-4 text-center">การผูก LINE</th>
+                  <th class="py-3.5 px-4">สถานะสัญญา</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Render by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ดูรูปสลิปขยายใหญ่ (LIGHTBOX) ==================== -->
+  <div id="modal-image" onclick="closeModal('modal-image')" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative max-w-2xl w-full flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeModal('modal-image')" class="self-end mb-2 bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <img id="modal-image-src" src="" alt="Slip Full" class="max-h-[82vh] w-auto rounded-2xl shadow-2xl border border-white/10 object-contain bg-slate-900">
+      <a id="modal-image-link" href="#" target="_blank" class="mt-3 text-xs text-emerald-300 hover:underline">เปิดรูปต้นฉบับในแท็บใหม่ ↗</a>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ยืนยันการอนุมัติ (APPROVE) ==================== -->
+  <div id="modal-approve" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">ยืนยันการอนุมัติสลิป</h3>
+          <p id="approve-modal-sub" class="text-xs text-slate-500">ระบบจะบันทึกลงแท็บ (ผ่อน) และส่งใบเสร็จเข้า LINE ลูกค้า</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-2 text-sm mb-4">
+        <div class="flex justify-between">
+          <span class="text-slate-500">รหัสเครื่อง / ชื่อ:</span>
+          <span id="approve-info-customer" class="font-semibold text-slate-800">-</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">งวดที่บันทึก:</span>
+          <span id="approve-info-inst" class="font-semibold text-slate-800">-</span>
+        </div>
+      </div>
+
+      <div class="mb-5">
+        <label for="approve-amount-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+          ยอดเงินที่รับจริง (บาท) <span class="text-slate-400 font-normal">- แก้ไขได้กรณีโอนขาด/เกิน</span>
+        </label>
+        <input id="approve-amount-input" type="number" step="any" min="1"
+               class="w-full px-4 py-3 rounded-xl border-2 border-emerald-200 focus:border-emerald-500 outline-none text-lg font-bold text-emerald-700 bg-white">
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="closeModal('modal-approve')" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">
+          ยกเลิก
+        </button>
+        <button id="btn-confirm-approve" onclick="submitAdminDecision('APPROVED')"
+                class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 transition">
+          ยืนยันอนุมัติและลงชีต
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ปฏิเสธสลิป (REJECT) ==================== -->
+  <div id="modal-reject" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">ปฏิเสธสลิปนี้</h3>
+          <p id="reject-info-customer" class="text-xs text-slate-500">ระบบจะแจ้งเหตุผลให้ลูกค้าทราบทางแชท LINE</p>
+        </div>
+      </div>
+
+      <div class="mb-3 flex flex-wrap gap-1.5">
+        <button type="button" onclick="setRejectPreset('สลิปซ้ำ รายการนี้ถูกใช้ไปแล้ว')" class="text-[11px] bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 px-2.5 py-1 rounded-lg transition">สลิปซ้ำ</button>
+        <button type="button" onclick="setRejectPreset('ยอดโอนไม่ตรงกับที่แจ้ง กรุณาตรวจสอบ')" class="text-[11px] bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 px-2.5 py-1 rounded-lg transition">ยอดไม่ตรง</button>
+        <button type="button" onclick="setRejectPreset('ภาพสลิปไม่ชัดเจน กรุณาส่งภาพต้นฉบับใหม่')" class="text-[11px] bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 px-2.5 py-1 rounded-lg transition">ภาพไม่ชัด</button>
+        <button type="button" onclick="setRejectPreset('ไม่พบยอดเงินเข้าบัญชีร้าน กรุณาติดต่อแอดมิน')" class="text-[11px] bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 px-2.5 py-1 rounded-lg transition">ไม่พบยอดเข้า</button>
+      </div>
+
+      <div class="mb-5">
+        <label for="reject-reason-input" class="block text-xs font-semibold text-slate-600 mb-1.5">เหตุผลที่จะแจ้งลูกค้า</label>
+        <textarea id="reject-reason-input" rows="3" placeholder="ระบุเหตุผลที่ปฏิเสธ..."
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-rose-500 outline-none text-sm bg-slate-50 focus:bg-white"></textarea>
+      </div>
+
+      <div class="flex gap-3">
+        <button onclick="closeModal('modal-reject')" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">
+          ยกเลิก
+        </button>
+        <button id="btn-confirm-reject" onclick="submitAdminDecision('REJECTED')"
+                class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-md shadow-rose-600/20 transition">
+          ยืนยันปฏิเสธสลิป
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. การตั้งค่า (CONFIG)
+     * =========================================================================
+     */
+    const ADMIN_CONFIG = {
+      // ลิงก์ Firebase Realtime Database ของคุณ
+      FIREBASE_URL: "https://installment-system-796f9-default-rtdb.asia-southeast1.firebasedatabase.app",
+
+      // ลิงก์ Google Apps Script Web App (ที่ได้จากการ Deploy ไฟล์ Code1.gs)
+      APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec",
+
+      // รหัสผ่านสำหรับเข้าหน้า Admin (เปลี่ยนเป็นรหัสของคุณเองได้เลย)
+      ADMIN_PIN: "7788"
+    };
+
+    const adminState = {
+      adminName: "",
+      activeTab: "pending",
+      contracts: {},
+      userBindings: {},
+      paymentLogs: [],
+      selectedTx: null
+    };
+
+    /**
+     * =========================================================================
+     * 2. ระบบเข้าสู่ระบบแอดมิน (Simple PIN Lock)
+     * =========================================================================
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedName = localStorage.getItem("admin_session_name");
+      const savedAuth = localStorage.getItem("admin_session_auth");
+
+      if (savedAuth === ADMIN_CONFIG.ADMIN_PIN && savedName) {
+        enterDashboard(savedName);
+      } else {
+        document.getElementById("login-name").value = savedName || "";
+      }
+    });
+
+    function handleAdminLogin() {
+      const name = document.getElementById("login-name").value.trim();
+      const pin = document.getElementById("login-pin").value.trim();
+
+      if (!name) {
+        showToast("กรุณากรอกชื่อแอดมิน", "error");
+        return;
+      }
+      if (pin !== ADMIN_CONFIG.ADMIN_PIN) {
+        showToast("รหัส PIN ไม่ถูกต้อง", "error");
+        return;
+      }
+
+      localStorage.setItem("admin_session_name", name);
+      localStorage.setItem("admin_session_auth", pin);
+      enterDashboard(name);
+    }
+
+    function handleAdminLogout() {
+      localStorage.removeItem("admin_session_auth");
+      document.getElementById("admin-app").classList.add("hidden");
+      document.getElementById("login-overlay").classList.remove("hidden");
+      document.getElementById("login-pin").value = "";
+    }
+
+    function enterDashboard(name) {
+      adminState.adminName = name;
+      document.getElementById("nav-admin-name").textContent = name;
+      document.getElementById("login-overlay").classList.add("hidden");
+      document.getElementById("admin-app").classList.remove("hidden");
+
+      if (!ADMIN_CONFIG.APPS_SCRIPT_URL || ADMIN_CONFIG.APPS_SCRIPT_URL.includes("YOUR_SCRIPT_ID")) {
+        document.getElementById("script-warning").classList.remove("hidden");
+      }
+
+      loadAllData();
+    }
+
+    /**
+     * =========================================================================
+     * 3. ดึงข้อมูลทั้งหมดจาก Firebase (Contracts, Bindings, PaymentLogs)
+     * =========================================================================
+     */
+    async function loadAllData() {
+      const icon = document.getElementById("refresh-icon");
+      icon.classList.add("animate-spin");
+
+      try {
+        const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+        const [contractsRes, bindingsRes, logsRes] = await Promise.all([
+          fetch(`${base}/contracts.json`),
+          fetch(`${base}/userBindings.json`),
+          fetch(`${base}/paymentLogs.json`)
+        ]);
+
+        const [contractsData, bindingsData, logsData] = await Promise.all([
+          contractsRes.json(),
+          bindingsRes.json(),
+          logsRes.json()
+        ]);
+
+        adminState.contracts = contractsData || {};
+        adminState.userBindings = bindingsData || {};
+
+        // แปลง paymentLogs เป็น Array เรียงจากใหม่ไปเก่า
+        const logsArr = logsData
+          ? Object.entries(logsData).map(([key, val]) => ({ txId: key, ...val }))
+          : [];
+        logsArr.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        adminState.paymentLogs = logsArr;
+
+        updateKPIs();
+        renderPendingQueue();
+        renderLogsTable();
+        renderCustomersTable();
+
+        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        document.getElementById("last-sync-text").textContent = `อัปเดตล่าสุด: ${nowStr}`;
+      } catch (err) {
+        console.error("Load Data Error:", err);
+        showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
+      } finally {
+        icon.classList.remove("animate-spin");
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. คำนวณและแสดงผลตัวเลข KPI
+     * =========================================================================
+     */
+    function updateKPIs() {
+      const totalCustomers = Object.keys(adminState.contracts).length;
+      const boundCustomers = Object.keys(adminState.userBindings).length;
+
+      const now = new Date();
+      const todayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+      const monthKey = `${now.getFullYear()}-${now.getMonth()}`;
+
+      let todayAmount = 0, todayCount = 0;
+      let monthAmount = 0, monthCount = 0;
+      let allAmount = 0, allCount = 0;
+      let pendingCount = 0;
+
+      adminState.paymentLogs.forEach(log => {
+        const status = (log.status || "").toUpperCase();
+        if (status === "PENDING_ADMIN") {
+          pendingCount++;
+        } else if (status === "APPROVED") {
+          const amt = Number(log.slipAmount || log.expectedAmount || 0);
+          allAmount += amt;
+          allCount++;
+
+          const d = new Date(log.createdAt || 0);
+          if (!isNaN(d.getTime())) {
+            const dKey = `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+            const mKey = `${d.getFullYear()}-${d.getMonth()}`;
+            if (dKey === todayKey) {
+              todayAmount += amt;
+              todayCount++;
+            }
+            if (mKey === monthKey) {
+              monthAmount += amt;
+              monthCount++;
+            }
+          }
+        }
+      });
+
+      document.getElementById("kpi-total-customers").textContent = totalCustomers.toLocaleString();
+      document.getElementById("kpi-bound-customers").textContent = boundCustomers.toLocaleString();
+      document.getElementById("kpi-today-amount").textContent = formatTHB(todayAmount);
+      document.getElementById("kpi-today-count").textContent = todayCount.toLocaleString();
+      document.getElementById("kpi-month-amount").textContent = formatTHB(monthAmount);
+      document.getElementById("kpi-month-count").textContent = monthCount.toLocaleString();
+      document.getElementById("kpi-all-amount").textContent = formatTHB(allAmount);
+      document.getElementById("kpi-all-count").textContent = allCount.toLocaleString();
+      document.getElementById("kpi-pending-count").textContent = pendingCount.toLocaleString();
+
+      document.getElementById("badge-pending").textContent = pendingCount;
+      document.getElementById("badge-logs").textContent = adminState.paymentLogs.length;
+    }
+
+    /**
+     * =========================================================================
+     * 5. แสดงผลคิวสลิปรอตรวจสอบ (PENDING_ADMIN)
+     * =========================================================================
+     */
+    function renderPendingQueue() {
+      const container = document.getElementById("pending-list");
+      const pending = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "PENDING_ADMIN");
+
+      if (pending.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200/80">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-800">ไม่มีสลิปค้างรอตรวจสอบ</h3>
+            <p class="text-xs text-slate-400 mt-1">รายการทั้งหมดได้รับการตรวจสอบเรียบร้อยแล้ว</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = pending.map(tx => {
+        const expected = Number(tx.expectedAmount || 0);
+        const slipAmt = Number(tx.slipAmount || 0);
+        const isMismatch = slipAmt > 0 && Math.abs(slipAmt - expected) > 0.01;
+        const imgUrl = tx.slipImageUrl || "https://placehold.co/300x400/e2e8f0/64748b?text=No+Image";
+
+        return `
+          <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-rose-200/80 flex flex-col sm:flex-row gap-4">
+            <!-- รูปสลิป -->
+            <div class="sm:w-40 shrink-0">
+              <div onclick="openImageModal('${escapeAttr(imgUrl)}')" class="relative group cursor-pointer rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[3/4]">
+                <img src="${escapeAttr(imgUrl)}" alt="Slip" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                     onerror="this.src='https://placehold.co/300x400/e2e8f0/64748b?text=Slip+Image'">
+                <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/30 transition flex items-center justify-center">
+                  <span class="opacity-0 group-hover:opacity-100 bg-slate-900/80 text-white text-[11px] px-2.5 py-1 rounded-full font-medium">ขยายดูสลิป</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- รายละเอียดและปุ่มกด -->
+            <div class="flex-1 flex flex-col justify-between min-w-0">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white">รหัส ${escapeHtml(tx.deviceCode)}</span>
+                    <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 ml-1">งวดที่ ${escapeHtml(tx.installmentNo || "-")}</span>
+                  </div>
+                  <span class="text-[11px] text-slate-400 shrink-0">${formatThaiDate(tx.createdAt)}</span>
+                </div>
+
+                <h3 class="text-base font-bold text-slate-800 mt-2 truncate">${escapeHtml(tx.customerName || "ไม่ระบุชื่อ")}</h3>
+
+                <!-- สาเหตุที่ไม่ผ่านออโต้ -->
+                <div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-800">
+                  <span class="font-bold">สาเหตุ:</span> ${escapeHtml(tx.failReason || "รอตรวจสอบยืนยัน")}
+                </div>
+
+                <!-- เปรียบเทียบยอด -->
+                <div class="grid grid-cols-2 gap-2 mt-3">
+                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <p class="text-[11px] text-slate-500">ยอดที่ลูกค้าเลือก</p>
+                    <p class="text-base font-bold text-slate-800">${formatTHB(expected)}</p>
+                  </div>
+                  <div class="rounded-xl p-2.5 border ${isMismatch ? "bg-rose-50 border-rose-200" : "bg-emerald-50 border-emerald-200"}">
+                    <p class="text-[11px] ${isMismatch ? "text-rose-600" : "text-emerald-700"}">ยอดที่บอทอ่านได้</p>
+                    <p class="text-base font-bold ${isMismatch ? "text-rose-600" : "text-emerald-700"}">${slipAmt > 0 ? formatTHB(slipAmt) : "อ่านไม่ได้"}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ปุ่มตัดสินใจ -->
+              <div class="flex gap-2.5 mt-4 pt-3 border-t border-slate-100">
+                <button onclick="openApproveModal('${escapeAttr(tx.txId)}')"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl shadow-sm transition">
+                  ✓ อนุมัติ & ลงชีต
+                </button>
+                <button onclick="openRejectModal('${escapeAttr(tx.txId)}')"
+                        class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition">
+                  ✕ ปฏิเสธ
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /**
+     * =========================================================================
+     * 6. แสดงตารางประวัติรับเงินทั้งหมด (ALL PAYMENT LOGS)
+     * =========================================================================
+     */
+    function renderLogsTable() {
+      const tbody = document.getElementById("logs-table-body");
+      const query = (document.getElementById("search-logs").value || "").toLowerCase().trim();
+      const statusFilter = document.getElementById("filter-logs-status").value;
+
+      const filtered = adminState.paymentLogs.filter(tx => {
+        if (statusFilter !== "ALL" && (tx.status || "").toUpperCase() !== statusFilter) return false;
+        if (!query) return true;
+        const hay = `${tx.deviceCode || ""} ${tx.customerName || ""} ${tx.txId || ""} ${tx.transRef || ""}`.toLowerCase();
+        return hay.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">ไม่พบรายการธุรกรรม</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(tx => {
+        const st = (tx.status || "").toUpperCase();
+        let badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${st}</span>`;
+        if (st === "APPROVED") badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">อนุมัติแล้ว</span>`;
+        else if (st === "PENDING_ADMIN") badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-700">รอตรวจ</span>`;
+        else if (st === "REJECTED") badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">ปฏิเสธ</span>`;
+
+        const imgBtn = tx.slipImageUrl
+          ? `<button onclick="openImageModal('${escapeAttr(tx.slipImageUrl)}')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 px-2.5 py-1 rounded-lg">ดูสลิป</button>`
+          : `<span class="text-xs text-slate-300">-</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">${formatThaiDate(tx.createdAt)}</td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-800">${escapeHtml(tx.customerName || "-")}</p>
+              <p class="text-xs text-slate-400 font-mono">รหัส: ${escapeHtml(tx.deviceCode)}</p>
+            </td>
+            <td class="py-3 px-4 text-xs font-semibold text-slate-700">งวด ${escapeHtml(tx.installmentNo || "-")}</td>
+            <td class="py-3 px-4 text-right text-slate-500">${formatTHB(tx.expectedAmount)}</td>
+            <td class="py-3 px-4 text-right font-bold ${st === "REJECTED" ? "text-slate-400 line-through" : "text-emerald-600"}">${formatTHB(tx.slipAmount || tx.expectedAmount)}</td>
+            <td class="py-3 px-4 text-center">${badge}</td>
+            <td class="py-3 px-4 text-xs">
+              <p class="font-medium text-slate-700">${escapeHtml(tx.verifiedBy || "-")}</p>
+              ${tx.failReason ? `<p class="text-[11px] text-slate-400 max-w-[200px] truncate" title="${escapeAttr(tx.failReason)}">${escapeHtml(tx.failReason)}</p>` : ""}
+            </td>
+            <td class="py-3 px-4 text-center">${imgBtn}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /**
+     * =========================================================================
+     * 7. แสดงตารางรายชื่อลูกค้า (CUSTOMERS)
+     * =========================================================================
+     */
+    function renderCustomersTable() {
+      const tbody = document.getElementById("customers-table-body");
+      const query = (document.getElementById("search-customers").value || "").toLowerCase().trim();
+      const bindFilter = document.getElementById("filter-customers-bind").value;
+
+      const entries = Object.entries(adminState.contracts);
+      const filtered = [];
+
+      for (let i = 0; i < entries.length; i++) {
+        const [code, c] = entries[i];
+        const isBound = Boolean(c.lineUserId);
+
+        if (bindFilter === "BOUND" && !isBound) continue;
+        if (query) {
+          const hay = `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase();
+          if (!hay.includes(query)) continue;
+        }
+
+        filtered.push({ code, ...c });
+        if (filtered.length >= 200) break; // จำกัดการเรนเดอร์ 200 แถวเพื่อความลื่นไหล
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">ไม่พบข้อมูลลูกค้า</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const isBound = Boolean(c.lineUserId);
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-mono font-bold text-slate-800">${escapeHtml(c.code)}</td>
+            <td class="py-3 px-4">
+              <p class="font-semibold text-slate-800">${escapeHtml(c.customerName || "-")}</p>
+              <p class="text-xs text-slate-400">${escapeHtml(c.model || "-")}</p>
+            </td>
+            <td class="py-3 px-4 text-xs font-mono text-slate-600">${escapeHtml(c.phone || "-")}</td>
+            <td class="py-3 px-4 text-center font-semibold text-slate-700">${c.paidInstallments || 0} / ${c.totalInstallments || 0}</td>
+            <td class="py-3 px-4 text-right font-semibold text-slate-800">${formatTHB(c.installmentAmount)}</td>
+            <td class="py-3 px-4 text-center">
+              ${isBound
+                ? `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">ผูก LINE แล้ว</span>`
+                : `<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">ยังไม่ผูก</span>`
+              }
+            </td>
+            <td class="py-3 px-4 text-xs ${Number(c.overdueAmount) > 0 ? "text-rose-600 font-semibold" : "text-slate-600"}">
+              ${escapeHtml(c.statusText || "ปกติ")}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /**
+     * =========================================================================
+     * 8. ส่งคำสั่งอนุมัติ / ปฏิเสธไปที่ Google Apps Script (Code1.gs)
+     * =========================================================================
+     */
+    function openApproveModal(txId) {
+      const tx = adminState.paymentLogs.find(l => l.txId === txId);
+      if (!tx) return;
+      adminState.selectedTx = tx;
+
+      document.getElementById("approve-info-customer").textContent = `${tx.deviceCode} (${tx.customerName || "-"})`;
+      document.getElementById("approve-info-inst").textContent = `งวดที่ ${tx.installmentNo || "-"}`;
+      document.getElementById("approve-amount-input").value = Number(tx.slipAmount || tx.expectedAmount || 0);
+      document.getElementById("modal-approve").classList.remove("hidden");
+    }
+
+    function openRejectModal(txId) {
+      const tx = adminState.paymentLogs.find(l => l.txId === txId);
+      if (!tx) return;
+      adminState.selectedTx = tx;
+
+      document.getElementById("reject-info-customer").textContent = `รหัส ${tx.deviceCode} (${tx.customerName || "-"}) - งวดที่ ${tx.installmentNo || "-"}`;
+      document.getElementById("reject-reason-input").value = "";
+      document.getElementById("modal-reject").classList.remove("hidden");
+    }
+
+    function setRejectPreset(text) {
+      document.getElementById("reject-reason-input").value = text;
+    }
+
+    async function submitAdminDecision(decision) {
+      if (!adminState.selectedTx) return;
+
+      if (!ADMIN_CONFIG.APPS_SCRIPT_URL || ADMIN_CONFIG.APPS_SCRIPT_URL.includes("YOUR_SCRIPT_ID")) {
+        showToast("กรุณาใส่ APPS_SCRIPT_URL ในไฟล์ admin.html ก่อนกดอนุมัติ/ปฏิเสธ", "error");
+        return;
+      }
+
+      const payload = {
+        action: "adminDecision",
+        txId: adminState.selectedTx.txId,
+        decision: decision,
+        adminName: adminState.adminName
+      };
+
+      let btn;
+      if (decision === "APPROVED") {
+        const amt = parseFloat(document.getElementById("approve-amount-input").value);
+        if (isNaN(amt) || amt <= 0) {
+          showToast("กรุณาระบุยอดเงินที่รับจริงให้ถูกต้อง", "error");
+          return;
+        }
+        payload.approvedAmount = amt;
+        btn = document.getElementById("btn-confirm-approve");
+      } else {
+        const reason = document.getElementById("reject-reason-input").value.trim();
+        if (!reason) {
+          showToast("กรุณาระบุเหตุผลที่ปฏิเสธ", "error");
+          return;
+        }
+        payload.rejectReason = reason;
+        btn = document.getElementById("btn-confirm-reject");
+      }
+
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
+
+        if (result.success) {
+          closeModal(decision === "APPROVED" ? "modal-approve" : "modal-reject");
+          showToast(
+            decision === "APPROVED" ? "อนุมัติและบันทึกลงแท็บ (ผ่อน) สำเร็จ!" : "ปฏิเสธสลิปและแจ้งลูกค้าเรียบร้อยแล้ว",
+            "success"
+          );
+          await loadAllData();
+        } else {
+          showToast("เกิดข้อผิดพลาด: " + (result.error || "ไม่สามารถดำเนินการได้"), "error");
+        }
+      } catch (err) {
+        console.error("Admin Decision Error:", err);
+        showToast("เชื่อมต่อ Google Apps Script ไม่สำเร็จ", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. EXPORT CSV (รองรับภาษาไทยใน Excel)
+     * =========================================================================
+     */
+    function exportTransactionsCSV() {
+      if (adminState.paymentLogs.length === 0) {
+        showToast("ไม่มีข้อมูลสำหรับ Export", "error");
+        return;
+      }
+
+      const headers = ["รหัสธุรกรรม", "วัน-เวลา", "รหัสเครื่อง", "ชื่อลูกค้า", "งวดที่", "ยอดที่เลือก", "ยอดรับจริง", "สถานะ", "ผู้ตรวจ", "หมายเหตุ", "รหัสอ้างอิงสลิป"];
+      const rows = adminState.paymentLogs.map(tx => [
+        tx.txId || "",
+        formatThaiDate(tx.createdAt),
+        tx.deviceCode || "",
+        tx.customerName || "",
+        `'${tx.installmentNo || ""}`,
+        tx.expectedAmount || 0,
+        tx.slipAmount || 0,
+        tx.status || "",
+        tx.verifiedBy || "",
+        tx.failReason || "",
+        tx.transRef || ""
+      ]);
+
+      const csvContent = "\uFEFF" + [headers, ...rows]
+        .map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `payment_report_${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("กำลังดาวน์โหลดไฟล์ Excel (CSV)...", "success");
+    }
+
+    /**
+     * =========================================================================
+     * 10. UI & HELPER FUNCTIONS
+     * =========================================================================
+     */
+    function switchAdminTab(tab) {
+      adminState.activeTab = tab;
+      ["pending", "logs", "customers"].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          panel.classList.remove("hidden");
+          btn.className = "px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-slate-900 text-white shadow-sm";
+        } else {
+          panel.classList.add("hidden");
+          btn.className = "px-4 py-2.5 rounded-xl text-sm font-medium transition flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-50 border border-slate-200";
+        }
+      });
+    }
+
+    function openImageModal(url) {
+      document.getElementById("modal-image-src").src = url;
+      document.getElementById("modal-image-link").href = url;
+      document.getElementById("modal-image").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function formatTHB(num) {
+      return "฿" + Number(num || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 });
+    }
+
+    function formatThaiDate(dateInput) {
+      if (!dateInput) return "-";
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return String(dateInput);
+      return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" })
+        + " " + d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    let toastTimer = null;
+    function showToast(message, type = "info") {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toast-box");
+      const msg = document.getElementById("toast-msg");
+      const icon = document.getElementById("toast-icon");
+
+      const styles = {
+        success: "bg-emerald-600",
+        error: "bg-rose-600",
+        info: "bg-slate-900"
+      };
+      box.className = `rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 text-sm font-medium text-white ${styles[type] || styles.info}`;
+      icon.textContent = type === "success" ? "✓" : type === "error" ? "!" : "i";
+      msg.textContent = message;
+
+      toast.classList.remove("opacity-0", "-translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "-translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
