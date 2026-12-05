@@ -320,6 +320,30 @@
           </div>
 
           <div class="p-5 flex flex-col items-center text-center">
+            <!-- กล่องแสดงข้อมูลลูกค้า + รุ่นโทรศัพท์ + คำเตือนสำคัญก่อนชำระเงิน -->
+            <div class="w-full bg-amber-50/90 border-2 border-amber-300 rounded-2xl p-3.5 mb-4 text-left space-y-2 shadow-sm">
+              <div class="flex items-start gap-2 text-amber-800">
+                <svg class="w-4 h-4 shrink-0 text-amber-600 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <p class="text-xs font-bold leading-snug">
+                  โปรดตรวจสอบ ชื่อ นาม-สกุล และรุ่นโทรศัพท์ ให้ถูกต้อง ถ้าหากชำระแล้ว ไม่สามารถเปลี่ยนแปลงได้
+                </p>
+              </div>
+              <div class="bg-white/95 rounded-xl p-2.5 border border-amber-200/80 space-y-1 text-xs">
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">รหัสเครื่อง:</span>
+                  <span id="pay-verify-code" class="font-bold font-mono text-slate-800">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">ชื่อ-นามสกุล:</span>
+                  <span id="pay-verify-name" class="font-bold text-slate-800 text-right">-</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                  <span class="text-slate-500 shrink-0">รุ่นโทรศัพท์:</span>
+                  <span id="pay-verify-model" class="font-bold text-emerald-700 text-right">-</span>
+                </div>
+              </div>
+            </div>
+
             <!-- แถบแจ้งยอดที่ต้องโอนตัวใหญ่ชัดเจน (ลูกค้ากรอกยอดนี้ในแอปธนาคาร) -->
             <div class="w-full bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3.5 mb-4">
               <p class="text-xs font-medium text-emerald-800">ยอดที่ต้องโอน (<span id="pay-label-type">-</span>)</p>
@@ -1138,8 +1162,13 @@
         return;
       }
       const opt = state.selectedOption;
+      const c = state.contract || {};
 
       document.getElementById("pay-subtitle").textContent = `รหัสเครื่อง ${state.deviceCode} | งวดที่ ${opt.installmentLabel}`;
+      document.getElementById("pay-verify-code").textContent = state.deviceCode || "-";
+      document.getElementById("pay-verify-name").textContent = c.customerName || state.lineUser.displayName || "-";
+      document.getElementById("pay-verify-model").textContent = c.model || "-";
+
       document.getElementById("pay-label-type").textContent = opt.title;
       document.getElementById("pay-locked-amount").textContent = formatTHB(opt.amount, true);
       document.getElementById("pay-account-name").textContent = CONFIG.ACCOUNT_NAME;
