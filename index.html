@@ -63,8 +63,8 @@
   <!-- กรอบแอปจำลองขนาดมือถือ (Mobile-first) -->
   <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-xl relative flex flex-col overflow-x-hidden">
 
-    <!-- ==================== แถบ DEMO MODE (จะซ่อนอัตโนมัติเมื่อตั้งค่า DEMO_MODE = false) ==================== -->
-    <div id="demo-banner" class="hidden bg-amber-500 text-white text-xs px-4 py-2 flex items-center justify-between gap-2 sticky top-0 z-40 shadow-sm">
+    <!-- ==================== Toast Notification (แทน alert) ==================== -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
       <div class="flex items-center gap-1.5">
         <span class="inline-block w-2 h-2 rounded-full bg-white animate-pulse"></span>
         <span class="font-medium">โหมดทดลอง (รหัส: 32451 | เบอร์: 0812345678)</span>
@@ -127,11 +127,6 @@
                 class="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold py-4 rounded-2xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
           <span>ยืนยันและผูกบัญชี</span>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-        </button>
-
-        <!-- ปุ่มกรอกอัตโนมัติ (เฉพาะโหมด Demo) -->
-        <button id="btn-demo-autofill" onclick="fillDemoBind()" class="hidden w-full text-xs text-amber-600 hover:text-amber-700 font-medium py-2 rounded-xl bg-amber-50 border border-amber-200 transition">
-          กรอกข้อมูลจำลองอัตโนมัติ (32451 / 0812345678)
         </button>
       </div>
 
@@ -380,15 +375,6 @@
                   class="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white font-semibold py-4 rounded-2xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
             <span id="btn-submit-slip-text">ส่งสลิปตรวจสอบยอด</span>
           </button>
-
-          <!-- ตัวเลือกจำลองผลลัพธ์ (เฉพาะโหมด Demo) -->
-          <div id="demo-slip-options" class="hidden mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span>จำลองผลตรวจ (Demo):</span>
-            <select id="demo-slip-outcome" class="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-2 py-1 text-xs font-medium outline-none">
-              <option value="APPROVED">ผ่านออโต้ (APPROVED)</option>
-              <option value="PENDING_ADMIN">ส่งแอดมินตรวจ (PENDING_ADMIN)</option>
-            </select>
-          </div>
         </div>
       </div>
     </section>
@@ -442,13 +428,10 @@
   <script>
     /**
      * =========================================================================
-     * 1. การตั้งค่าระบบ (CONFIG) - แก้ไขตรงนี้เมื่อนำขึ้นใช้งานจริง
+     * 1. การตั้งค่าระบบ (CONFIG) - ใส่ค่าจริงของคุณตรงนี้ก่อนใช้งาน
      * =========================================================================
      */
     const CONFIG = {
-      // เปลี่ยนเป็น false เมื่อตั้งค่า LIFF, Firebase และ Apps Script เรียบร้อยแล้ว
-      DEMO_MODE: true,
-
       // LINE LIFF ID (สร้างจาก LINE Developers Console)
       LIFF_ID: "YOUR_LIFF_ID_HERE",
 
@@ -460,7 +443,7 @@
 
       // ข้อมูลพร้อมเพย์ปลายทาง (รองรับเบอร์โทร 10 หลัก, เลขบัตร/นิติบุคคล 13 หลัก, หรือ e-Wallet 15 หลัก)
       PROMPTPAY_ID: "0812345678",
-      ACCOUNT_NAME: "บจก. ตัวอย่าง ผ่อนมือถือ (บัญชีรับชำระ)"
+      ACCOUNT_NAME: "ชื่อบัญชีรับชำระของร้านคุณ"
     };
 
     /**
@@ -470,8 +453,8 @@
      */
     const state = {
       lineUser: {
-        userId: "U_DEMO_99999",
-        displayName: "คุณสมชาย (Demo)",
+        userId: "",
+        displayName: "ลูกค้า",
         pictureUrl: "https://placehold.co/96x96/06C755/ffffff?text=LINE"
       },
       deviceCode: null,
@@ -485,32 +468,6 @@
       slipMimeType: "image/jpeg"
     };
 
-    // ข้อมูลจำลองสำหรับทดสอบในโหมด Demo (อิงจากรหัสเครื่อง 32451 ในชีตของคุณ)
-    const DEMO_CONTRACTS = {
-      "32451": {
-        customerName: "สมชาย ใจดี",
-        phone: "0812345678",
-        totalInstallments: 12,
-        paidInstallments: 6,
-        installmentAmount: 3200,
-        overdueAmount: 3200,   // สมมติค้าง 1 งวด เพื่อแสดงตัวเลือกครบทุกแบบ
-        payoffAmount: 18500,
-        status: "OVERDUE"
-      }
-    };
-
-    // ประวัติการชำระจำลอง (ดึงจากประวัติเดิมของรหัสเครื่อง 32451)
-    const DEMO_HISTORY = {
-      "32451": [
-        { id: "H-06", date: "2026-10-05T14:22:00+07:00", installmentNo: "6", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" },
-        { id: "H-05", date: "2026-09-05T10:15:00+07:00", installmentNo: "5", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" },
-        { id: "H-04", date: "2026-08-04T18:40:00+07:00", installmentNo: "4", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" },
-        { id: "H-03", date: "2026-07-05T09:05:00+07:00", installmentNo: "3", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" },
-        { id: "H-02", date: "2026-06-05T12:30:00+07:00", installmentNo: "2", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" },
-        { id: "H-01", date: "2026-05-05T16:10:00+07:00", installmentNo: "1", amount: 3200, status: "APPROVED", note: "ชำระผ่านระบบเดิม" }
-      ]
-    };
-
     /**
      * =========================================================================
      * 3. เริ่มต้นการทำงาน (INITIALIZATION)
@@ -518,13 +475,13 @@
      */
     window.addEventListener("DOMContentLoaded", async () => {
       try {
-        if (CONFIG.DEMO_MODE) {
-          initDemoUI();
-          await checkUserBinding();
+        if (!CONFIG.LIFF_ID || CONFIG.LIFF_ID === "YOUR_LIFF_ID_HERE") {
+          setLoadingText("ยังไม่ได้ตั้งค่า LIFF_ID ในโค้ด CONFIG");
+          showToast("กรุณาใส่ LIFF_ID และ FIREBASE_URL จริงในไฟล์ index.html", "error");
           return;
         }
 
-        // โหมดใช้งานจริง: เริ่มต้น LINE LIFF
+        // เริ่มต้น LINE LIFF
         setLoadingText("กำลังเชื่อมต่อ LINE...");
         await liff.init({ liffId: CONFIG.LIFF_ID });
 
@@ -543,17 +500,10 @@
         await checkUserBinding();
       } catch (err) {
         console.error("Init Error:", err);
+        setLoadingText("เชื่อมต่อ LINE LIFF ไม่สำเร็จ");
         showToast("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + err.message, "error");
-        // Fallback แสดงหน้าผูกบัญชีเพื่อไม่ให้หน้าค้าง
-        renderBindView();
       }
     });
-
-    function initDemoUI() {
-      document.getElementById("demo-banner").classList.remove("hidden");
-      document.getElementById("btn-demo-autofill").classList.remove("hidden");
-      document.getElementById("demo-slip-options").classList.remove("hidden");
-    }
 
     /**
      * เช็คว่า LINE User ID นี้เคยผูกกับรหัสเครื่องแล้วหรือยัง
@@ -561,22 +511,8 @@
     async function checkUserBinding() {
       setLoadingText("กำลังตรวจสอบข้อมูลบัญชีลูกค้า...");
 
-      if (CONFIG.DEMO_MODE) {
-        await delay(500);
-        const savedCode = localStorage.getItem("demo_bound_device");
-        if (savedCode && DEMO_CONTRACTS[savedCode]) {
-          state.deviceCode = savedCode;
-          state.contract = DEMO_CONTRACTS[savedCode];
-          await loadPaymentHistory(savedCode);
-          renderDashboard();
-        } else {
-          renderBindView();
-        }
-        return;
-      }
-
-      // โหมดจริง: ดึงจาก Firebase /userBindings/{userId}
       const bindRes = await fetch(`${CONFIG.FIREBASE_URL}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`);
+      if (!bindRes.ok) throw new Error("ไม่สามารถเชื่อมต่อ Firebase ได้");
       const bindData = await bindRes.json();
 
       if (bindData && bindData.deviceCode) {
@@ -610,16 +546,6 @@
      * ดึงประวัติการชำระเงินของลูกค้าจาก Firebase (/paymentHistory/{deviceCode} หรือ contract.history)
      */
     async function loadPaymentHistory(deviceCode) {
-      if (CONFIG.DEMO_MODE) {
-        const savedHist = localStorage.getItem(`demo_history_${deviceCode}`);
-        if (savedHist) {
-          state.paymentHistory = JSON.parse(savedHist);
-        } else {
-          state.paymentHistory = [...(DEMO_HISTORY[deviceCode] || [])];
-        }
-        return;
-      }
-
       try {
         // ดึงประวัติจากโหนด /paymentHistory/{deviceCode} ที่ซิงค์มาจาก Google Sheets + รายการที่ส่งผ่าน LIFF
         const res = await fetch(`${CONFIG.FIREBASE_URL}/paymentHistory/${encodeURIComponent(deviceCode)}.json`);
@@ -655,22 +581,6 @@
       switchView("view-bind");
     }
 
-    function fillDemoBind() {
-      document.getElementById("input-device-code").value = "32451";
-      document.getElementById("input-phone").value = "0812345678";
-    }
-
-    function resetDemoBinding() {
-      const prevCode = localStorage.getItem("demo_bound_device");
-      localStorage.removeItem("demo_bound_device");
-      if (prevCode) localStorage.removeItem(`demo_history_${prevCode}`);
-      state.deviceCode = null;
-      state.contract = null;
-      state.paymentHistory = [];
-      showToast("รีเซ็ตการผูกบัญชีในโหมดทดลองแล้ว", "info");
-      renderBindView();
-    }
-
     async function handleBindAccount() {
       const deviceCode = document.getElementById("input-device-code").value.trim();
       const phoneInput = document.getElementById("input-phone").value.replace(/\D/g, "");
@@ -685,15 +595,8 @@
       btn.innerHTML = `<span class="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin"></span> กำลังตรวจสอบ...`;
 
       try {
-        let contract = null;
-
-        if (CONFIG.DEMO_MODE) {
-          await delay(600);
-          contract = DEMO_CONTRACTS[deviceCode];
-        } else {
-          const res = await fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`);
-          contract = await res.json();
-        }
+        const res = await fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`);
+        const contract = await res.json();
 
         if (!contract) {
           showToast("ไม่พบรหัสเครื่อง " + deviceCode + " ในระบบ", "error");
@@ -706,24 +609,20 @@
           return;
         }
 
-        // ผ่านการยืนยัน -> บันทึกการผูกบัญชี
-        if (CONFIG.DEMO_MODE) {
-          localStorage.setItem("demo_bound_device", deviceCode);
-        } else {
-          const nowIso = new Date().toISOString();
-          await Promise.all([
-            fetch(`${CONFIG.FIREBASE_URL}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ deviceCode, boundAt: nowIso })
-            }),
-            fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ lineUserId: state.lineUser.userId })
-            })
-          ]);
-        }
+        // ผ่านการยืนยัน -> บันทึกการผูกบัญชีลง Firebase
+        const nowIso = new Date().toISOString();
+        await Promise.all([
+          fetch(`${CONFIG.FIREBASE_URL}/userBindings/${encodeURIComponent(state.lineUser.userId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ deviceCode, boundAt: nowIso })
+          }),
+          fetch(`${CONFIG.FIREBASE_URL}/contracts/${encodeURIComponent(deviceCode)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lineUserId: state.lineUser.userId })
+          })
+        ]);
 
         state.deviceCode = deviceCode;
         state.contract = contract;
@@ -1281,47 +1180,17 @@
       };
 
       try {
-        let result;
+        // ส่งไปตรวจสอบที่ Google Apps Script Web App
+        const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" }, // หลีกเลี่ยง CORS preflight ของ Apps Script
+          body: JSON.stringify(payload)
+        });
+        const result = await res.json();
 
-        if (CONFIG.DEMO_MODE) {
-          await delay(1400);
-          const demoOutcome = document.getElementById("demo-slip-outcome").value;
-          result = demoOutcome === "APPROVED"
-            ? {
-                status: "APPROVED",
-                slipAmount: payload.expectedAmount,
-                message: "บันทึกยอดลงแท็บ (ผ่อน) เรียบร้อยแล้ว"
-              }
-            : {
-                status: "PENDING_ADMIN",
-                slipAmount: 0,
-                failReason: "อ่าน QR ในสลิปไม่ได้ หรือยอดโอนไม่ตรงกับที่เลือก"
-              };
-
-          // เพิ่มรายการที่เพิ่งส่งเข้าไปในประวัติการชำระทันที (เฉพาะ Demo Mode)
-          const newRecord = {
-            id: "TX-" + Date.now(),
-            date: new Date().toISOString(),
-            installmentNo: payload.installmentNo,
-            amount: payload.expectedAmount,
-            status: result.status,
-            note: result.status === "APPROVED" ? "ตรวจสลิปออโต้ผ่าน LIFF" : "ส่งสลิปรอแอดมินตรวจ"
-          };
-          state.paymentHistory.unshift(newRecord);
-          localStorage.setItem(`demo_history_${state.deviceCode}`, JSON.stringify(state.paymentHistory));
-          renderPaymentHistory();
-        } else {
-          // ส่งไปตรวจสอบที่ Google Apps Script Web App
-          const res = await fetch(CONFIG.APPS_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" }, // หลีกเลี่ยง CORS preflight ของ Apps Script
-            body: JSON.stringify(payload)
-          });
-          result = await res.json();
-          // โหลดประวัติล่าสุดจาก Firebase หลังส่งสลิป
-          await loadPaymentHistory(state.deviceCode);
-          renderPaymentHistory();
-        }
+        // โหลดประวัติล่าสุดจาก Firebase หลังส่งสลิป
+        await loadPaymentHistory(state.deviceCode);
+        renderPaymentHistory();
 
         renderResultView(result, payload);
       } catch (err) {
@@ -1377,10 +1246,10 @@
     }
 
     function closeLiffApp() {
-      if (!CONFIG.DEMO_MODE && typeof liff !== "undefined" && liff.isInClient()) {
+      if (typeof liff !== "undefined" && liff.isInClient()) {
         liff.closeWindow();
       } else {
-        showToast("ในแอป LINE ปุ่มนี้จะปิดหน้าต่าง LIFF กลับสู่ห้องแชท", "info");
+        window.close();
       }
     }
 
