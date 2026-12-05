@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard บางแสน | ระบบตรวจสลิปและจัดการค่างวด</title>
+  <title>Admin Dashboard | ระบบตรวจสลิปและจัดการค่างวด</title>
 
   <!-- Google Fonts: Prompt & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,13 +88,19 @@
             AD
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-bold leading-tight">Admin Dashboard บางแสน</h1>
+            <h1 class="text-base sm:text-lg font-bold leading-tight">Admin Dashboard</h1>
             <p class="text-[11px] text-slate-400">ระบบตรวจสลิป &amp; บันทึกตัดรอบรายวัน</p>
           </div>
         </div>
 
         <!-- ปุ่มเครื่องมือแอดมิน (ขวา) -->
         <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openCashPaymentModal()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <span>รับชำระเงินสด</span>
+          </button>
+
           <button onclick="openCutoffModal()" id="btn-cutoff-nav"
                   class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
             <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -552,6 +558,113 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 6: รับชำระเงินสดหน้าร้าน (CASH PAYMENT) ==================== -->
+  <div id="modal-cash-payment" onclick="closeCashPaymentModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">รับชำระเงินสดหน้าร้าน</h3>
+            <p class="text-[11px] text-slate-500">ค้นหารหัสเครื่องเพื่อบันทึกยอดลงชีต "(ผ่อน)" และตัดรอบบัญชีทันที</p>
+          </div>
+        </div>
+        <button onclick="closeCashPaymentModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <!-- ช่องค้นหารหัสลูกค้า / ชื่อ / เบอร์โทร -->
+      <div class="space-y-2">
+        <label for="cash-search-input" class="block text-xs font-semibold text-slate-700">ค้นหารหัสเครื่อง / ชื่อลูกค้า / เบอร์โทร</label>
+        <div class="relative">
+          <input id="cash-search-input" type="text" oninput="searchCustomerForCash()"
+                 placeholder="พิมพ์รหัสเครื่อง เช่น 32451 หรือชื่อลูกค้า..."
+                 class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+
+        <!-- รายการผลการค้นหา -->
+        <div id="cash-search-results" class="hidden max-h-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
+      </div>
+
+      <!-- กล่องแสดงข้อมูลลูกค้าที่เลือกและฟอร์มรับเงินสด -->
+      <div id="cash-selected-form" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="cash-cust-code" class="text-xs font-mono font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-md">-</span>
+                <span id="cash-cust-line-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-emerald-300">-</span>
+              </div>
+              <p id="cash-cust-name" class="text-base font-bold mt-1">-</p>
+              <p id="cash-cust-model" class="text-xs text-slate-300">-</p>
+            </div>
+            <button type="button" onclick="clearCashSelectedCustomer()" class="text-[11px] text-slate-300 hover:text-white underline shrink-0">
+              เปลี่ยนลูกค้า
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-xs">
+            <div class="bg-white/5 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">ค่างวดปกติ</p>
+              <p id="cash-cust-inst-amt" class="font-bold text-white mt-0.5">฿0</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">ชำระแล้ว</p>
+              <p id="cash-cust-progress" class="font-bold text-emerald-300 mt-0.5">0/0 งวด</p>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2">
+              <p class="text-[10px] text-slate-400">ยอดค้าง</p>
+              <p id="cash-cust-overdue" class="font-bold text-rose-300 mt-0.5">฿0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ปุ่มลัดเลือกประเภทการชำระ -->
+        <div>
+          <p class="text-xs font-semibold text-slate-700 mb-1.5">เลือกยอดรับชำระด่วน:</p>
+          <div id="cash-quick-presets" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cash-input-installment" class="block text-xs font-semibold text-slate-700 mb-1">งวดที่ชำระ</label>
+            <input id="cash-input-installment" type="text" placeholder="เช่น 5 หรือ 5-6"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
+          </div>
+          <div>
+            <label for="cash-input-amount" class="block text-xs font-semibold text-slate-700 mb-1">จำนวนเงินสดที่รับ (บาท)</label>
+            <input id="cash-input-amount" type="number" inputmode="decimal" step="0.01" min="1" placeholder="0.00"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:border-emerald-500 outline-none text-base font-bold text-emerald-700 bg-emerald-50/40 focus:bg-white">
+          </div>
+        </div>
+
+        <div>
+          <label for="cash-input-note" class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+          <input id="cash-input-note" type="text" placeholder="เช่น ชำระเงินสดที่หน้าร้านบางแสน"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs sm:text-sm bg-slate-50 focus:bg-white">
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" onclick="closeCashPaymentModal()"
+                  class="flex-1 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+            ยกเลิก
+          </button>
+          <button id="btn-submit-cash" type="button" onclick="submitCashPayment()"
+                  class="flex-[2] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition">
+            ยืนยันรับชำระเงินสด
+          </button>
+        </div>
+      </div>
+
+      <!-- ข้อความแนะนำตอนยังไม่เลือกลูกค้า -->
+      <div id="cash-empty-hint" class="py-8 text-center text-xs text-slate-400">
+        พิมพ์รหัสเครื่องหรือชื่อลูกค้าในช่องด้านบนเพื่อเลือกรายการรับชำระเงินสด
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     /**
@@ -574,52 +687,23 @@
       dailyCutoffs: {}, // { "2026-12-05": { time: "21:30", closedBy: "บอส", closedAt: "..." } }
       pendingRejectTxId: null,
       pendingDeleteTx: null,
-      pendingDeleteCustomer: null
+      pendingDeleteCustomer: null,
+      selectedCashCustomerCode: null
     };
 
     /**
      * =========================================================================
-     * 2. จัดการรูปแบบวันที่ DD/MM/YYYY และระบบล็อกอิน
+     * 2. ระบบเข้าสู่ระบบแอดมิน (LOGIN / SESSION)
      * =========================================================================
      */
-    function formatDateKeyToDDMMYYYY(dateKey) {
-      if (!dateKey || !/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return "05/12/2026";
-      const [y, m, d] = dateKey.split("-");
-      return `${d}/${m}/${y}`;
-    }
-
-    function syncDateInputDisplays() {
-      const pairs = [
-        ["filter-single-date", "filter-single-date-display"],
-        ["filter-date-start", "filter-date-start-display"],
-        ["filter-date-end", "filter-date-end-display"],
-        ["input-cutoff-date", "input-cutoff-date-display"]
-      ];
-      pairs.forEach(([inputId, displayId]) => {
-        const inp = document.getElementById(inputId);
-        const disp = document.getElementById(displayId);
-        if (inp && disp) {
-          disp.textContent = formatDateKeyToDDMMYYYY(inp.value);
-        }
-      });
-    }
-
     window.addEventListener("DOMContentLoaded", () => {
-      try {
-        const savedCutoffs = localStorage.getItem("admin_daily_cutoffs");
-        if (savedCutoffs) adminState.dailyCutoffs = JSON.parse(savedCutoffs) || {};
-      } catch (e) {}
-
-      const todayKey = getLocalDateKey(new Date());
-      document.getElementById("filter-single-date").value = todayKey;
-      document.getElementById("filter-date-start").value = todayKey;
-      document.getElementById("filter-date-end").value = todayKey;
-      document.getElementById("input-cutoff-date").value = todayKey;
+      initDefaultFilterDates();
       syncDateInputDisplays();
 
-      const savedAdmin = sessionStorage.getItem("admin_session_name");
-      if (savedAdmin) {
-        adminState.adminName = savedAdmin;
+      const savedName = sessionStorage.getItem("admin_name");
+      const savedAuth = sessionStorage.getItem("admin_auth");
+      if (savedAuth === "1" && savedName) {
+        adminState.adminName = savedName;
         enterDashboard();
       }
     });
@@ -633,89 +717,93 @@
         return;
       }
       if (pinInput !== ADMIN_CONFIG.ADMIN_PIN) {
-        showToast("รหัสผ่านไม่ถูกต้อง", "error");
+        showToast("รหัสผ่าน (PIN) ไม่ถูกต้อง", "error");
         return;
       }
 
       adminState.adminName = nameInput;
-      sessionStorage.setItem("admin_session_name", nameInput);
+      sessionStorage.setItem("admin_name", nameInput);
+      sessionStorage.setItem("admin_auth", "1");
       enterDashboard();
     }
 
     function handleAdminLogout() {
-      sessionStorage.removeItem("admin_session_name");
-      adminState.adminName = "";
+      sessionStorage.removeItem("admin_auth");
+      sessionStorage.removeItem("admin_name");
       document.getElementById("login-pin").value = "";
       document.getElementById("view-dashboard").classList.add("hidden");
       document.getElementById("view-login").classList.remove("hidden");
     }
 
-    async function enterDashboard() {
+    function enterDashboard() {
       document.getElementById("nav-admin-name").textContent = adminState.adminName;
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("view-dashboard").classList.remove("hidden");
-      updateNavbarCutoffBadge();
-      await loadAllData(false);
+      loadAllData(false);
     }
 
     /**
      * =========================================================================
-     * 3. โหลดข้อมูลทั้งหมดจาก Firebase
+     * 3. โหลดข้อมูลทั้งหมดจาก Firebase (Logs, Contracts, Bindings, DailyCutoffs)
      * =========================================================================
      */
-    async function loadAllData(showNotify = false) {
+    async function loadAllData(showSuccessToast = false) {
       const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
       try {
-        const [logsRes, contractsRes, bindingsRes, settingsRes] = await Promise.all([
+        const [logsRes, contractsRes, bindingsRes, cutoffsRes] = await Promise.all([
           fetch(`${base}/paymentLogs.json`),
           fetch(`${base}/contracts.json`),
           fetch(`${base}/userBindings.json`),
-          fetch(`${base}/adminSettings.json`).catch(() => null)
+          fetch(`${base}/dailyCutoffs.json`).catch(() => null)
         ]);
 
-        if (!logsRes.ok || !contractsRes.ok) {
-          throw new Error(`HTTP ${logsRes.status} / ${contractsRes.status}`);
+        if (!logsRes.ok || !contractsRes.ok || !bindingsRes.ok) {
+          throw new Error("ไม่สามารถอ่านข้อมูลจาก Firebase ได้ (กรุณาตรวจสอบ Firebase Rules)");
         }
 
-        const logsData = await logsRes.json();
-        const contractsData = await contractsRes.json();
-        const bindingsData = bindingsRes.ok ? await bindingsRes.json() : {};
+        const [logsData, contractsData, bindingsData] = await Promise.all([
+          logsRes.json(),
+          contractsRes.json(),
+          bindingsRes.json()
+        ]);
 
-        if (settingsRes && settingsRes.ok) {
-          const settingsData = await settingsRes.json();
-          if (settingsData && settingsData.dailyCutoffs) {
-            adminState.dailyCutoffs = { ...adminState.dailyCutoffs, ...settingsData.dailyCutoffs };
-            localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
-          }
+        let cutoffsData = null;
+        if (cutoffsRes && cutoffsRes.ok) {
+          cutoffsData = await cutoffsRes.json();
         }
+        adminState.dailyCutoffs = cutoffsData || JSON.parse(localStorage.getItem("admin_daily_cutoffs") || "{}");
 
-        const logsArr = logsData ? Object.entries(logsData).map(([id, val]) => ({ txId: id, ...val })) : [];
+        const logsArr = logsData
+          ? Object.entries(logsData).map(([id, val]) => ({ txId: id, ...val }))
+          : [];
         logsArr.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
 
         adminState.paymentLogs = logsArr;
         adminState.contracts = contractsData || {};
         adminState.userBindings = bindingsData || {};
 
-        updateNavbarCutoffBadge();
+        updateCutoffUI();
         updateKPIs();
         renderPendingQueue();
         renderLogsTable();
         renderCustomersTable();
 
-        if (showNotify) showToast("อัปเดตข้อมูลล่าสุดแล้ว", "success");
+        if (showSuccessToast) {
+          showToast("อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว", "success");
+        }
       } catch (err) {
-        console.error("Load Admin Data Error:", err);
-        showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
+        console.error("Load Data Error:", err);
+        showToast(err.message || "โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
       }
     }
 
     /**
      * =========================================================================
-     * 4. ระบบบันทึกเวลาตัดรอบแต่ละวัน (Daily Cut-off Log)
+     * 4. ระบบบันทึกเวลาตัดรอบแต่ละวัน (Daily Cut-off Log) & วันที่รูปแบบ 05/12/2026
      * =========================================================================
      */
     function getLocalDateKey(dateObj) {
-      if (!(dateObj instanceof Date) || isNaN(dateObj.getTime())) return "";
+      if (!dateObj || isNaN(dateObj.getTime())) return "";
       const y = dateObj.getFullYear();
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
@@ -728,51 +816,90 @@
       return getLocalDateKey(dt);
     }
 
-    function getCutoffRecord(dateKey) {
-      const raw = adminState.dailyCutoffs[dateKey];
-      if (!raw) return null;
-      if (typeof raw === "string") return { time: raw, closedBy: "-" };
-      return raw;
-    }
-
-    // คำนวณว่าสลิปใบนี้ตกอยู่ในรอบบัญชีวันที่เท่าไหร่ (รองรับการปัดข้ามหลายวันถ้าบันทึกตัดรอบติดกัน)
-    function getAccountingDateKey(isoDateStr) {
-      const d = new Date(isoDateStr);
-      if (isNaN(d.getTime())) return "";
-      let dateKey = getLocalDateKey(d);
-      const txMinutes = d.getHours() * 60 + d.getMinutes();
-
-      const rec = getCutoffRecord(dateKey);
-      if (rec && rec.time) {
-        const [cutH, cutM] = rec.time.split(":").map(Number);
-        const cutoffMinutes = cutH * 60 + cutM;
-        if (txMinutes > cutoffMinutes) {
-          dateKey = addDaysToDateKey(dateKey, 1);
-        }
-      }
-      return dateKey;
-    }
-
+    // แปลง YYYY-MM-DD เป็นรูปแบบ DD/MM/YYYY เช่น 05/12/2026
     function formatAccountingDateThai(dateKey) {
-      if (!dateKey) return "-";
+      if (!dateKey || !dateKey.includes("-")) return dateKey || "-";
       const [y, m, d] = dateKey.split("-");
       return `${d}/${m}/${y}`;
     }
 
-    function updateNavbarCutoffBadge() {
+    // อัปเดตตัวแสดงผลวันที่ 05/12/2026 บนช่องเลือกวันที่ทุกจุด
+    function syncDateInputDisplays() {
+      const mappings = [
+        ["filter-single-date", "filter-single-date-display"],
+        ["filter-date-start", "filter-date-start-display"],
+        ["filter-date-end", "filter-date-end-display"],
+        ["input-cutoff-date", "input-cutoff-date-display"]
+      ];
+      mappings.forEach(([inputId, displayId]) => {
+        const inp = document.getElementById(inputId);
+        const disp = document.getElementById(displayId);
+        if (inp && disp) {
+          disp.textContent = inp.value ? formatAccountingDateThai(inp.value) : "เลือกวันที่";
+        }
+      });
+    }
+
+    // คำนวณว่าสลิปเวลา createdAtIso ตกอยู่ในรอบบัญชีของวันที่เท่าไหร่
+    function getAccountingDateKey(createdAtIso) {
+      if (!createdAtIso) return "";
+      const d = new Date(createdAtIso);
+      if (isNaN(d.getTime())) return "";
+
+      const dateKey = getLocalDateKey(d);
+      const cutoffRec = adminState.dailyCutoffs[dateKey];
+
+      // ถ้าวันนั้นยังไม่ได้กดบันทึกปิดรอบ -> ยังนับเข้าวันนั้นตามปกติ
+      if (!cutoffRec || !cutoffRec.time) {
+        return dateKey;
+      }
+
+      const [cutH, cutM] = String(cutoffRec.time).split(":").map(Number);
+      const slipMinutes = d.getHours() * 60 + d.getMinutes();
+      const cutoffMinutes = (cutH || 0) * 60 + (cutM || 0);
+
+      // ถ้าโอนหลังเวลาตัดรอบของวันนั้น -> ปัดไปนับเป็นยอดของวันถัดไป
+      if (slipMinutes > cutoffMinutes) {
+        return addDaysToDateKey(dateKey, 1);
+      }
+      return dateKey;
+    }
+
+    // หาวันที่รอบปัจจุบัน (หากวันนี้กดปิดรอบไปแล้ว และเลยเวลานั้นแล้ว จะแสดงรอบพรุ่งนี้)
+    function getCurrentAccountingDateKey() {
+      return getAccountingDateKey(new Date().toISOString());
+    }
+
+    function updateCutoffUI() {
       const todayKey = getLocalDateKey(new Date());
-      const rec = getCutoffRecord(todayKey);
-      const labelEl = document.getElementById("nav-cutoff-label");
-      if (rec && rec.time) {
-        labelEl.textContent = `ตัดรอบวันนี้: ${rec.time} น.`;
+      const todayRec = adminState.dailyCutoffs[todayKey];
+      const navLabel = document.getElementById("nav-cutoff-label");
+      const navBtn = document.getElementById("btn-cutoff-nav");
+
+      if (todayRec && todayRec.time) {
+        navLabel.textContent = `ปิดรอบวันนี้แล้ว (${todayRec.time} น.)`;
+        navBtn.className = "px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition";
       } else {
-        labelEl.textContent = `ตัดรอบวันนี้: ยังไม่ปิดรอบ`;
+        navLabel.textContent = `ตัดรอบวันนี้: ยังไม่ปิดรอบ`;
+        navBtn.className = "px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition";
+      }
+
+      const singleDateVal = document.getElementById("filter-single-date").value;
+      const singleInfo = document.getElementById("single-day-cutoff-info");
+      if (singleDateVal && singleInfo) {
+        const prevKey = addDaysToDateKey(singleDateVal, -1);
+        const prevRec = adminState.dailyCutoffs[prevKey];
+        const currRec = adminState.dailyCutoffs[singleDateVal];
+
+        const startText = prevRec && prevRec.time ? `หลัง ${prevRec.time} น. ของเมื่อวาน` : `00:00 น.`;
+        const endText = currRec && currRec.time ? `ปิดรอบ ${currRec.time} น.` : `ยังไม่ปิดรอบ`;
+        singleInfo.textContent = `${startText} → ${endText}`;
       }
     }
 
-    function openCutoffModal(presetDateKey = null) {
-      const targetKey = presetDateKey || getLocalDateKey(new Date());
-      document.getElementById("input-cutoff-date").value = targetKey;
+    function openCutoffModal() {
+      const todayKey = getLocalDateKey(new Date());
+      document.getElementById("input-cutoff-date").value = todayKey;
       syncDateInputDisplays();
       onCutoffModalDateChange();
       renderDailyCutoffsHistory();
@@ -785,9 +912,9 @@
 
     function onCutoffModalDateChange() {
       const dateKey = document.getElementById("input-cutoff-date").value;
-      const rec = getCutoffRecord(dateKey);
-      if (rec && rec.time) {
-        document.getElementById("input-cutoff-time").value = rec.time;
+      const existing = adminState.dailyCutoffs[dateKey];
+      if (existing && existing.time) {
+        document.getElementById("input-cutoff-time").value = existing.time;
       } else {
         const now = new Date();
         const hh = String(now.getHours()).padStart(2, "0");
@@ -811,167 +938,161 @@
       const dateKey = document.getElementById("input-cutoff-date").value;
       const timeVal = document.getElementById("input-cutoff-time").value;
       if (!dateKey || !timeVal) {
-        showToast("กรุณาระบุวันที่และเวลาตัดรอบ", "error");
+        showToast("กรุณาเลือกวันที่และเวลาตัดรอบให้ครบถ้วน", "error");
         return;
       }
 
+      const btn = document.getElementById("btn-save-cutoff");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึก...";
+
       const record = {
         time: timeVal,
-        closedBy: adminState.adminName || "Admin",
+        closedBy: adminState.adminName,
         closedAt: new Date().toISOString()
       };
 
       adminState.dailyCutoffs[dateKey] = record;
       localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
 
-      updateNavbarCutoffBadge();
-      renderDailyCutoffsHistory();
-      updateKPIs();
-      renderLogsTable();
-
       try {
         const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${base}/adminSettings/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
+        await fetch(`${base}/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(record)
         });
-      } catch (e) {}
+      } catch (err) {
+        console.warn("Firebase dailyCutoffs save fallback:", err);
+      }
 
-      showToast(`บันทึกตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เวลา ${timeVal} น. แล้ว`, "success");
-    }
+      btn.disabled = false;
+      btn.textContent = "บันทึกเวลาตัดรอบวันที่เลือก";
 
-    async function removeDailyCutoff(dateKey) {
-      delete adminState.dailyCutoffs[dateKey];
-      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
-
-      updateNavbarCutoffBadge();
+      updateCutoffUI();
       renderDailyCutoffsHistory();
       updateKPIs();
       renderLogsTable();
+      showToast(`บันทึกปิดรอบวันที่ ${formatAccountingDateThai(dateKey)} เวลา ${timeVal} น. เรียบร้อยแล้ว`, "success");
+    }
+
+    async function deleteCutoffRecord(dateKey) {
+      delete adminState.dailyCutoffs[dateKey];
+      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
 
       try {
         const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${base}/adminSettings/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
-          method: "DELETE"
-        });
-      } catch (e) {}
+        await fetch(`${base}/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, { method: "DELETE" });
+      } catch (err) {
+        console.warn("Firebase dailyCutoffs delete fallback:", err);
+      }
 
+      updateCutoffUI();
+      renderDailyCutoffsHistory();
+      updateKPIs();
+      renderLogsTable();
       showToast(`ลบเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} แล้ว`, "info");
     }
 
     function renderDailyCutoffsHistory() {
-      const container = document.getElementById("daily-cutoffs-history-list");
-      const entries = Object.entries(adminState.dailyCutoffs).sort((a, b) => b[0].localeCompare(a[0]));
+      const listEl = document.getElementById("daily-cutoffs-history-list");
+      const entries = Object.entries(adminState.dailyCutoffs || {}).sort((a, b) => b[0].localeCompare(a[0]));
 
       if (entries.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">ยังไม่มีประวัติการบันทึกเวลาตัดรอบ</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีประวัติการบันทึกเวลาตัดรอบ</p>`;
         return;
       }
 
-      container.innerHTML = entries.map(([dKey, rawRec]) => {
-        const rec = typeof rawRec === "string" ? { time: rawRec, closedBy: "-" } : rawRec;
-        return `
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 rounded-2xl px-3.5 py-2.5 text-xs">
-            <div>
-              <p class="font-bold text-slate-800">${formatAccountingDateThai(dKey)}</p>
-              <p class="text-[11px] text-slate-500">บันทึกโดย: ${escapeHtml(rec.closedBy || "-")}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-amber-800 bg-amber-100 px-2.5 py-1 rounded-lg">${escapeHtml(rec.time)} น.</span>
-              <button type="button" onclick="openCutoffModal('${escapeAttr(dKey)}')" class="text-blue-600 hover:underline font-medium">แก้</button>
-              <button type="button" onclick="removeDailyCutoff('${escapeAttr(dKey)}')" class="text-rose-500 hover:underline font-medium">ลบ</button>
-            </div>
+      listEl.innerHTML = entries.map(([dateKey, rec]) => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+          <div>
+            <p class="font-bold text-slate-800">วันที่ ${formatAccountingDateThai(dateKey)} — ปิดรอบ <span class="text-amber-700">${escapeHtml(rec.time)} น.</span></p>
+            <p class="text-[11px] text-slate-500">บันทึกโดย: ${escapeHtml(rec.closedBy || "-")}</p>
           </div>
-        `;
-      }).join("");
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="document.getElementById('input-cutoff-date').value='${dateKey}'; syncDateInputDisplays(); onCutoffModalDateChange();"
+                    class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-slate-900 font-medium">แก้ไข</button>
+            <button type="button" onclick="deleteCutoffRecord('${dateKey}')"
+                    class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 font-medium">ลบ</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     /**
      * =========================================================================
-     * 5. อัปเดตการ์ดสรุปตัวเลข KPI
+     * 5. อัปเดตการ์ด KPI ด้านบน และคลิกเพื่อไปยังหน้านั้นๆ ทันที
      * =========================================================================
      */
+    function handleKpiCardClick(target) {
+      if (target === "pending") {
+        switchAdminTab("pending");
+      } else if (target === "today") {
+        const currKey = getCurrentAccountingDateKey();
+        document.getElementById("filter-log-status").value = "APPROVED";
+        document.getElementById("filter-log-date-preset").value = "SINGLE_DAY";
+        document.getElementById("filter-single-date").value = currKey;
+        syncDateInputDisplays();
+        handleDatePresetChange();
+        switchAdminTab("logs");
+      } else if (target === "total") {
+        document.getElementById("filter-log-status").value = "APPROVED";
+        document.getElementById("filter-log-date-preset").value = "ALL";
+        handleDatePresetChange();
+        switchAdminTab("logs");
+      } else if (target === "customers") {
+        switchAdminTab("customers");
+      }
+    }
+
     function updateKPIs() {
-      const todayRoundKey = getAccountingDateKey(new Date());
-      let pendingCount = 0;
-      let todayApprovedAmt = 0;
-      let todayApprovedCount = 0;
-      let totalApprovedAmt = 0;
-      let totalApprovedCount = 0;
+      const pendingLogs = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "PENDING_ADMIN");
+      const approvedLogs = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "APPROVED");
 
-      adminState.paymentLogs.forEach(log => {
-        const st = (log.status || "").toUpperCase();
+      const currentRoundKey = getCurrentAccountingDateKey();
+      let todayAmount = 0;
+      let todayCount = 0;
+      let totalAmount = 0;
+
+      approvedLogs.forEach(log => {
         const amt = Number(log.slipAmount || log.expectedAmount || 0);
-
-        if (st === "PENDING_ADMIN") {
-          pendingCount++;
-        } else if (st === "APPROVED") {
-          totalApprovedAmt += amt;
-          totalApprovedCount++;
-          if (getAccountingDateKey(log.createdAt) === todayRoundKey) {
-            todayApprovedAmt += amt;
-            todayApprovedCount++;
-          }
+        totalAmount += amt;
+        if (getAccountingDateKey(log.createdAt) === currentRoundKey) {
+          todayAmount += amt;
+          todayCount++;
         }
       });
 
+      const boundCodes = new Set();
+      Object.entries(adminState.contracts).forEach(([code, c]) => {
+        if (c && c.lineUserId) boundCodes.add(code);
+      });
+      Object.values(adminState.userBindings).forEach(b => {
+        if (b && b.deviceCode) boundCodes.add(String(b.deviceCode).trim());
+      });
+      const boundCount = boundCodes.size;
       const totalContracts = Object.keys(adminState.contracts).length;
-      const boundCount = Object.keys(adminState.userBindings).length;
 
-      document.getElementById("kpi-pending-count").textContent = pendingCount;
-      document.getElementById("badge-tab-pending").textContent = pendingCount;
-
-      document.getElementById("kpi-today-label").textContent = `ยอดรอบวันที่ ${formatAccountingDateThai(todayRoundKey)}`;
-      document.getElementById("kpi-today-amount").textContent = formatTHB(todayApprovedAmt);
-      document.getElementById("kpi-today-sub").textContent = `อนุมัติแล้ว ${todayApprovedCount} รายการ`;
-
-      document.getElementById("kpi-total-amount").textContent = formatTHB(totalApprovedAmt);
-      document.getElementById("kpi-total-sub").textContent = `สะสมทั้งหมด ${totalApprovedCount} รายการ`;
-
+      document.getElementById("kpi-pending-count").textContent = pendingLogs.length;
+      document.getElementById("kpi-today-label").textContent = `ยอดรอบวันที่ ${formatAccountingDateThai(currentRoundKey)}`;
+      document.getElementById("kpi-today-amount").textContent = formatTHB(todayAmount);
+      document.getElementById("kpi-today-sub").textContent = `อนุมัติแล้ว ${todayCount} รายการ`;
+      document.getElementById("kpi-total-amount").textContent = formatTHB(totalAmount);
+      document.getElementById("kpi-total-sub").textContent = `สะสมทั้งหมด ${approvedLogs.length} รายการ`;
       document.getElementById("kpi-bound-count").textContent = boundCount;
       document.getElementById("kpi-contracts-sub").textContent = `จากสัญญาทั้งหมด ${totalContracts} ราย`;
 
+      document.getElementById("badge-tab-pending").textContent = pendingLogs.length;
       document.getElementById("badge-tab-logs").textContent = adminState.paymentLogs.length;
       document.getElementById("badge-tab-customers").textContent = boundCount;
     }
 
-    /**
-     * =========================================================================
-     * 6. สลับแท็บหน้าแอดมิน และคลิกการ์ด KPI
-     * =========================================================================
-     */
-    function handleKpiCardClick(type) {
-      if (type === "pending") {
-        switchAdminTab("pending");
-      } else if (type === "today") {
-        switchAdminTab("logs");
-        document.getElementById("filter-log-status").value = "APPROVED";
-        document.getElementById("filter-log-date-preset").value = "SINGLE_DAY";
-        document.getElementById("filter-single-date").value = getAccountingDateKey(new Date());
-        syncDateInputDisplays();
-        handleDatePresetChange();
-      } else if (type === "total") {
-        switchAdminTab("logs");
-        document.getElementById("filter-log-status").value = "APPROVED";
-        document.getElementById("filter-log-date-preset").value = "ALL";
-        handleDatePresetChange();
-      } else if (type === "customers") {
-        switchAdminTab("customers");
-      }
-
-      const tabsNav = document.getElementById("tab-btn-pending");
-      if (tabsNav) {
-        tabsNav.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
-
-    function switchAdminTab(tabName) {
-      adminState.activeTab = tabName;
+    function switchAdminTab(tab) {
+      adminState.activeTab = tab;
       ["pending", "logs", "customers"].forEach(t => {
         const panel = document.getElementById(`tab-panel-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
-        if (t === tabName) {
+        if (t === tab) {
           panel.classList.remove("hidden");
           btn.className = "flex-1 min-w-[140px] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition bg-slate-900 text-white flex items-center justify-center gap-2";
         } else {
@@ -983,86 +1104,86 @@
 
     /**
      * =========================================================================
-     * 7. แสดงคิวสลิปรอแอดมินตรวจสอบ (PENDING QUEUE)
+     * 6. แสดงคิวสลิปรอแอดมินตรวจสอบ (PENDING QUEUE)
      * =========================================================================
      */
     function renderPendingQueue() {
-      const listEl = document.getElementById("pending-list");
-      const pendingItems = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "PENDING_ADMIN");
+      const container = document.getElementById("pending-list");
+      const pending = adminState.paymentLogs.filter(l => (l.status || "").toUpperCase() === "PENDING_ADMIN");
 
-      if (pendingItems.length === 0) {
-        listEl.innerHTML = `
-          <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-sm">
-            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">✓</div>
-            <p class="font-bold text-slate-800">ไม่มีรายการสลิปค้างตรวจสอบ</p>
-            <p class="text-xs text-slate-400 mt-1">สลิปที่ถูกต้องจะได้รับการอนุมัติอัตโนมัติทันที</p>
+      if (pending.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200/80">
+            <p class="text-sm font-semibold text-slate-600">ไม่มีรายการสลิปรอตรวจสอบในขณะนี้</p>
+            <p class="text-xs text-slate-400 mt-1">รายการสลิปที่ส่งเข้ามาใหม่จะแสดงที่นี่โดยอัตโนมัติ</p>
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = pendingItems.map(item => {
-        const amt = Number(item.slipAmount || item.expectedAmount || 0);
-        const imgUrl = item.slipImageUrl || "https://placehold.co/400x600/e2e8f0/475569?text=No+Slip";
-        const roundKey = getAccountingDateKey(item.createdAt);
-
+      container.innerHTML = pending.map(tx => {
+        const amt = Number(tx.slipAmount || tx.expectedAmount || 0);
+        const roundKey = getAccountingDateKey(tx.createdAt);
         return `
-          <div class="bg-white rounded-3xl border border-amber-200/80 shadow-sm overflow-hidden flex flex-col">
-            <div class="bg-amber-50 px-4 py-3 border-b border-amber-100 flex items-center justify-between">
-              <div>
-                <span class="text-xs font-bold text-slate-800">รหัส ${escapeHtml(item.deviceCode)}</span>
-                <span class="text-xs text-slate-500 ml-1.5">งวดที่ ${escapeHtml(item.installmentNo)}</span>
+          <div class="bg-white rounded-3xl p-4 border border-amber-200 shadow-sm flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode || "-")}</span>
+                    <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">งวดที่ ${escapeHtml(tx.installmentNo || "-")}</span>
+                  </div>
+                  <p class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(tx.customerName || "-")}</p>
+                  <p class="text-[11px] text-slate-400">${formatThaiDateTime(tx.createdAt)} • รอบ ${formatAccountingDateThai(roundKey)}</p>
+                </div>
               </div>
-              <span class="text-[11px] font-semibold bg-white text-amber-800 px-2.5 py-0.5 rounded-full border border-amber-200">
-                รอบ ${formatAccountingDateThai(roundKey)}
-              </span>
+
+              ${tx.failReason ? `
+                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 text-[11px] text-amber-800">
+                  <strong>สาเหตุที่ต้องตรวจ:</strong> ${escapeHtml(tx.failReason)}
+                </div>
+              ` : ""}
+
+              ${tx.slipImageUrl ? `
+                <div onclick="openSlipViewer('${escapeAttr(tx.slipImageUrl)}', 'รหัส ${escapeAttr(tx.deviceCode)} - ${escapeAttr(tx.customerName)}')"
+                     class="cursor-pointer rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-44 flex items-center justify-center relative group">
+                  <img src="${escapeAttr(tx.slipImageUrl)}" alt="Slip" class="h-full w-full object-contain">
+                  <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] px-2 py-1 rounded-lg opacity-90 group-hover:opacity-100">คลิกขยายรูป</span>
+                </div>
+              ` : `<div class="h-24 rounded-2xl bg-slate-100 flex items-center justify-center text-xs text-slate-400">ไม่มีรูปสลิป</div>`}
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดเงินที่ยืนยันรับชำระ (บาท)</label>
+                <input id="approve-amt-${escapeAttr(tx.txId)}" type="number" step="0.01" value="${amt}"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-emerald-700 bg-slate-50 focus:bg-white">
+              </div>
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
-              <div class="flex gap-3.5">
-                <img src="${escapeAttr(imgUrl)}" alt="Slip"
-                     onclick="openSlipViewer('${escapeAttr(imgUrl)}', 'รหัส ${escapeAttr(item.deviceCode)} - ${escapeAttr(item.customerName)}')"
-                     onerror="this.src='https://placehold.co/400x600/e2e8f0/475569?text=Slip'"
-                     class="w-24 h-32 object-cover rounded-2xl border border-slate-200 cursor-zoom-in shrink-0 bg-slate-100">
-                <div class="min-w-0 flex-1 space-y-1.5 text-xs">
-                  <p class="font-bold text-sm text-slate-800 truncate">${escapeHtml(item.customerName || "-")}</p>
-                  <p class="text-slate-500">เวลาส่ง: <span class="text-slate-700 font-medium">${formatThaiDateTime(item.createdAt)}</span></p>
-                  <p class="text-slate-500">ยอดที่เลือก: <span class="font-bold text-slate-800">${formatTHB(item.expectedAmount, true)}</span></p>
-                  <div class="bg-rose-50 text-rose-700 border border-rose-100 rounded-xl p-2 text-[11px] leading-snug">
-                    ${escapeHtml(item.failReason || "รอการตรวจสอบ")}
-                  </div>
-                </div>
-              </div>
-
-              <div class="space-y-2.5 pt-2 border-t border-slate-100">
-                <div class="flex items-center justify-between gap-2">
-                  <label class="text-xs font-semibold text-slate-600">ยอดอนุมัติจริง:</label>
-                  <input id="approve-amt-${escapeAttr(item.txId)}" type="number" step="0.01" value="${amt}"
-                         class="w-32 px-3 py-1.5 rounded-xl border border-slate-200 text-right font-bold text-sm text-emerald-700 bg-slate-50 focus:bg-white outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-2">
-                  <button onclick="openRejectModal('${escapeAttr(item.txId)}')"
-                          class="py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs transition">
-                    ปฏิเสธสลิป
-                  </button>
-                  <button id="btn-approve-${escapeAttr(item.txId)}" onclick="approveTransaction('${escapeAttr(item.txId)}')"
-                          class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
-                    อนุมัติยอดนี้
-                  </button>
-                </div>
-              </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="openRejectModal('${escapeAttr(tx.txId)}')"
+                      class="py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                ปฏิเสธสลิป
+              </button>
+              <button type="button" id="btn-approve-${escapeAttr(tx.txId)}" onclick="handleApproveTx('${escapeAttr(tx.txId)}')"
+                      class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                อนุมัติยอดนี้
+              </button>
             </div>
           </div>
         `;
       }).join("");
     }
 
-    async function approveTransaction(txId) {
+    /**
+     * =========================================================================
+     * 7. อนุมัติ / ปฏิเสธสลิป (ส่งคำสั่งไป Apps Script)
+     * =========================================================================
+     */
+    async function handleApproveTx(txId) {
       const amtInput = document.getElementById(`approve-amt-${txId}`);
       const approvedAmount = amtInput ? parseFloat(amtInput.value) : 0;
       if (!approvedAmount || approvedAmount <= 0) {
-        showToast("กรุณาระบุยอดอนุมัติให้ถูกต้อง", "error");
+        showToast("กรุณาระบุยอดเงินที่ถูกต้องก่อนอนุมัติ", "error");
         return;
       }
 
@@ -1080,14 +1201,14 @@
             action: "adminDecision",
             txId: txId,
             decision: "APPROVED",
-            adminName: adminState.adminName,
-            approvedAmount: approvedAmount
+            approvedAmount: approvedAmount,
+            adminName: adminState.adminName
           })
         });
         const result = await res.json();
         if (!result.success) throw new Error(result.error || "อนุมัติไม่สำเร็จ");
 
-        showToast("อนุมัติยอดและส่งใบเสร็จให้ลูกค้าแล้ว", "success");
+        showToast("อนุมัติสลิปและบันทึกยอดลงชีตเรียบร้อยแล้ว", "success");
         await loadAllData(false);
       } catch (err) {
         console.error("Approve Error:", err);
@@ -1117,11 +1238,16 @@
     async function confirmRejectTransaction() {
       const txId = adminState.pendingRejectTxId;
       if (!txId) return;
+
       const reason = document.getElementById("reject-reason-input").value.trim();
+      if (!reason) {
+        showToast("กรุณาระบุเหตุผลที่ปฏิเสธสลิป", "error");
+        return;
+      }
 
       const btn = document.getElementById("btn-confirm-reject");
       btn.disabled = true;
-      btn.textContent = "กำลังส่ง...";
+      btn.textContent = "กำลังบันทึก...";
 
       try {
         const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
@@ -1131,8 +1257,8 @@
             action: "adminDecision",
             txId: txId,
             decision: "REJECTED",
-            adminName: adminState.adminName,
-            rejectReason: reason
+            rejectReason: reason,
+            adminName: adminState.adminName
           })
         });
         const result = await res.json();
@@ -1152,9 +1278,19 @@
 
     /**
      * =========================================================================
-     * 8. แสดงตารางประวัติรับเงินทั้งหมด + ตัวกรองรายวัน/ช่วงวันที่ (PAYMENT LOGS)
+     * 8. ตัวกรองวันที่แบบละเอียด (รายวัน 05/12/2026 + เลื่อนวัน ◀ ▶ + ช่วงวันที่) & ตารางประวัติ
      * =========================================================================
      */
+    function initDefaultFilterDates() {
+      const todayKey = getLocalDateKey(new Date());
+      const singleEl = document.getElementById("filter-single-date");
+      const startEl = document.getElementById("filter-date-start");
+      const endEl = document.getElementById("filter-date-end");
+      if (singleEl && !singleEl.value) singleEl.value = todayKey;
+      if (startEl && !startEl.value) startEl.value = todayKey;
+      if (endEl && !endEl.value) endEl.value = todayKey;
+    }
+
     function handleDatePresetChange() {
       const preset = document.getElementById("filter-log-date-preset").value;
       const singleBox = document.getElementById("single-day-box");
@@ -1170,58 +1306,56 @@
         singleBox.classList.add("hidden");
         customBox.classList.add("hidden");
       }
+
+      updateCutoffUI();
       renderLogsTable();
     }
 
-    function shiftSingleFilterDate(deltaDays) {
-      const inp = document.getElementById("filter-single-date");
-      const cur = inp.value || getAccountingDateKey(new Date());
-      inp.value = addDaysToDateKey(cur, deltaDays);
+    function shiftSingleFilterDate(days) {
+      const singleEl = document.getElementById("filter-single-date");
+      const curr = singleEl.value || getLocalDateKey(new Date());
+      singleEl.value = addDaysToDateKey(curr, days);
       syncDateInputDisplays();
+      updateCutoffUI();
       renderLogsTable();
     }
 
     function setSingleFilterToday() {
-      const inp = document.getElementById("filter-single-date");
-      inp.value = getAccountingDateKey(new Date());
+      document.getElementById("filter-single-date").value = getCurrentAccountingDateKey();
       syncDateInputDisplays();
+      updateCutoffUI();
       renderLogsTable();
     }
 
     function getFilteredLogs() {
       const q = (document.getElementById("filter-log-search").value || "").trim().toLowerCase();
       const statusFilter = document.getElementById("filter-log-status").value;
-      const preset = document.getElementById("filter-log-date-preset").value;
+      const datePreset = document.getElementById("filter-log-date-preset").value;
 
-      const todayRoundKey = getAccountingDateKey(new Date());
-      const yesterdayRoundKey = addDaysToDateKey(todayRoundKey, -1);
-      const thisMonthPrefix = todayRoundKey.slice(0, 7);
-
-      const singleDateKey = document.getElementById("filter-single-date").value;
-      const startDateKey = document.getElementById("filter-date-start").value;
-      const endDateKey = document.getElementById("filter-date-end").value;
+      const currentRoundKey = getCurrentAccountingDateKey();
+      const yesterdayRoundKey = addDaysToDateKey(currentRoundKey, -1);
+      const thisMonthPrefix = currentRoundKey.slice(0, 7);
+      const singleDateVal = document.getElementById("filter-single-date").value;
+      const startDateVal = document.getElementById("filter-date-start").value;
+      const endDateVal = document.getElementById("filter-date-end").value;
 
       return adminState.paymentLogs.filter(log => {
         const st = (log.status || "").toUpperCase();
         if (statusFilter !== "ALL" && st !== statusFilter) return false;
 
-        if (q) {
-          const hay = `${log.deviceCode || ""} ${log.customerName || ""} ${log.txId || ""} ${log.transRef || ""}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+        const roundKey = getAccountingDateKey(log.createdAt);
+        if (datePreset === "SINGLE_DAY" && singleDateVal && roundKey !== singleDateVal) return false;
+        if (datePreset === "TODAY" && roundKey !== currentRoundKey) return false;
+        if (datePreset === "YESTERDAY" && roundKey !== yesterdayRoundKey) return false;
+        if (datePreset === "THIS_MONTH" && !roundKey.startsWith(thisMonthPrefix)) return false;
+        if (datePreset === "CUSTOM") {
+          if (startDateVal && roundKey < startDateVal) return false;
+          if (endDateVal && roundKey > endDateVal) return false;
         }
 
-        const roundKey = getAccountingDateKey(log.createdAt);
-        if (preset === "SINGLE_DAY" && singleDateKey) {
-          if (roundKey !== singleDateKey) return false;
-        } else if (preset === "TODAY") {
-          if (roundKey !== todayRoundKey) return false;
-        } else if (preset === "YESTERDAY") {
-          if (roundKey !== yesterdayRoundKey) return false;
-        } else if (preset === "THIS_MONTH") {
-          if (!roundKey.startsWith(thisMonthPrefix)) return false;
-        } else if (preset === "CUSTOM") {
-          if (startDateKey && roundKey < startDateKey) return false;
-          if (endDateKey && roundKey > endDateKey) return false;
+        if (q) {
+          const hay = `${log.txId || ""} ${log.deviceCode || ""} ${log.customerName || ""} ${log.installmentNo || ""} ${log.verifiedBy || ""} ${log.failReason || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
 
         return true;
@@ -1229,20 +1363,10 @@
     }
 
     function renderLogsTable() {
+      updateCutoffUI();
       const tbody = document.getElementById("logs-table-body");
-      const singleDateKey = document.getElementById("filter-single-date").value;
-      const cutoffInfoEl = document.getElementById("single-day-cutoff-info");
-
-      if (cutoffInfoEl && singleDateKey) {
-        const rec = getCutoffRecord(singleDateKey);
-        const prevKey = addDaysToDateKey(singleDateKey, -1);
-        const prevRec = getCutoffRecord(prevKey);
-        const startText = prevRec && prevRec.time ? `หลัง ${prevRec.time} น. ของ ${formatAccountingDateThai(prevKey)}` : `00:00 น.`;
-        const endText = rec && rec.time ? `ตัดรอบเวลา ${rec.time} น.` : `ยังไม่ปิดรอบ (เปิดรับยอดอยู่)`;
-        cutoffInfoEl.textContent = `${startText} → ${endText}`;
-      }
-
       const rows = getFilteredLogs();
+
       let approvedSum = 0;
       rows.forEach(r => {
         if ((r.status || "").toUpperCase() === "APPROVED") {
@@ -1254,13 +1378,14 @@
       document.getElementById("filter-summary-amount").textContent = formatTHB(approvedSum, true);
 
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">ไม่พบรายการรับเงินตามตัวกรองที่เลือก</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-xs text-slate-400">ไม่พบรายการประวัติรับเงินตามเงื่อนไขที่เลือก</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(log => {
         const st = (log.status || "").toUpperCase();
         const amt = Number(log.slipAmount || log.expectedAmount || 0);
+        const isCash = (log.paymentMethod || log.paymentType || "").toUpperCase() === "CASH" || String(log.txId || "").startsWith("CASH-");
         const rawDateKey = getLocalDateKey(new Date(log.createdAt));
         const roundKey = getAccountingDateKey(log.createdAt);
         const isShiftedNextDay = rawDateKey && roundKey && rawDateKey !== roundKey;
@@ -1269,11 +1394,16 @@
         if (st === "PENDING_ADMIN") statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">รอตรวจสอบ</span>`;
         else if (st === "REJECTED") statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">ไม่ผ่าน</span>`;
 
+        const methodBadge = isCash
+          ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">เงินสด</span>`
+          : `<span class="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-semibold">โอน/สลิป</span>`;
+
         return `
           <tr class="hover:bg-slate-50/80 transition">
             <td class="py-3 px-4">
               <p class="text-xs font-semibold text-slate-800">${formatThaiDateTime(log.createdAt)}</p>
-              <div class="flex items-center gap-1.5 mt-0.5">
+              <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                ${methodBadge}
                 <span class="text-[11px] text-slate-500">รอบ ${formatAccountingDateThai(roundKey)}</span>
                 ${isShiftedNextDay ? `<span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-semibold">ปัดข้ามวัน</span>` : ""}
               </div>
@@ -1289,11 +1419,11 @@
             <td class="py-3 px-4 text-center">${statusBadge}</td>
             <td class="py-3 px-4 text-xs text-slate-500 max-w-[200px]">
               ${log.verifiedBy ? `<p class="font-medium text-slate-700">โดย: ${escapeHtml(log.verifiedBy)}</p>` : ""}
-              ${log.failReason ? `<p class="text-[11px] text-rose-600 truncate" title="${escapeAttr(log.failReason)}">${escapeHtml(log.failReason)}</p>` : ""}
+              ${log.failReason ? `<p class="text-[11px] ${isCash ? "text-slate-500" : "text-rose-600"} truncate" title="${escapeAttr(log.failReason)}">${escapeHtml(log.failReason)}</p>` : ""}
             </td>
             <td class="py-3 px-4 text-center">
               <div class="inline-flex items-center gap-1.5">
-                ${log.slipImageUrl ? `<button onclick="openSlipViewer('${escapeAttr(log.slipImageUrl)}', 'รหัส ${escapeAttr(log.deviceCode)} - ${escapeAttr(log.customerName)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">ดูสลิป</button>` : ""}
+                ${log.slipImageUrl ? `<button onclick="openSlipViewer('${escapeAttr(log.slipImageUrl)}', 'รหัส ${escapeAttr(log.deviceCode)} - ${escapeAttr(log.customerName)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">ดูสลิป</button>` : `<span class="text-[11px] text-slate-400 px-1">-</span>`}
                 <button onclick="openDeleteModal('${escapeAttr(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">ลบ</button>
               </div>
             </td>
@@ -1817,6 +1947,210 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       showToast("ดาวน์โหลดไฟล์รายงานเรียบร้อยแล้ว", "success");
+    }
+
+    /**
+     * =========================================================================
+     * 11.5 ระบบรับชำระเงินสดหน้าร้าน (Cash Payment Workflow)
+     * =========================================================================
+     */
+    function openCashPaymentModal(presetDeviceCode = null) {
+      adminState.selectedCashCustomerCode = null;
+      document.getElementById("cash-search-input").value = "";
+      document.getElementById("cash-search-results").classList.add("hidden");
+      document.getElementById("cash-selected-form").classList.add("hidden");
+      document.getElementById("cash-empty-hint").classList.remove("hidden");
+      document.getElementById("cash-input-note").value = "";
+      document.getElementById("modal-cash-payment").classList.remove("hidden");
+
+      if (presetDeviceCode && adminState.contracts[presetDeviceCode]) {
+        selectCustomerForCash(presetDeviceCode);
+      } else {
+        setTimeout(() => document.getElementById("cash-search-input").focus(), 100);
+      }
+    }
+
+    function closeCashPaymentModal() {
+      adminState.selectedCashCustomerCode = null;
+      document.getElementById("modal-cash-payment").classList.add("hidden");
+    }
+
+    function searchCustomerForCash() {
+      const q = (document.getElementById("cash-search-input").value || "").trim().toLowerCase();
+      const resultsBox = document.getElementById("cash-search-results");
+
+      if (!q) {
+        resultsBox.classList.add("hidden");
+        resultsBox.innerHTML = "";
+        return;
+      }
+
+      const matches = [];
+      for (const [code, c] of Object.entries(adminState.contracts || {})) {
+        if (!c) continue;
+        const hay = `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase();
+        if (hay.includes(q)) {
+          matches.push({ code, c });
+          if (matches.length >= 25) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = `<p class="p-3.5 text-center text-xs text-slate-400">ไม่พบรหัสเครื่องหรือชื่อลูกค้า "${escapeHtml(q)}"</p>`;
+        resultsBox.classList.remove("hidden");
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(({ code, c }) => `
+        <button type="button" onclick="selectCustomerForCash('${escapeAttr(code)}')"
+                class="w-full p-3 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${escapeHtml(code)}</span>
+              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
+            </div>
+            <p class="text-[11px] text-slate-500 truncate mt-0.5">รุ่น: ${escapeHtml(c.model || "-")} • โทร: ${escapeHtml(c.phone || "-")}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <p class="text-xs font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
+            <p class="text-[10px] text-slate-400">งวด ${Number(c.paidInstallments || 0)}/${Number(c.totalInstallments || 0)}</p>
+          </div>
+        </button>
+      `).join("");
+      resultsBox.classList.remove("hidden");
+    }
+
+    function selectCustomerForCash(deviceCode) {
+      const c = adminState.contracts[deviceCode];
+      if (!c) return;
+
+      adminState.selectedCashCustomerCode = deviceCode;
+      document.getElementById("cash-search-results").classList.add("hidden");
+      document.getElementById("cash-empty-hint").classList.add("hidden");
+      document.getElementById("cash-selected-form").classList.remove("hidden");
+
+      const paid = Number(c.paidInstallments || 0);
+      const total = Number(c.totalInstallments || 0);
+      const instAmt = Number(c.installmentAmount || 0);
+      const overdueAmt = Number(c.overdueAmount || 0);
+      const overdueCount = Number(c.overdueCount || 0);
+      const payoffAmt = Number(c.payoffAmount || 0);
+      const nextInst = Math.min(paid + 1, total || paid + 1);
+
+      document.getElementById("cash-cust-code").textContent = `รหัส ${deviceCode}`;
+      document.getElementById("cash-cust-line-badge").textContent = c.lineUserId ? "ผูก LINE แล้ว (ส่งใบเสร็จออโต้)" : "ยังไม่ผูก LINE";
+      document.getElementById("cash-cust-name").textContent = c.customerName || "-";
+      document.getElementById("cash-cust-model").textContent = `รุ่น: ${c.model || "-"} • โทร: ${c.phone || "-"}`;
+      document.getElementById("cash-cust-inst-amt").textContent = formatTHB(instAmt);
+      document.getElementById("cash-cust-progress").textContent = `${paid}/${total} งวด`;
+      document.getElementById("cash-cust-overdue").textContent = formatTHB(overdueAmt);
+
+      // สร้างปุ่มลัดเลือกยอดรับชำระ
+      const presets = [];
+      if (instAmt > 0) {
+        presets.push({
+          label: `1 งวดปกติ (${formatTHB(instAmt)})`,
+          inst: String(nextInst),
+          amount: instAmt
+        });
+      }
+      if (overdueAmt > 0 && instAmt > 0) {
+        const endInst = Math.min(paid + overdueCount + 1, total || paid + overdueCount + 1);
+        presets.push({
+          label: `ค้าง + งวดนี้ (${formatTHB(overdueAmt + instAmt)})`,
+          inst: `${nextInst}-${endInst}`,
+          amount: overdueAmt + instAmt
+        });
+      }
+      if (payoffAmt > instAmt) {
+        presets.push({
+          label: `ปิดบัญชี (${formatTHB(payoffAmt)})`,
+          inst: nextInst < total ? `${nextInst}-${total}` : String(total),
+          amount: payoffAmt
+        });
+      }
+
+      document.getElementById("cash-quick-presets").innerHTML = presets.map(p => `
+        <button type="button" onclick="applyCashPreset('${escapeAttr(p.inst)}', ${p.amount})"
+                class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-semibold transition">
+          ${escapeHtml(p.label)}
+        </button>
+      `).join("");
+
+      document.getElementById("cash-input-installment").value = String(nextInst);
+      document.getElementById("cash-input-amount").value = instAmt > 0 ? instAmt : "";
+    }
+
+    function applyCashPreset(inst, amount) {
+      document.getElementById("cash-input-installment").value = inst;
+      document.getElementById("cash-input-amount").value = amount;
+    }
+
+    function clearCashSelectedCustomer() {
+      adminState.selectedCashCustomerCode = null;
+      document.getElementById("cash-selected-form").classList.add("hidden");
+      document.getElementById("cash-empty-hint").classList.remove("hidden");
+      document.getElementById("cash-search-input").value = "";
+      document.getElementById("cash-search-input").focus();
+    }
+
+    async function submitCashPayment() {
+      const deviceCode = adminState.selectedCashCustomerCode;
+      if (!deviceCode) {
+        showToast("กรุณาเลือกลูกค้าก่อน", "error");
+        return;
+      }
+
+      const installmentNo = document.getElementById("cash-input-installment").value.trim();
+      const amount = parseFloat(document.getElementById("cash-input-amount").value);
+      const note = document.getElementById("cash-input-note").value.trim();
+      const contract = adminState.contracts[deviceCode] || {};
+
+      if (!installmentNo) {
+        showToast("กรุณาระบุงวดที่ชำระ", "error");
+        return;
+      }
+      if (!amount || amount <= 0) {
+        showToast("กรุณาระบุจำนวนเงินสดที่รับให้ถูกต้อง", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-submit-cash");
+      btn.disabled = true;
+      btn.textContent = "กำลังบันทึกยอดเงินสด...";
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "recordCashPayment",
+            deviceCode: deviceCode,
+            customerName: contract.customerName || "",
+            installmentNo: installmentNo,
+            amount: amount,
+            note: note,
+            adminName: adminState.adminName
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.error || "บันทึกเงินสดไม่สำเร็จ");
+
+        closeCashPaymentModal();
+        showToast(
+          result.sentLineReceipt
+            ? `บันทึกเงินสด ${formatTHB(amount)} ลงชีตและส่งใบเสร็จ LINE แล้ว`
+            : `บันทึกเงินสด ${formatTHB(amount)} ลงชีต "(ผ่อน)" เรียบร้อยแล้ว`,
+          "success"
+        );
+        await loadAllData(false);
+      } catch (err) {
+        console.error("Cash Payment Error:", err);
+        showToast("เกิดข้อผิดพลาด: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ยืนยันรับชำระเงินสด";
+      }
     }
 
     /**
