@@ -73,7 +73,7 @@
           เข้าสู่ระบบ
         </button>
       </div>
-      <p class="text-[11px] text-center text-slate-400 mt-4">ค่าเริ่มต้น PIN คือ 1234 (เปลี่ยนได้ใน CONFIG)</p>
+      <p class="text-[11px] text-center text-slate-400 mt-4">ค่าเริ่มต้น PIN คือ 7788 (เปลี่ยนได้ใน CONFIG)</p>
     </div>
   </div>
 
@@ -99,7 +99,7 @@
           <button onclick="openCutoffModal()"
                   class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 text-xs font-medium px-3 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
             <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>ตัดรอบ: <b id="nav-cutoff-time" class="text-white">23:59</b> น.</span>
+            <span>ตัดรอบวันนี้: <b id="nav-cutoff-time" class="text-white">23:59</b> น.</span>
           </button>
 
           <button onclick="loadAllData()" id="btn-refresh"
@@ -215,7 +215,7 @@
 
       <!-- ==================== TAB 2: ประวัติรับเงินทั้งหมด (ALL LOGS) ==================== -->
       <section id="panel-logs" class="hidden space-y-4 fade-in">
-        <!-- แถบตัวกรองแบบละเอียด: ค้นหา + สถานะ + เลือกวันที่ + สรุปยอดช่วงที่เลือก -->
+        <!-- แถบตัวกรองแบบละเอียด: ค้นหา + สถานะ + เลือกดูรายวัน (พร้อมปุ่มเลื่อนวัน) + สรุปยอด -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
           <div class="flex flex-col md:flex-row gap-3">
             <div class="relative flex-1">
@@ -232,18 +232,39 @@
             </select>
             <select id="filter-logs-date-preset" onchange="handleDatePresetChange()"
                     class="px-4 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-slate-50 focus:bg-white font-medium text-slate-700">
+              <option value="SINGLE_DAY">เลือกดูสลิปตามวันที่ (ระบุวัน)</option>
               <option value="ALL">ทุกวัน (ทั้งหมด)</option>
-              <option value="TODAY">รอบวันนี้ (ตามเวลาตัดยอด)</option>
+              <option value="TODAY">รอบวันนี้</option>
               <option value="YESTERDAY">รอบเมื่อวาน</option>
               <option value="THIS_MONTH">เดือนนี้</option>
-              <option value="CUSTOM">เลือกช่วงวันที่เอง...</option>
+              <option value="CUSTOM">เลือกช่วงวันที่ (ตั้งแต่ - ถึง)</option>
             </select>
           </div>
 
-          <!-- ช่องเลือกวันที่แบบกำหนดเอง + แถบสรุปยอดตามตัวกรอง -->
+          <!-- แถบเลือกดูรายวัน 1 วัน (พร้อมปุ่มเลื่อนวันก่อนหน้า/ถัดไป และแสดงเวลาตัดรอบของวันนั้น) -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div id="single-day-box" class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-semibold text-slate-600">รอบวันที่:</span>
+              <div class="inline-flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200">
+                <button type="button" onclick="shiftSingleFilterDate(-1)" title="วันก่อนหน้า"
+                        class="px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-bold transition">◀</button>
+                <input id="filter-single-date" type="date" onchange="renderLogsTable()"
+                       class="px-2 py-1 bg-transparent outline-none text-slate-800 font-semibold text-xs">
+                <button type="button" onclick="shiftSingleFilterDate(1)" title="วันถัดไป"
+                        class="px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-bold transition">▶</button>
+              </div>
+              <button type="button" onclick="setSingleFilterToday()"
+                      class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 font-medium transition">
+                รอบวันนี้
+              </button>
+              <span id="single-day-cutoff-info" class="text-[11px] bg-amber-50 text-amber-800 border border-amber-200/80 px-2.5 py-1 rounded-lg font-medium">
+                ตัดรอบ 23:59 น.
+              </span>
+            </div>
+
+            <!-- ช่องเลือกช่วงวันที่ (CUSTOM) -->
             <div id="custom-date-range-box" class="hidden flex flex-wrap items-center gap-2 text-xs">
-              <span class="font-semibold text-slate-600">วันที่รอบบัญชี:</span>
+              <span class="font-semibold text-slate-600">ช่วงรอบวันที่:</span>
               <input id="filter-date-start" type="date" onchange="renderLogsTable()"
                      class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-slate-700">
               <span class="text-slate-400">ถึง</span>
@@ -251,6 +272,7 @@
                      class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none text-slate-700">
             </div>
 
+            <!-- สรุปยอดตามตัวกรองที่เลือก -->
             <div class="flex items-center gap-4 text-xs ml-auto bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2 rounded-xl">
               <span class="text-slate-600">รายการที่แสดง: <b id="filtered-logs-count" class="text-slate-800">0</b> รายการ</span>
               <span class="text-slate-300">|</span>
@@ -456,45 +478,64 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: ตั้งเวลาตัดรอบบัญชี (CUT-OFF TIME) ==================== -->
+  <!-- ==================== MODAL: ตั้งเวลาตัดรอบแยกตามแต่ละวัน (PER-DATE CUT-OFF) ==================== -->
   <div id="modal-cutoff" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in max-h-[90vh] overflow-y-auto">
       <div class="flex items-center gap-3 mb-4">
         <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
           <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         </div>
         <div>
-          <h3 class="text-lg font-bold text-slate-800">ตั้งเวลาตัดยอดประจำวัน</h3>
-          <p class="text-xs text-slate-500">สลิปที่ส่งหลังจากเวลานี้ จะถูกปัดไปเป็นยอดของวันถัดไป</p>
+          <h3 class="text-lg font-bold text-slate-800">ตั้งเวลาตัดยอดแยกตามแต่ละวัน</h3>
+          <p class="text-xs text-slate-500">สลิปที่ส่งหลังจากเวลาตัดรอบของวันนั้น จะปัดไปอยู่วันถัดไป</p>
         </div>
       </div>
 
-      <div class="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1 mb-4">
-        <p class="font-semibold">ตัวอย่างการทำงาน:</p>
-        <p>• หากตั้งเวลาตัดรอบเป็น <b>22:00 น.</b></p>
-        <p>• สลิปที่เข้ามาวันที่ 5 ธ.ค. เวลา <b>22:05 น.</b> → ระบบจะนับเข้าเป็นยอดของ <b>วันที่ 6 ธ.ค.</b> อัตโนมัติ</p>
-      </div>
+      <div class="space-y-3 mb-4">
+        <div>
+          <label for="cutoff-date-input" class="block text-xs font-semibold text-slate-600 mb-1">1. เลือกวันที่ต้องการตั้งเวลาตัดรอบ</label>
+          <input id="cutoff-date-input" type="date" onchange="handleCutoffModalDateChange()"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-amber-500 outline-none text-sm font-semibold text-slate-800 bg-slate-50 focus:bg-white">
+        </div>
 
-      <div class="mb-5">
-        <label for="cutoff-time-input" class="block text-xs font-semibold text-slate-600 mb-1.5">เลือกเวลาตัดรอบ (ชั่วโมง : นาที)</label>
-        <input id="cutoff-time-input" type="time" value="23:59"
-               class="w-full px-4 py-3 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none text-lg font-bold text-slate-800 bg-slate-50 focus:bg-white">
-        <div class="flex flex-wrap gap-1.5 mt-2.5">
-          <button type="button" onclick="document.getElementById('cutoff-time-input').value='20:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">20:00 น.</button>
-          <button type="button" onclick="document.getElementById('cutoff-time-input').value='21:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">21:00 น.</button>
-          <button type="button" onclick="document.getElementById('cutoff-time-input').value='22:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">22:00 น.</button>
-          <button type="button" onclick="document.getElementById('cutoff-time-input').value='23:59'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">23:59 น. (เที่ยงคืน)</button>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="cutoff-time-input" class="block text-xs font-semibold text-slate-600">2. เวลาตัดรอบของวันที่เลือก</label>
+            <button type="button" onclick="setCutoffTimeToNow()"
+                    class="text-[11px] font-semibold text-amber-700 bg-amber-100 hover:bg-amber-200 px-2.5 py-0.5 rounded-lg transition">
+              ใช้เวลาปัจจุบัน (ปิดรอบทันที)
+            </button>
+          </div>
+          <input id="cutoff-time-input" type="time" value="23:59"
+                 class="w-full px-4 py-2.5 rounded-xl border-2 border-amber-200 focus:border-amber-500 outline-none text-lg font-bold text-slate-800 bg-slate-50 focus:bg-white">
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="document.getElementById('cutoff-time-input').value='20:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">20:00 น.</button>
+            <button type="button" onclick="document.getElementById('cutoff-time-input').value='21:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">21:00 น.</button>
+            <button type="button" onclick="document.getElementById('cutoff-time-input').value='22:00'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">22:00 น.</button>
+            <button type="button" onclick="document.getElementById('cutoff-time-input').value='23:59'" class="text-[11px] bg-slate-100 hover:bg-amber-100 text-slate-700 px-2.5 py-1 rounded-lg">23:59 น.</button>
+          </div>
         </div>
       </div>
 
-      <div class="flex gap-3">
-        <button onclick="closeModal('modal-cutoff')" class="flex-1 py-3 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">
-          ยกเลิก
+      <div class="flex gap-3 mb-5">
+        <button onclick="closeModal('modal-cutoff')" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition">
+          ปิด
         </button>
-        <button id="btn-save-cutoff" onclick="saveCutoffTime()"
-                class="flex-1 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-md shadow-amber-600/20 transition">
-          บันทึกเวลาตัดรอบ
+        <button id="btn-save-cutoff" onclick="saveCutoffTimeForDate()"
+                class="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-md shadow-amber-600/20 transition">
+          บันทึกเวลาตัดรอบวันนี้
         </button>
+      </div>
+
+      <!-- ประวัติเวลาตัดรอบที่ตั้งไว้แต่ละวัน -->
+      <div class="border-t border-slate-100 pt-4">
+        <div class="flex items-center justify-between mb-2">
+          <p class="text-xs font-bold text-slate-700">ประวัติเวลาตัดรอบแต่ละวัน</p>
+          <span class="text-[10px] text-slate-400">วันอื่นๆ ที่ไม่ได้ตั้งค่า = 23:59 น.</span>
+        </div>
+        <div id="daily-cutoffs-history-list" class="max-h-40 overflow-y-auto space-y-1.5 pr-1">
+          <!-- Render by JS -->
+        </div>
       </div>
     </div>
   </div>
@@ -551,20 +592,25 @@
      * =========================================================================
      */
     const ADMIN_CONFIG = {
-      // ลิงก์ Firebase Realtime Database ของคุณ
       FIREBASE_URL: "https://installment-system-796f9-default-rtdb.asia-southeast1.firebasedatabase.app",
-
-      // ลิงก์ Google Apps Script Web App (ที่ได้จากการ Deploy ไฟล์ Code1.gs)
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec",
-
-      // รหัสผ่านสำหรับเข้าหน้า Admin (เปลี่ยนเป็นรหัสของคุณเองได้เลย)
       ADMIN_PIN: "7788"
     };
+
+    function loadSavedDailyCutoffs() {
+      try {
+        const raw = localStorage.getItem("admin_daily_cutoffs");
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
 
     const adminState = {
       adminName: "",
       activeTab: "pending",
-      cutoffTime: localStorage.getItem("admin_cutoff_time") || "23:59",
+      defaultCutoffTime: "23:59",
+      dailyCutoffs: loadSavedDailyCutoffs(), // เก็บแยกตามวันที่ เช่น { "2026-12-05": "21:30", "2026-12-06": "22:15" }
       contracts: {},
       userBindings: {},
       paymentLogs: [],
@@ -629,7 +675,7 @@
 
     /**
      * =========================================================================
-     * 3. ดึงข้อมูลทั้งหมดจาก Firebase (Contracts, Bindings, PaymentLogs)
+     * 3. ดึงข้อมูลทั้งหมดจาก Firebase (Contracts, Bindings, PaymentLogs, Settings)
      * =========================================================================
      */
     async function loadAllData() {
@@ -656,16 +702,28 @@
           settingsData = await settingsRes.json();
         }
 
-        if (settingsData && settingsData.cutoffTime) {
-          adminState.cutoffTime = settingsData.cutoffTime;
-          localStorage.setItem("admin_cutoff_time", settingsData.cutoffTime);
+        if (settingsData) {
+          if (settingsData.defaultCutoffTime || settingsData.cutoffTime) {
+            adminState.defaultCutoffTime = settingsData.defaultCutoffTime || settingsData.cutoffTime;
+          }
+          if (settingsData.dailyCutoffs && typeof settingsData.dailyCutoffs === "object") {
+            adminState.dailyCutoffs = { ...adminState.dailyCutoffs, ...settingsData.dailyCutoffs };
+            localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+          }
         }
-        document.getElementById("nav-cutoff-time").textContent = adminState.cutoffTime;
+
+        const todayCalendarKey = getLocalDateKey(new Date());
+        document.getElementById("nav-cutoff-time").textContent = getCutoffForDate(todayCalendarKey);
+
+        // ตั้งค่าวันที่เริ่มต้นให้ช่องดูรายวัน (ถ้ายังไม่เคยเลือก)
+        const singleDateInput = document.getElementById("filter-single-date");
+        if (singleDateInput && !singleDateInput.value) {
+          singleDateInput.value = getAccountingDateKey(new Date());
+        }
 
         adminState.contracts = contractsData || {};
         adminState.userBindings = bindingsData || {};
 
-        // แปลง paymentLogs เป็น Array เรียงจากใหม่ไปเก่า
         const logsArr = logsData
           ? Object.entries(logsData).map(([key, val]) => ({ txId: key, ...val }))
           : [];
@@ -676,10 +734,6 @@
         renderPendingQueue();
         renderLogsTable();
         renderCustomersTable();
-
-        const nowStr = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        const lastSyncEl = document.getElementById("last-sync-text");
-        if (lastSyncEl) lastSyncEl.textContent = `อัปเดตล่าสุด: ${nowStr}`;
       } catch (err) {
         console.error("Load Data Error:", err);
         showToast("โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
@@ -690,27 +744,41 @@
 
     /**
      * =========================================================================
-     * 3.5 ระบบคำนวณวันที่รอบบัญชีตามเวลาตัดยอด (Cut-off Time)
+     * 3.5 ระบบตัดรอบแยกตามแต่ละวัน (Per-Date Cut-off Time)
      * =========================================================================
      */
+    function getLocalDateKey(d) {
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const dd = String(d.getDate()).padStart(2, "0");
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function getCutoffForDate(dateKey) {
+      if (dateKey && adminState.dailyCutoffs && adminState.dailyCutoffs[dateKey]) {
+        return adminState.dailyCutoffs[dateKey];
+      }
+      return adminState.defaultCutoffTime || "23:59";
+    }
+
     function getAccountingDateKey(dateInput) {
       const d = dateInput ? new Date(dateInput) : new Date();
       if (isNaN(d.getTime())) return "";
 
-      const [cutH, cutM] = (adminState.cutoffTime || "23:59").split(":").map(n => parseInt(n, 10) || 0);
+      const calendarKey = getLocalDateKey(d);
+      const cutoffForThatDay = getCutoffForDate(calendarKey);
+      const [cutH, cutM] = cutoffForThatDay.split(":").map(n => parseInt(n, 10) || 0);
+
       const curMinutes = d.getHours() * 60 + d.getMinutes();
       const cutMinutes = cutH * 60 + cutM;
 
       const accDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      // ถ้าเวลาของรายการเกินเวลาตัดรอบ (เช่น ตัดรอบ 22:00 แต่ส่งมา 22:05) ให้ปัดไปเป็นวันถัดไป
+      // ถ้าเวลาของสลิปเกินเวลาตัดรอบของวันนั้น ให้ปัดไปนับรวมในรอบของวันถัดไป
       if (curMinutes > cutMinutes) {
         accDate.setDate(accDate.getDate() + 1);
       }
 
-      const yyyy = accDate.getFullYear();
-      const mm = String(accDate.getMonth() + 1).padStart(2, "0");
-      const dd = String(accDate.getDate()).padStart(2, "0");
-      return `${yyyy}-${mm}-${dd}`;
+      return getLocalDateKey(accDate);
     }
 
     function formatAccountingDateThai(dateKey) {
@@ -720,15 +788,34 @@
       return dt.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
     }
 
-    function openCutoffModal() {
-      document.getElementById("cutoff-time-input").value = adminState.cutoffTime || "23:59";
+    function openCutoffModal(presetDateKey) {
+      const targetDate = presetDateKey || getLocalDateKey(new Date());
+      document.getElementById("cutoff-date-input").value = targetDate;
+      document.getElementById("cutoff-time-input").value = getCutoffForDate(targetDate);
+      renderDailyCutoffsHistory();
       document.getElementById("modal-cutoff").classList.remove("hidden");
     }
 
-    async function saveCutoffTime() {
-      const val = document.getElementById("cutoff-time-input").value;
-      if (!val) {
-        showToast("กรุณาเลือกเวลาตัดรอบ", "error");
+    function handleCutoffModalDateChange() {
+      const dKey = document.getElementById("cutoff-date-input").value;
+      if (dKey) {
+        document.getElementById("cutoff-time-input").value = getCutoffForDate(dKey);
+      }
+    }
+
+    function setCutoffTimeToNow() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("cutoff-date-input").value = getLocalDateKey(now);
+      document.getElementById("cutoff-time-input").value = `${hh}:${mm}`;
+    }
+
+    async function saveCutoffTimeForDate() {
+      const dateKey = document.getElementById("cutoff-date-input").value;
+      const timeVal = document.getElementById("cutoff-time-input").value;
+      if (!dateKey || !timeVal) {
+        showToast("กรุณาเลือกวันที่และเวลาตัดรอบ", "error");
         return;
       }
 
@@ -737,33 +824,81 @@
       btn.disabled = true;
       btn.textContent = "กำลังบันทึก...";
 
-      adminState.cutoffTime = val;
-      localStorage.setItem("admin_cutoff_time", val);
-      document.getElementById("nav-cutoff-time").textContent = val;
+      adminState.dailyCutoffs[dateKey] = timeVal;
+      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+
+      const todayKey = getLocalDateKey(new Date());
+      document.getElementById("nav-cutoff-time").textContent = getCutoffForDate(todayKey);
 
       try {
         const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${base}/adminSettings/cutoffTime.json`, {
+        await fetch(`${base}/adminSettings/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(val)
+          body: JSON.stringify(timeVal)
         });
       } catch (err) {
-        console.warn("Save cutoff to Firebase warning:", err);
+        console.warn("Save daily cutoff warning:", err);
       } finally {
         btn.disabled = false;
         btn.textContent = origText;
       }
 
-      closeModal("modal-cutoff");
+      renderDailyCutoffsHistory();
       updateKPIs();
       renderLogsTable();
-      showToast(`ตั้งเวลาตัดรอบเป็น ${val} น. เรียบร้อยแล้ว`, "success");
+      showToast(`บันทึกเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เป็น ${timeVal} น. แล้ว`, "success");
+    }
+
+    async function removeDailyCutoff(dateKey) {
+      delete adminState.dailyCutoffs[dateKey];
+      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+
+      const todayKey = getLocalDateKey(new Date());
+      document.getElementById("nav-cutoff-time").textContent = getCutoffForDate(todayKey);
+
+      try {
+        const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+        await fetch(`${base}/adminSettings/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
+          method: "DELETE"
+        });
+      } catch (err) {
+        console.warn("Delete daily cutoff warning:", err);
+      }
+
+      renderDailyCutoffsHistory();
+      updateKPIs();
+      renderLogsTable();
+      showToast(`รีเซ็ตเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} เป็นค่าเริ่มต้น (23:59 น.)`, "info");
+    }
+
+    function renderDailyCutoffsHistory() {
+      const container = document.getElementById("daily-cutoffs-history-list");
+      const entries = Object.entries(adminState.dailyCutoffs || {}).sort((a, b) => b[0].localeCompare(a[0]));
+
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3 bg-slate-50 rounded-xl">ยังไม่มีการตั้งเวลาตัดรอบเฉพาะวัน (ใช้ 23:59 น. ทุกวัน)</p>`;
+        return;
+      }
+
+      container.innerHTML = entries.map(([dKey, tVal]) => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-100 px-3 py-2 rounded-xl text-xs">
+          <div>
+            <span class="font-semibold text-slate-800">${formatAccountingDateThai(dKey)}</span>
+            <span class="text-slate-400 ml-1">(${dKey})</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-md">${escapeHtml(tVal)} น.</span>
+            <button type="button" onclick="openCutoffModal('${escapeAttr(dKey)}')" class="text-blue-600 hover:underline font-medium">แก้</button>
+            <button type="button" onclick="removeDailyCutoff('${escapeAttr(dKey)}')" class="text-rose-500 hover:underline font-medium">ลบ</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     /**
      * =========================================================================
-     * 4. คำนวณและแสดงผลตัวเลข KPI (อิงตามรอบเวลาตัดยอด)
+     * 4. คำนวณและแสดงผลตัวเลข KPI (อิงตามรอบเวลาตัดยอดรายวัน)
      * =========================================================================
      */
     function updateKPIs() {
@@ -771,7 +906,7 @@
       const boundCustomers = Object.keys(adminState.userBindings).length;
 
       const todayAccKey = getAccountingDateKey(new Date());
-      const monthPrefix = todayAccKey.slice(0, 7); // YYYY-MM
+      const monthPrefix = todayAccKey.slice(0, 7);
 
       document.getElementById("kpi-today-date-label").textContent = `รอบ ${formatAccountingDateThai(todayAccKey)}`;
 
@@ -847,7 +982,6 @@
 
         return `
           <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-rose-200/80 flex flex-col sm:flex-row gap-4">
-            <!-- รูปสลิป -->
             <div class="sm:w-40 shrink-0">
               <div onclick="openImageModal('${escapeAttr(imgUrl)}')" class="relative group cursor-pointer rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 aspect-[3/4]">
                 <img src="${escapeAttr(imgUrl)}" alt="Slip" class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
@@ -858,7 +992,6 @@
               </div>
             </div>
 
-            <!-- รายละเอียดและปุ่มกด -->
             <div class="flex-1 flex flex-col justify-between min-w-0">
               <div>
                 <div class="flex items-start justify-between gap-2">
@@ -871,12 +1004,10 @@
 
                 <h3 class="text-base font-bold text-slate-800 mt-2 truncate">${escapeHtml(tx.customerName || "ไม่ระบุชื่อ")}</h3>
 
-                <!-- สาเหตุที่ไม่ผ่านออโต้ -->
                 <div class="mt-2 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-amber-800">
                   <span class="font-bold">สาเหตุ:</span> ${escapeHtml(tx.failReason || "รอตรวจสอบยืนยัน")}
                 </div>
 
-                <!-- เปรียบเทียบยอด -->
                 <div class="grid grid-cols-2 gap-2 mt-3">
                   <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                     <p class="text-[11px] text-slate-500">ยอดที่ลูกค้าเลือก</p>
@@ -889,7 +1020,6 @@
                 </div>
               </div>
 
-              <!-- ปุ่มตัดสินใจ -->
               <div class="flex gap-2.5 mt-4 pt-3 border-t border-slate-100">
                 <button onclick="openApproveModal('${escapeAttr(tx.txId)}')"
                         class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl shadow-sm transition">
@@ -908,13 +1038,24 @@
 
     /**
      * =========================================================================
-     * 6. แสดงตารางประวัติรับเงินทั้งหมด (ALL PAYMENT LOGS + กรองวันที่ + ลบรายการ)
+     * 6. แสดงตารางประวัติรับเงินทั้งหมด (เลือกดูรายวัน + เลื่อนวัน + ลบรายการ)
      * =========================================================================
      */
     function handleDatePresetChange() {
       const preset = document.getElementById("filter-logs-date-preset").value;
+      const singleBox = document.getElementById("single-day-box");
       const customBox = document.getElementById("custom-date-range-box");
-      if (preset === "CUSTOM") {
+
+      singleBox.classList.add("hidden");
+      customBox.classList.add("hidden");
+
+      if (preset === "SINGLE_DAY") {
+        singleBox.classList.remove("hidden");
+        const singleInput = document.getElementById("filter-single-date");
+        if (!singleInput.value) {
+          singleInput.value = getAccountingDateKey(new Date());
+        }
+      } else if (preset === "CUSTOM") {
         customBox.classList.remove("hidden");
         const todayKey = getAccountingDateKey(new Date());
         if (!document.getElementById("filter-date-start").value) {
@@ -923,9 +1064,22 @@
         if (!document.getElementById("filter-date-end").value) {
           document.getElementById("filter-date-end").value = todayKey;
         }
-      } else {
-        customBox.classList.add("hidden");
       }
+      renderLogsTable();
+    }
+
+    function shiftSingleFilterDate(deltaDays) {
+      const input = document.getElementById("filter-single-date");
+      const curStr = input.value || getAccountingDateKey(new Date());
+      const [y, m, d] = curStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      input.value = getLocalDateKey(dt);
+      renderLogsTable();
+    }
+
+    function setSingleFilterToday() {
+      document.getElementById("filter-single-date").value = getAccountingDateKey(new Date());
       renderLogsTable();
     }
 
@@ -934,8 +1088,20 @@
       const query = (document.getElementById("search-logs").value || "").toLowerCase().trim();
       const statusFilter = document.getElementById("filter-logs-status").value;
       const datePreset = document.getElementById("filter-logs-date-preset").value;
+      const singleDate = document.getElementById("filter-single-date").value;
       const startDate = document.getElementById("filter-date-start").value;
       const endDate = document.getElementById("filter-date-end").value;
+
+      // อัปเดตป้ายเวลาตัดรอบของวันที่กำลังเลือกดู
+      if (datePreset === "SINGLE_DAY" && singleDate) {
+        const [sy, sm, sd] = singleDate.split("-").map(Number);
+        const prevDt = new Date(sy, sm - 1, sd - 1);
+        const prevKey = getLocalDateKey(prevDt);
+        const prevCutoff = getCutoffForDate(prevKey);
+        const curCutoff = getCutoffForDate(singleDate);
+        document.getElementById("single-day-cutoff-info").textContent =
+          `นับยอดตั้งแต่ ${formatAccountingDateThai(prevKey)} หลัง ${prevCutoff} น. ถึง ${formatAccountingDateThai(singleDate)} ${curCutoff} น.`;
+      }
 
       const todayAccKey = getAccountingDateKey(new Date());
       const yesterdayDt = new Date();
@@ -947,6 +1113,7 @@
         if (statusFilter !== "ALL" && (tx.status || "").toUpperCase() !== statusFilter) return false;
 
         const accKey = getAccountingDateKey(tx.createdAt);
+        if (datePreset === "SINGLE_DAY" && singleDate && accKey !== singleDate) return false;
         if (datePreset === "TODAY" && accKey !== todayAccKey) return false;
         if (datePreset === "YESTERDAY" && accKey !== yesterdayAccKey) return false;
         if (datePreset === "THIS_MONTH" && !accKey.startsWith(thisMonthPrefix)) return false;
@@ -960,7 +1127,6 @@
         return hay.includes(query);
       });
 
-      // อัปเดตยอดสรุปตามตัวกรองที่เลือก
       let filteredApprovedTotal = 0;
       filtered.forEach(tx => {
         if ((tx.status || "").toUpperCase() === "APPROVED") {
@@ -971,7 +1137,7 @@
       document.getElementById("filtered-logs-amount").textContent = formatTHB(filteredApprovedTotal);
 
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">ไม่พบรายการธุรกรรมในช่วงที่เลือก</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-400 text-sm">ไม่พบรายการธุรกรรมในรอบวันที่เลือก</td></tr>`;
         return;
       }
 
@@ -983,7 +1149,7 @@
         else if (st === "REJECTED") badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-700">ปฏิเสธ</span>`;
 
         const accKey = getAccountingDateKey(tx.createdAt);
-        const actualDateKey = tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-CA") : "";
+        const actualDateKey = tx.createdAt ? getLocalDateKey(new Date(tx.createdAt)) : "";
         const isShiftedNextDay = accKey && actualDateKey && accKey > actualDateKey;
 
         const imgBtn = tx.slipImageUrl
