@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>พรีวิวกล่อง LINE OA สไตล์ LIFF - สบายโฟน</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Prompt & Sarabun -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            heading: ['Prompt', 'sans-serif'],
+            sans: ['Sarabun', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen font-sans antialiased">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-xl shadow-lg shadow-emerald-900/40">
+          <i class="bi bi-chat-dots-fill"></i>
+        </div>
+        <div>
+          <h1 class="font-heading font-bold text-base sm:text-lg leading-tight">พรีวิวกล่อง LINE OA สไตล์ LIFF</h1>
+          <p class="text-xs text-slate-400">จำลองหน้าตาจริงจากฟังก์ชัน <code class="text-emerald-400">buildLiffStyleFlex_()</code> ครบทุกสถานการณ์ + รับสลิป</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggleJsonBtn" onclick="toggleJsonView()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-heading transition flex items-center gap-1.5">
+          <i class="bi bi-filetype-json text-emerald-400"></i>
+          <span id="toggleJsonText">ดู Flex JSON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column: Scenario Selector -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <h2 class="font-heading font-semibold text-sm text-slate-800 mb-3 flex items-center gap-2">
+            <i class="bi bi-collection-play-fill text-emerald-600"></i>
+            เลือกดูสถานการณ์กล่องแจ้งเตือน (12 แบบ)
+          </h2>
+
+          <div class="space-y-2 max-h-[460px] overflow-y-auto pr-1" id="scenarioList">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Function Info Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+          <div class="text-xs font-heading font-semibold text-slate-500 uppercase tracking-wider mb-1">ฟังก์ชันที่เรียกใช้งานจริง</div>
+          <div id="fnBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-400 font-mono text-xs mb-2">
+            sendSlipVerifiedFlex_()
+          </div>
+          <p id="fnDesc" class="text-sm text-slate-600 leading-relaxed">
+            ตอบกลับอัตโนมัติทันทีเมื่อลูกค้าส่งรูปสลิปโอนเงินเข้ามาในแชท LINE OA
+          </p>
+        </div>
+      </div>
+
+      <!-- Right Column: LINE Chat Phone Mockup / JSON View -->
+      <div class="lg:col-span-7">
+
+        <!-- Phone Mockup View -->
+        <div id="phoneView" class="mx-auto max-w-[400px] rounded-[28px] overflow-hidden border-[7px] border-slate-800 shadow-2xl bg-[#8cabd9]">
+          <!-- LINE App Top Bar -->
+          <div class="bg-slate-900/90 backdrop-blur px-4 py-3 flex items-center justify-between text-white">
+            <div class="flex items-center gap-2.5">
+              <i class="bi bi-chevron-left text-base"></i>
+              <div>
+                <div class="font-heading font-semibold text-sm leading-tight">สบายโฟน บางแสน</div>
+                <div class="text-[10px] text-emerald-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block"></span> บัญชีทางการ
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-slate-300 text-base">
+              <i class="bi bi-search"></i>
+              <i class="bi bi-list"></i>
+            </div>
+          </div>
+
+          <!-- LINE Chat Area -->
+          <div id="chatScrollArea" class="p-3.5 pb-5 h-[560px] overflow-y-auto flex flex-col">
+            <div class="text-center mb-3.5">
+              <span class="inline-block px-3 py-0.5 rounded-full bg-slate-900/25 text-white text-[11px] font-heading">วันนี้ 07/12/2569</span>
+            </div>
+
+            <!-- Simulated User Slip Bubble (Shown when slip scenario is active) -->
+            <div id="userSlipMessage" class="hidden flex justify-end mb-3">
+              <div class="bg-[#8de055] rounded-2xl rounded-tr-none p-2 shadow-md max-w-[210px] font-heading">
+                <div class="bg-white rounded-xl p-2.5 border border-emerald-600/20 text-center">
+                  <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-1 text-lg">
+                    <i class="bi bi-qr-code-scan"></i>
+                  </div>
+                  <div class="text-[11px] font-bold text-slate-800">สลิปโอนเงิน (K-PLUS)</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">โอนเข้า: บจก. สบายโฟน</div>
+                  <div class="text-xs font-bold text-emerald-600 mt-1">฿2,700.00</div>
+                </div>
+                <div class="text-[9px] text-slate-700 text-right mt-1 px-1">อ่านแล้ว 09:00 น.</div>
+              </div>
+            </div>
+
+            <!-- Message Row -->
+            <div class="flex items-start gap-2">
+              <!-- OA Avatar -->
+              <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center text-sm shadow flex-shrink-0 mt-0.5">
+                <i class="bi bi-phone-fill"></i>
+              </div>
+
+              <!-- Flex Bubble Container -->
+              <div id="flexBubblePreview" class="w-full max-w-[318px] bg-white rounded-2xl overflow-hidden shadow-xl font-heading transition-all duration-200">
+                <!-- Rendered dynamically -->
+              </div>
+            </div>
+
+            <div class="mt-1.5 pl-11 text-[10px] text-white/80 font-heading">09:00 น.</div>
+          </div>
+
+          <!-- Quick Action Bar at bottom of Phone -->
+          <div class="bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-2">
+            <button onclick="selectScenario('slip_received')" class="flex-1 py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-xs font-semibold flex items-center justify-center gap-1.5 transition shadow-sm">
+              <i class="bi bi-receipt"></i> จำลองลูกค้าส่งสลิป
+            </button>
+            <button onclick="selectScenario('check_normal')" class="py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-xs font-semibold transition">
+              เช็กยอด
+            </button>
+            <button onclick="selectScenario('remind_overdue2')" class="py-1.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-heading text-xs font-semibold transition">
+              ยอดค้าง
+            </button>
+          </div>
+        </div>
+
+        <!-- JSON View -->
+        <div id="jsonView" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3 gap-2 flex-wrap">
+            <div class="font-heading font-semibold text-sm text-slate-800">Flex Message JSON (พร้อมทดสอบใน LINE Simulator)</div>
+            <button onclick="copyJson()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-heading transition flex items-center gap-1">
+              <i class="bi bi-clipboard"></i> คัดลอก JSON
+            </button>
+          </div>
+          <pre id="jsonCodeBlock" class="bg-slate-900 text-emerald-300 rounded-xl p-4 text-xs overflow-auto max-h-[540px] leading-relaxed"></pre>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Message Box -->
+  <div id="toastBox" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl font-heading text-xs flex items-center gap-2 translate-y-20 opacity-0 transition-all duration-300 z-50">
+    <i class="bi bi-check-circle-fill text-emerald-400"></i>
+    <span id="toastMsg">คัดลอกเรียบร้อยแล้ว!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ข้อมูลตัวอย่าง 12 สถานการณ์ (เพิ่มระบบรับสลิปผ่าน LINE OA เข้าไปแล้ว)
+    // =========================================================================
+    const LIFF_REAL_URL = 'https://paymentqr-six.vercel.app/';
+
+    const SCENARIOS = [
+      {
+        id: 'slip_received',
+        label: '0. รับสลิปผ่าน LINE OA (ตอบกลับอัตโนมัติ)',
+        badge: 'รับยอดสำเร็จ',
+        badgeClass: 'bg-emerald-600 text-white',
+        fnName: 'handleLineSlipWebhook_() → buildLiffStyleFlex_()',
+        fnDesc: 'เมื่อลูกค้าส่งรูปสลิปในแชท LINE OA ระบบจะดึงรูปส่งเข้า API ตรวจสลิปตัวเดิม ตัดยอดในชีต/DB แล้วตอบกลับด้วยการ์ดใบเสร็จสไตล์ LIFF ทันที',
+        isSlipScenario: true,
+        opts: {
+          name: 'ภูวดล แก้วสระแสน',
+          code: '39521',
+          model: 'iPhone 15 Pro Max',
+          doneCount: 3,
+          totalPeriods: 12,
+          currentPeriod: 4,
+          statusText: 'ชำระงวดที่ 3 สำเร็จ',
+          statusType: 'completed',
+          subLeftLabel: 'เลขอ้างอิงสลิป',
+          subRightValue: '014341090028991',
+          bannerTitle: '✅ รับยอดชำระเรียบร้อยแล้ว',
+          bannerMsg: 'รับยอด จำนวน 2,700 บาท วันที่ชำระ 07/12/2569 ระบบอัปเดตตารางงวดในหน้า LIFF เรียบร้อยครับ',
+          hasFullKpi: false,
+          moneyLabel: 'รับยอดชำระจำนวน',
+          moneyValue: 2700,
+          receiptDetails: [
+            { label: 'วันที่ชำระ', value: '07/12/2569 (09:00 น.)' },
+            { label: 'รายการที่ตัดยอด', value: 'งวดที่ 3 / 12 งวด' },
+            { label: 'ยอดปิดบัญชีคงเหลือ', value: '฿24,300' }
+          ],
+          ctaLabel: 'ตรวจสอบตารางงวด / ประวัติใน LIFF'
+        }
+      },
+      {
+        id: 'check_normal',
+        label: '1. ลูกค้ากด "เช็กยอด" (สถานะปกติ + ประวัติ)',
+        badge: 'ปกติ',
+        badgeClass: 'bg-emerald-100 text-emerald-700',
+        fnName: 'sendCombinedInstallmentInfo_()',
+        fnDesc: 'แสดงเมื่อลูกค้าพิมพ์หรือกดปุ่ม "เช็กยอด" ใน LINE OA แสดงครบ 3 ช่อง KPI พร้อมประวัติการชำระล่าสุด',
+        opts: {
+          name: 'ภูวดล แก้วสระแสน',
+          code: '39521',
+          model: 'iPhone 15 Pro Max',
+          doneCount: 2,
+          totalPeriods: 12,
+          currentPeriod: 3,
+          statusText: 'ปกติ (ตามกำหนด)',
+          statusType: 'normal',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 15 Pro Max',
+          bannerTitle: '🎁 ปิดบัญชีวันนี้รับส่วนลด 2,000 บาท',
+          bannerMsg: '',
+          hasFullKpi: true,
+          normalAmt: 2700,
+          overdueAmt: 0,
+          payoffAmt: 27000,
+          historyItems: [
+            { inst: '2', date: '22 พ.ย. 2569', amount: 2700 },
+            { inst: '1', date: '25 ต.ค. 2569', amount: 2700 }
+          ],
+          ctaLabel: 'ชำระงวด / ดูตารางงวดใน LIFF'
+        }
+      },
+      {
+        id: 'remind_3days',
+        label: '2. แจ้งเตือนล่วงหน้า 3 วัน',
+        badge: 'ล่วงหน้า 3 วัน',
+        badgeClass: 'bg-amber-100 text-amber-700',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระบบส่งอัตโนมัติล่วงหน้า 3 วันก่อนถึงวันครบกำหนดชำระ เพื่อเตือนให้ลูกค้าเตรียมยอดไว้',
+        opts: {
+          name: 'ภูวดล แก้วสระแสน',
+          code: '39521',
+          model: 'iPhone 15 Pro Max',
+          doneCount: 2,
+          totalPeriods: 12,
+          currentPeriod: 3,
+          statusText: 'รอชำระ (3)',
+          statusType: 'warning',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 15 Pro Max',
+          bannerTitle: '⏳ แจ้งเตือนล่วงหน้า 3 วัน',
+          bannerMsg: 'อีก 3 วัน จะถึงกำหนดชำระงวดที่ 3 ครับ (รวม 2,700 บาท) อย่าลืมเตรียมยอดไว้นะครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ค่างวด',
+          moneyValue: 2700,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿2,700'
+        }
+      },
+      {
+        id: 'remind_today',
+        label: '3. ถึงกำหนดชำระวันนี้',
+        badge: 'ครบกำหนดวันนี้',
+        badgeClass: 'bg-rose-100 text-rose-700',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระบบส่งอัตโนมัติในวันที่ครบกำหนดชำระค่างวด ป้ายสถานะจะย่อเป็น "ครบกำหนดวันนี้" ให้พอดีกรอบ',
+        opts: {
+          name: 'ณัฐวุฒิ สุขใจ',
+          code: '34105',
+          model: 'iPhone 14 Plus 128GB',
+          doneCount: 5,
+          totalPeriods: 12,
+          currentPeriod: 6,
+          statusText: 'ครบกำหนดงวดที่ 6 วันนี้',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 14 Plus 128GB',
+          bannerTitle: '📅 ถึงกำหนดชำระงวดที่ 6',
+          bannerMsg: 'วันนี้ครบกำหนดชำระงวดที่ 6 (2,700 บาท) รบกวนชำระค่าบริการและส่งสลิปเพื่อยืนยันครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้าง',
+          moneyValue: 2700,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿2,700'
+        }
+      },
+      {
+        id: 'remind_7days',
+        label: '4. เตือน: เลยกำหนด 7 วัน (ค้าง 1 งวด)',
+        badge: 'เลย 7 วัน',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระบบส่งอัตโนมัติเมื่อเลยวันครบกำหนดชำระมาแล้ว 7 วัน (ค้าง 1 งวด) ใช้โทนสีส้มเพื่อแจ้งเตือนให้ชำระ',
+        opts: {
+          name: 'สมชาย ใจเย็น',
+          code: '30512',
+          model: 'iPhone 13 128GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5',
+          statusType: 'warning',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 13 128GB',
+          bannerTitle: '🟠 เตือน: เลยกำหนด 7 วัน',
+          bannerMsg: 'ยอดค้างชำระรวม 2,700 บาท ของท่านเลยกำหนดมา 7 วันแล้ว รบกวนตรวจสอบและชำระด้วยนะครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้าง',
+          moneyValue: 2700,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿2,700'
+        }
+      },
+      {
+        id: 'remind_15days',
+        label: '5. ด่วน: เลยกำหนด 15 วัน (ค้าง 1 งวด)',
+        badge: 'เลย 15 วัน',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระบบส่งอัตโนมัติเมื่อเลยวันครบกำหนดชำระมาแล้ว 15 วัน (ค้าง 1 งวด) ใช้โทนสีแดงเตือนเร่งด่วนก่อนครบ 2 งวด',
+        opts: {
+          name: 'สมหญิง สายเสมอ',
+          code: '29804',
+          model: 'iPhone 14 128GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 14 128GB',
+          bannerTitle: '⛔ ด่วน: เลยกำหนด 15 วัน',
+          bannerMsg: 'ค้างชำระเกิน 15 วันแล้ว!! (ยอดรวม 2,700 บาท) อาจมีผลต่อการใช้งานตัวเครื่อง กรุณาติดต่อแอดมินด่วน',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้าง',
+          moneyValue: 2700,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿2,700'
+        }
+      },
+      {
+        id: 'remind_overdue2',
+        label: '6. ค้างชำระ 2 งวดติด (ด่วน)',
+        badge: 'ค้าง 2 งวดติด',
+        badgeClass: 'bg-rose-100 text-rose-700',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'เมื่อมียอดค้างสะสม 2 งวดติด ระบบจะยกระดับหัวข้อและข้อความอัตโนมัติเพื่อแจ้งเตือนก่อนระงับเครื่อง',
+        opts: {
+          name: 'วิภาดา รักเรียน',
+          code: '28171',
+          model: 'iPhone 15 128GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5, 6',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 15 128GB',
+          bannerTitle: '❗ ด่วน: ค้างชำระ 2 งวดติด',
+          bannerMsg: 'ท่านมียอดค้างชำระสะสม 2 งวดติด (งวดที่ 5, 6) ยอดรวม 5,400 บาท รบกวนชำระยอดค้างเพื่อป้องกันการระงับการใช้งานตัวเครื่องครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้างชำระ',
+          moneyValue: 5400,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿5,400'
+        }
+      },
+      {
+        id: 'remind_overdue3',
+        label: '7. ค้างชำระ 3 งวดติด (วิกฤต)',
+        badge: 'ค้าง 3 งวดติด',
+        badgeClass: 'bg-red-100 text-red-800',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระดับวิกฤตเมื่อค้างชำระสะสม 3 งวดติด แจ้งเตือนความเสี่ยงสูงในการระงับการใช้งานตัวเครื่อง',
+        opts: {
+          name: 'ธนากร สายเสมอ',
+          code: '25410',
+          model: 'iPhone 14 Pro 256GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5, 6, 7',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 14 Pro 256GB',
+          bannerTitle: '🚨 วิกฤต: ค้างชำระ 3 งวดติด',
+          bannerMsg: 'ท่านค้างชำระสะสม 3 งวดติด (งวดที่ 5, 6, 7) ยอดรวม 8,100 บาท มีความเสี่ยงสูงในการระงับการใช้งานตัวเครื่อง กรุณาติดต่อแอดมินเพื่อเคลียร์ยอดด่วนครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้างชำระ',
+          moneyValue: 8100,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿8,100'
+        }
+      },
+      {
+        id: 'remind_overdue4',
+        label: '8. ค้างชำระ 4 งวดติด (ขั้นเด็ดขาด)',
+        badge: 'ค้าง 4 งวดติด',
+        badgeClass: 'bg-red-200 text-red-900',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระดับแจ้งเตือนขั้นเด็ดขาด ให้ติดต่อกลับภายใน 3 วันก่อนส่งเรื่องให้ฝ่ายติดตาม',
+        opts: {
+          name: 'สมศักดิ์ ใจร้อน',
+          code: '22901',
+          model: 'iPhone 15 Pro 256GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5, 6, 7, 8',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 15 Pro 256GB',
+          bannerTitle: '⛔ แจ้งเตือนขั้นเด็ดขาด: ค้าง 4 งวดติด',
+          bannerMsg: 'ท่านค้างชำระสะสม 4 งวดติด (งวดที่ 5, 6, 7, 8) ยอดรวม 10,800 บาท หากไม่ชำระหรือติดต่อกลับภายใน 3 วัน ทางร้านจำเป็นต้องดำเนินการตามสัญญาและส่งฝ่ายติดตามครับ',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้างชำระ',
+          moneyValue: 10800,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿10,800'
+        }
+      },
+      {
+        id: 'remind_overdue5',
+        label: '9. ค้างชำระ 5 งวดติดขึ้นไป (ดำเนินคดี/ยึดคืน)',
+        badge: 'ค้าง 5 งวดติด',
+        badgeClass: 'bg-slate-900 text-rose-300',
+        fnName: 'sendFlexReminder_()',
+        fnDesc: 'ระดับสูงสุดสำหรับเคสค้างตั้งแต่ 5 งวดติดขึ้นไป แจ้งส่งเรื่องฝ่ายกฎหมายและติดตามทรัพย์สิน',
+        opts: {
+          name: 'กิตติพงษ์ ค้างนาน',
+          code: '19844',
+          model: 'iPhone 15 Pro Max 256GB',
+          doneCount: 4,
+          totalPeriods: 12,
+          currentPeriod: 5,
+          statusText: 'ค้างงวดที่ 5, 6, 7, 8, 9',
+          statusType: 'overdue',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 15 Pro Max 256GB',
+          bannerTitle: '🚫 ดำเนินคดี / ยึดคืน: ค้าง 5 งวดติด',
+          bannerMsg: 'ท่านค้างชำระติดต่อกัน 5 งวด (งวดที่ 5, 6, 7, 8, 9) ยอดรวม 13,500 บาท ระบบส่งเรื่องให้ฝ่ายกฎหมายและติดตามทรัพย์สินแล้ว กรุณาติดต่อร้านด่วนที่สุด!',
+          hasFullKpi: false,
+          moneyLabel: 'ยอดค้างชำระ',
+          moneyValue: 13500,
+          ctaLabel: 'ไปหน้าชำระเงิน ฿13,500'
+        }
+      },
+      {
+        id: 'followup_sheet',
+        label: '10. แอดมินพิมพ์ "ตาม" ในชีต ลูกค้าผ่อน_LINE',
+        badge: 'ตามยอดรายคน',
+        badgeClass: 'bg-sky-100 text-sky-700',
+        fnName: 'followUpOneCustomerFromLineRow_()',
+        fnDesc: 'แสดงครบ 3 ช่อง KPI พร้อมบอกวันครบกำหนดชำระทุกเดือน และปรับความเข้มข้อความตามจำนวนงวดที่ค้างอัตโนมัติ',
+        opts: {
+          name: 'สุนิสา พาเพลิน',
+          code: '31208',
+          model: 'iPhone 13 128GB',
+          doneCount: 6,
+          totalPeriods: 12,
+          currentPeriod: 7,
+          statusText: 'ค้าง 1 งวด งวดที่ 7',
+          statusType: 'overdue',
+          subLeftLabel: 'ชำระทุกวันที่',
+          subRightValue: 'วันที่ 15 ของทุกเดือน',
+          bannerTitle: '📌 แจ้งเตือนค่างวด (ร้านสบายโฟน)',
+          bannerMsg: 'หากชำระแล้วรบกวนส่งสลิปในแชท หรืออัปโหลดผ่านหน้า LIFF เพื่อให้แอดมินตรวจสอบได้เลยนะครับ 🙏',
+          hasFullKpi: true,
+          normalAmt: 2200,
+          overdueAmt: 2200,
+          payoffAmt: 13200,
+          ctaLabel: 'ชำระยอดค้าง ฿2,200'
+        }
+      },
+      {
+        id: 'check_completed',
+        label: '11. ลูกค้ากด "เช็กยอด" (ผ่อนครบแล้ว)',
+        badge: 'ผ่อนครบแล้ว',
+        badgeClass: 'bg-green-100 text-green-700',
+        fnName: 'sendCombinedInstallmentInfo_()',
+        fnDesc: 'แสดงเมื่อลูกค้าผ่อนครบตามสัญญาแล้ว แถบ Progress เต็ม 100% สีเขียว พร้อมประวัติการชำระล่าสุด',
+        opts: {
+          name: 'ปิยะธิดา ครบงวด',
+          code: '18520',
+          model: 'iPhone 14 Pro Max 256GB',
+          doneCount: 12,
+          totalPeriods: 12,
+          currentPeriod: 12,
+          statusText: 'ผ่อนครบแล้ว',
+          statusType: 'completed',
+          subLeftLabel: 'รุ่นเครื่อง',
+          subRightValue: 'iPhone 14 Pro Max 256GB',
+          bannerTitle: '🎉 ผ่อนครบตามสัญญาแล้ว',
+          bannerMsg: 'ขอบคุณที่ไว้วางใจร้านสบายโฟนครับ',
+          hasFullKpi: true,
+          normalAmt: 3500,
+          overdueAmt: 0,
+          payoffAmt: 0,
+          historyItems: [
+            { inst: '12', date: '05 ธ.ค. 2569', amount: 3500 },
+            { inst: '11', date: '05 พ.ย. 2569', amount: 3500 },
+            { inst: '10', date: '05 ต.ค. 2569', amount: 3500 },
+            { inst: '9', date: '05 ก.ย. 2569', amount: 3500 },
+            { inst: '8', date: '05 ส.ค. 2569', amount: 3500 }
+          ],
+          ctaLabel: 'ดูประวัติการชำระใน LIFF'
+        }
+      }
+    ];
+
+    let activeScenarioId = SCENARIOS[0].id;
+    let isJsonView = false;
+
+    // =========================================================================
+    // 2. HELPERS (จัดคำป้ายสถานะ + แปลงตัวเลข + Escape HTML)
+    // =========================================================================
+    function formatPillLabel(statusText) {
+      let pillLabel = String(statusText || 'ปกติ (ตามกำหนด)');
+      if (/ครบกำหนด.*วันนี้/.test(pillLabel)) {
+        pillLabel = 'ครบกำหนดวันนี้';
+      } else if (/^ค้าง\s*(\d+)\s*งวด/.test(pillLabel)) {
+        const mOverdue = pillLabel.match(/^ค้าง\s*(\d+)\s*งวด/);
+        const cnt = parseInt(mOverdue[1], 10) || 1;
+        pillLabel = cnt >= 2 ? ('ค้าง ' + cnt + ' งวดติด') : ('ค้าง ' + cnt + ' งวด');
+      } else if (/^ค้างงวดที่\s*([\d,\s]+)/.test(pillLabel)) {
+        const mList = pillLabel.match(/^ค้างงวดที่\s*([\d,\s]+)/);
+        const instNums = mList[1].split(',').map(s => s.trim()).filter(Boolean);
+        if (instNums.length >= 2) {
+          pillLabel = 'ค้าง ' + instNums.length + ' งวดติด';
+        }
+      } else if (/^ผ่อนครบแล้ว/.test(pillLabel)) {
+        pillLabel = 'ผ่อนครบแล้ว';
+      }
+      return pillLabel;
+    }
+
+    function fmtBaht(val) {
+      if (val === null || val === undefined || val === '' || val === '-') return '-';
+      const num = typeof val === 'number' ? val : parseFloat(String(val).replace(/,/g, '').replace(/[^\d.-]/g, ''));
+      return isNaN(num) ? String(val) : '฿' + num.toLocaleString('th-TH');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getThemeColors(statusType) {
+      if (statusType === 'overdue') {
+        return {
+          pillBg: '#4c0519', pillBorder: '#f43f5e', pillColor: '#fda4af', barColor: '#fb7185',
+          bannerBg: '#fff1f2', bannerBorder: '#fecdd3', bannerTitleColor: '#be123c', bannerMsgColor: '#881337',
+          ctaColor: '#e11d48', kpiMoneyBg: '#fff1f2', kpiMoneyColor: '#e11d48'
+        };
+      }
+      if (statusType === 'warning') {
+        return {
+          pillBg: '#451a03', pillBorder: '#f59e0b', pillColor: '#fcd34d', barColor: '#fbbf24',
+          bannerBg: '#fffbeb', bannerBorder: '#fde68a', bannerTitleColor: '#b45309', bannerMsgColor: '#78350f',
+          ctaColor: '#059669', kpiMoneyBg: '#fff1f2', kpiMoneyColor: '#e11d48'
+        };
+      }
+      if (statusType === 'completed') {
+        return {
+          pillBg: '#052e16', pillBorder: '#22c55e', pillColor: '#86efac', barColor: '#22c55e',
+          bannerBg: '#ecfdf5', bannerBorder: '#a7f3d0', bannerTitleColor: '#047857', bannerMsgColor: '#065f46',
+          ctaColor: '#059669', kpiMoneyBg: '#ecfdf5', kpiMoneyColor: '#059669'
+        };
+      }
+      return {
+        pillBg: '#064e3b', pillBorder: '#10b981', pillColor: '#34d399', barColor: '#34d399',
+        bannerBg: '#eff6ff', bannerBorder: '#bfdbfe', bannerTitleColor: '#1d4ed8', bannerMsgColor: '#1e3a8a',
+        ctaColor: '#059669', kpiMoneyBg: '#ecfdf5', kpiMoneyColor: '#059669'
+      };
+    }
+
+    // =========================================================================
+    // 3. RENDER SCENARIO LIST
+    // =========================================================================
+    function renderScenarioList() {
+      const container = document.getElementById('scenarioList');
+      container.innerHTML = SCENARIOS.map(sc => {
+        const isActive = sc.id === activeScenarioId;
+        return `
+          <button type="button" onclick="selectScenario('${sc.id}')"
+            class="w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+              isActive
+                ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+            }">
+            <span class="font-heading text-xs sm:text-sm font-medium leading-snug">${escapeHtml(sc.label)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-heading font-semibold whitespace-nowrap ${
+              isActive ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : sc.badgeClass
+            }">${escapeHtml(sc.badge)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 4. RENDER FLEX BUBBLE PREVIEW
+    // =========================================================================
+    function renderFlexBubble(opts) {
+      const theme = getThemeColors(opts.statusType);
+      const pillLabel = formatPillLabel(opts.statusText);
+      const pctNum = opts.totalPeriods > 0 ? Math.min(100, Math.max(opts.doneCount > 0 ? 4 : 2, Math.round((opts.doneCount / opts.totalPeriods) * 100))) : 2;
+
+      // Banner HTML
+      let bannerHtml = '';
+      if (opts.bannerTitle || opts.bannerMsg) {
+        bannerHtml = `
+          <div class="rounded-xl p-3 mb-3 border" style="background:${theme.bannerBg};border-color:${theme.bannerBorder};">
+            ${opts.bannerTitle ? `<div class="text-xs font-bold leading-snug" style="color:${theme.bannerTitleColor};">${escapeHtml(opts.bannerTitle)}</div>` : ''}
+            ${opts.bannerMsg ? `<div class="text-[11px] leading-relaxed ${opts.bannerTitle ? 'mt-1' : ''}" style="color:${theme.bannerMsgColor};">${escapeHtml(opts.bannerMsg)}</div>` : ''}
+          </div>
+        `;
+      }
+
+      // KPI HTML
+      let kpiHtml = '';
+      if (opts.hasFullKpi) {
+        kpiHtml = `
+          <div class="grid grid-cols-3 gap-1.5">
+            <div class="bg-slate-50 rounded-xl p-2 text-center">
+              <div class="text-[10px] text-slate-500">ค่างวดปกติ</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">${fmtBaht(opts.normalAmt)}</div>
+            </div>
+            <div class="bg-rose-50 rounded-xl p-2 text-center">
+              <div class="text-[10px] text-rose-600">ยอดค้างชำระ</div>
+              <div class="text-xs font-bold text-rose-600 mt-0.5">${fmtBaht(opts.overdueAmt)}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-xl p-2 text-center">
+              <div class="text-[10px] text-emerald-600">ยอดปิดบัญชี</div>
+              <div class="text-xs font-bold text-emerald-600 mt-0.5">${fmtBaht(opts.payoffAmt)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        kpiHtml = `
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-slate-50 rounded-xl p-2.5 text-center">
+              <div class="text-[10px] text-slate-500">ชำระแล้ว</div>
+              <div class="text-xs font-bold text-slate-900 mt-0.5">${opts.doneCount} / ${opts.totalPeriods || '-'} งวด</div>
+            </div>
+            <div class="rounded-xl p-2.5 text-center" style="background:${theme.kpiMoneyBg};">
+              <div class="text-[10px]" style="color:${theme.kpiMoneyColor};">${escapeHtml(opts.moneyLabel || 'ยอดที่ต้องชำระ')}</div>
+              <div class="text-sm font-bold mt-0.5" style="color:${theme.kpiMoneyColor};">${fmtBaht(opts.moneyValue)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Receipt Details HTML (สำหรับกรณีรับสลิปผ่าน LINE OA)
+      let receiptDetailsHtml = '';
+      if (Array.isArray(opts.receiptDetails) && opts.receiptDetails.length > 0) {
+        receiptDetailsHtml = `
+          <div class="border-t border-slate-200 mt-3 pt-2.5 space-y-1.5">
+            ${opts.receiptDetails.map(row => `
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-500">${escapeHtml(row.label)}</span>
+                <span class="font-bold text-slate-800">${escapeHtml(row.value)}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      // History HTML
+      let historyHtml = '';
+      if (Array.isArray(opts.historyItems) && opts.historyItems.length > 0) {
+        const rows = opts.historyItems.map(it => `
+          <div class="flex items-center justify-between text-[11px] py-1">
+            <span class="font-bold text-slate-900 w-16">งวดที่ ${escapeHtml(it.inst)}</span>
+            <span class="text-[10px] text-slate-500 flex-1 text-center">${escapeHtml(it.date)}</span>
+            <span class="font-bold text-emerald-600 w-16 text-right">${fmtBaht(it.amount)}</span>
+          </div>
+        `).join('');
+
+        historyHtml = `
+          <div class="border-t border-slate-200 mt-3.5 pt-3">
+            <div class="text-[11px] font-bold text-slate-600 mb-1">ประวัติการชำระล่าสุด</div>
+            <div class="divide-y divide-slate-100">${rows}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById('flexBubblePreview').innerHTML = `
+        <!-- Header สีเข้มสไตล์ LIFF -->
+        <div class="bg-slate-900 p-4 text-white">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[10px] text-slate-400">บัญชีผู้เช่าซื้อ</div>
+              <div class="text-sm font-bold leading-snug truncate">${escapeHtml(opts.name)}</div>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1 text-center flex-shrink-0">
+              <div class="text-[9px] text-slate-400 leading-none">รหัสเครื่อง</div>
+              <div class="text-xs font-bold text-emerald-400 mt-0.5">${escapeHtml(opts.code)}</div>
+            </div>
+          </div>
+
+          <!-- Status Card -->
+          <div class="bg-slate-800 border border-slate-700 rounded-xl p-3 mt-3">
+            <div class="text-[10px] text-slate-400">สถานะการผ่อนชำระ</div>
+            <div class="flex items-center justify-between gap-1.5 mt-1">
+              <div class="text-xs">
+                <span class="font-bold">งวดที่</span>
+                <span class="font-bold text-emerald-400 text-sm mx-0.5">${opts.currentPeriod}</span>
+                <span class="text-[10px] text-slate-300">(${opts.doneCount}/${opts.totalPeriods} งวด)</span>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap"
+                style="background:${theme.pillBg};border-color:${theme.pillBorder};color:${theme.pillColor};">
+                ${escapeHtml(pillLabel)}
+              </span>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden my-2.5">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pctNum}%;background:${theme.barColor};"></div>
+            </div>
+
+            <div class="border-t border-slate-700 pt-2 flex items-center justify-between gap-2 text-[11px]">
+              <span class="text-slate-300">${escapeHtml(opts.subLeftLabel)}</span>
+              <span class="font-bold text-emerald-400 text-right">${escapeHtml(opts.subRightValue)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Body สีขาว -->
+        <div class="bg-white p-3.5">
+          ${bannerHtml}
+          ${kpiHtml}
+          ${receiptDetailsHtml}
+          ${historyHtml}
+        </div>
+
+        <!-- Footer ปุ่ม CTA ลิงก์จริง + เวลา -->
+        <div class="bg-white px-3.5 pb-3.5">
+          <a href="${LIFF_REAL_URL}" target="_blank" rel="noopener noreferrer"
+            class="block text-center w-full py-2.5 rounded-xl text-white text-xs font-bold shadow-sm hover:opacity-95 transition no-underline"
+            style="background:${theme.ctaColor};">
+            ${escapeHtml(opts.ctaLabel)}
+          </a>
+          <div class="text-[10px] text-slate-400 text-center mt-2">
+            สบายโฟน • ข้อมูล ณ 7/12/2026 09:00
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. BUILD FLEX JSON (สำหรับดู/คัดลอกไปทดสอบใน LINE Simulator)
+    // =========================================================================
+    function buildFlexJson(opts) {
+      const theme = getThemeColors(opts.statusType);
+      const pillLabel = formatPillLabel(opts.statusText);
+      const pctNum = opts.totalPeriods > 0 ? Math.min(100, Math.max(opts.doneCount > 0 ? 4 : 2, Math.round((opts.doneCount / opts.totalPeriods) * 100))) : 2;
+      const bodyContents = [];
+
+      if (opts.bannerTitle || opts.bannerMsg) {
+        const bannerItems = [];
+        if (opts.bannerTitle) {
+          bannerItems.push({ type: 'text', text: opts.bannerTitle, color: theme.bannerTitleColor, weight: 'bold', size: 'sm', wrap: true });
+        }
+        if (opts.bannerMsg) {
+          bannerItems.push({ type: 'text', text: opts.bannerMsg, color: theme.bannerMsgColor, size: 'xs', wrap: true, margin: opts.bannerTitle ? 'xs' : 'none' });
+        }
+        bodyContents.push({
+          type: 'box', layout: 'vertical',
+          backgroundColor: theme.bannerBg, borderColor: theme.bannerBorder, borderWidth: '1px',
+          cornerRadius: '12px', paddingAll: '12px', contents: bannerItems
+        });
+      }
+
+      if (opts.hasFullKpi) {
+        bodyContents.push({
+          type: 'box', layout: 'horizontal', spacing: 'sm', margin: bodyContents.length > 0 ? 'md' : 'none',
+          contents: [
+            { type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#f8fafc', cornerRadius: '10px', paddingAll: '10px', alignItems: 'center', contents: [{ type: 'text', text: 'ค่างวดปกติ', size: 'xxs', color: '#64748b' }, { type: 'text', text: fmtBaht(opts.normalAmt), size: 'sm', weight: 'bold', color: '#0f172a', margin: 'xs' }] },
+            { type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#fff1f2', cornerRadius: '10px', paddingAll: '10px', alignItems: 'center', contents: [{ type: 'text', text: 'ยอดค้างชำระ', size: 'xxs', color: '#e11d48' }, { type: 'text', text: fmtBaht(opts.overdueAmt), size: 'sm', weight: 'bold', color: '#e11d48', margin: 'xs' }] },
+            { type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#ecfdf5', cornerRadius: '10px', paddingAll: '10px', alignItems: 'center', contents: [{ type: 'text', text: 'ยอดปิดบัญชี', size: 'xxs', color: '#059669' }, { type: 'text', text: fmtBaht(opts.payoffAmt), size: 'sm', weight: 'bold', color: '#059669', margin: 'xs' }] }
+          ]
+        });
+      } else {
+        bodyContents.push({
+          type: 'box', layout: 'horizontal', spacing: 'sm', margin: bodyContents.length > 0 ? 'md' : 'none',
+          contents: [
+            { type: 'box', layout: 'vertical', flex: 1, backgroundColor: '#f8fafc', cornerRadius: '10px', paddingAll: '10px', alignItems: 'center', contents: [{ type: 'text', text: 'ชำระแล้ว', size: 'xxs', color: '#64748b' }, { type: 'text', text: opts.doneCount + ' / ' + opts.totalPeriods + ' งวด', size: 'sm', weight: 'bold', color: '#0f172a', margin: 'xs' }] },
+            { type: 'box', layout: 'vertical', flex: 1, backgroundColor: theme.kpiMoneyBg, cornerRadius: '10px', paddingAll: '10px', alignItems: 'center', contents: [{ type: 'text', text: opts.moneyLabel || 'ยอดที่ต้องชำระ', size: 'xxs', color: theme.kpiMoneyColor }, { type: 'text', text: fmtBaht(opts.moneyValue), size: 'md', weight: 'bold', color: theme.kpiMoneyColor, margin: 'xs' }] }
+          ]
+        });
+      }
+
+      if (Array.isArray(opts.receiptDetails) && opts.receiptDetails.length > 0) {
+        bodyContents.push({ type: 'separator', color: '#e2e8f0', margin: 'md' });
+        bodyContents.push({
+          type: 'box', layout: 'vertical', margin: 'md', spacing: 'xs',
+          contents: opts.receiptDetails.map(row => ({
+            type: 'box', layout: 'horizontal',
+            contents: [
+              { type: 'text', text: row.label, size: 'xs', color: '#64748b', flex: 2 },
+              { type: 'text', text: row.value, size: 'xs', weight: 'bold', color: '#0f172a', flex: 3, align: 'end' }
+            ]
+          }))
+        });
+      }
+
+      if (Array.isArray(opts.historyItems) && opts.historyItems.length > 0) {
+        bodyContents.push({ type: 'separator', color: '#e2e8f0', margin: 'lg' });
+        bodyContents.push({ type: 'text', text: 'ประวัติการชำระล่าสุด', weight: 'bold', size: 'xs', color: '#475569', margin: 'md' });
+        bodyContents.push({
+          type: 'box', layout: 'vertical', margin: 'xs',
+          contents: opts.historyItems.map(it => ({
+            type: 'box', layout: 'horizontal', margin: 'sm', alignItems: 'center',
+            contents: [
+              { type: 'text', text: 'งวดที่ ' + it.inst, size: 'xs', weight: 'bold', color: '#0f172a', flex: 2 },
+              { type: 'text', text: it.date, size: 'xxs', color: '#64748b', flex: 3, align: 'center', wrap: true },
+              { type: 'text', text: fmtBaht(it.amount), size: 'xs', weight: 'bold', color: '#059669', flex: 2, align: 'end' }
+            ]
+          }))
+        });
+      }
+
+      return {
+        type: 'bubble',
+        size: 'mega',
+        header: {
+          type: 'box', layout: 'vertical', backgroundColor: '#0f172a', paddingAll: '16px',
+          contents: [
+            {
+              type: 'box', layout: 'horizontal', alignItems: 'center', spacing: 'sm',
+              contents: [
+                { type: 'box', layout: 'vertical', flex: 1, contents: [{ type: 'text', text: 'บัญชีผู้เช่าซื้อ', color: '#94a3b8', size: 'xxs' }, { type: 'text', text: opts.name, color: '#ffffff', weight: 'bold', size: 'md', wrap: true }] },
+                { type: 'box', layout: 'vertical', flex: 0, backgroundColor: '#1e293b', borderColor: '#334155', borderWidth: '1px', cornerRadius: '10px', paddingTop: '6px', paddingBottom: '6px', paddingStart: '10px', paddingEnd: '10px', alignItems: 'center', contents: [{ type: 'text', text: 'รหัสเครื่อง', color: '#94a3b8', size: 'xxs' }, { type: 'text', text: opts.code, color: '#34d399', weight: 'bold', size: 'sm' }] }
+              ]
+            },
+            {
+              type: 'box', layout: 'vertical', backgroundColor: '#1e293b', borderColor: '#334155', borderWidth: '1px', cornerRadius: '12px', paddingAll: '12px', margin: 'md',
+              contents: [
+                { type: 'text', text: 'สถานะการผ่อนชำระ', color: '#94a3b8', size: 'xxs' },
+                {
+                  type: 'box', layout: 'horizontal', alignItems: 'center', margin: 'xs', spacing: 'xs',
+                  contents: [
+                    { type: 'text', flex: 1, wrap: true, contents: [{ type: 'span', text: 'งวดที่ ', color: '#ffffff', weight: 'bold', size: 'sm' }, { type: 'span', text: String(opts.currentPeriod) + ' ', color: '#34d399', weight: 'bold', size: 'md' }, { type: 'span', text: '(' + opts.doneCount + '/' + opts.totalPeriods + ' งวด)', color: '#cbd5e1', size: 'xxs' }] },
+                    { type: 'box', layout: 'vertical', flex: 0, backgroundColor: theme.pillBg, borderColor: theme.pillBorder, borderWidth: '1px', cornerRadius: '99px', paddingTop: '3px', paddingBottom: '3px', paddingStart: '8px', paddingEnd: '8px', contents: [{ type: 'text', text: pillLabel, color: theme.pillColor, size: 'xxs', weight: 'bold', adjustMode: 'shrink-to-fit' }] }
+                  ]
+                },
+                { type: 'box', layout: 'horizontal', backgroundColor: '#334155', height: '6px', cornerRadius: '4px', margin: 'md', contents: [{ type: 'box', layout: 'vertical', width: pctNum + '%', height: '6px', backgroundColor: theme.barColor, cornerRadius: '4px', contents: [{ type: 'filler' }] }] },
+                { type: 'separator', color: '#334155', margin: 'md' },
+                { type: 'box', layout: 'horizontal', margin: 'sm', alignItems: 'center', contents: [{ type: 'text', text: opts.subLeftLabel, color: '#cbd5e1', size: 'xs', flex: 2 }, { type: 'text', text: opts.subRightValue, color: '#34d399', size: 'xs', weight: 'bold', align: 'end', flex: 3, wrap: true }] }
+              ]
+            }
+          ]
+        },
+        body: { type: 'box', layout: 'vertical', backgroundColor: '#ffffff', paddingAll: '14px', contents: bodyContents },
+        footer: {
+          type: 'box', layout: 'vertical', backgroundColor: '#ffffff', paddingTop: '0px', paddingBottom: '14px', paddingStart: '14px', paddingEnd: '14px', spacing: 'xs',
+          contents: [
+            { type: 'button', style: 'primary', color: theme.ctaColor, height: 'sm', action: { type: 'uri', label: opts.ctaLabel, uri: LIFF_REAL_URL } },
+            { type: 'text', text: 'สบายโฟน • ข้อมูล ณ 7/12/2026 09:00', size: 'xxs', color: '#94a3b8', align: 'center', margin: 'sm' }
+          ]
+        }
+      };
+    }
+
+    // =========================================================================
+    // 6. INTERACTIONS
+    // =========================================================================
+    function selectScenario(id) {
+      activeScenarioId = id;
+      const sc = SCENARIOS.find(item => item.id === id) || SCENARIOS[0];
+      renderScenarioList();
+      document.getElementById('fnBadge').textContent = sc.fnName;
+      document.getElementById('fnDesc').textContent = sc.fnDesc;
+
+      // แสดงหรือซ่อนกล่องรูปสลิปฝั่งลูกค้า
+      const userSlipBox = document.getElementById('userSlipMessage');
+      if (sc.isSlipScenario) {
+        userSlipBox.classList.remove('hidden');
+      } else {
+        userSlipBox.classList.add('hidden');
+      }
+
+      renderFlexBubble(sc.opts);
+      document.getElementById('jsonCodeBlock').textContent = JSON.stringify(buildFlexJson(sc.opts), null, 2);
+
+      // เลื่อนลงด้านล่างสุดของแชท
+      const chatScroll = document.getElementById('chatScrollArea');
+      chatScroll.scrollTop = chatScroll.scrollHeight;
+    }
+
+    function toggleJsonView() {
+      isJsonView = !isJsonView;
+      document.getElementById('phoneView').classList.toggle('hidden', isJsonView);
+      document.getElementById('jsonView').classList.toggle('hidden', !isJsonView);
+      document.getElementById('toggleJsonText').textContent = isJsonView ? 'ดูหน้าจอมือถือ' : 'ดู Flex JSON';
+    }
+
+    function copyJson() {
+      const text = document.getElementById('jsonCodeBlock').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอก Flex JSON เรียบร้อยแล้ว!');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        box.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    // เริ่มต้นแสดงผล
+    selectScenario(activeScenarioId);
+  </script>
+</body>
+</html>
