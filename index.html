@@ -311,7 +311,7 @@
               <div class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center font-bold text-xs">QR</div>
               <div>
                 <p class="text-sm font-bold tracking-wide">QR ชำระค่างวดร้านค้า</p>
-                <p class="text-[11px] text-sky-200">สบายโฟนบางแสน (Sbayfon)</p>
+                <p class="text-[11px] text-sky-200">สบายโฟนบางแสน (sabayfon)</p>
               </div>
             </div>
             <span class="text-[11px] bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full font-medium">
@@ -356,12 +356,12 @@
               <p class="text-[11px] text-amber-700 font-medium mt-1">* กรุณากรอกยอดเงินให้ตรงตามจำนวนด้านบน</p>
             </div>
 
-            <!-- รูปภาพ QR ของร้าน Sbayfon (กดค้างเพื่อบันทึกรูปได้ทันที) -->
+            <!-- รูปภาพ QR ของร้าน sabayfon (กดค้างเพื่อบันทึกรูปได้ทันที) -->
             <div class="w-full max-w-[300px] rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white relative">
               <img id="qr-card-image"
                    src="https://img1.pic.in.th/images/352167E0-5D16-4CEA-8B67-EA6CE9DC31A9.jpg"
                    alt="QR ชำระเงิน สบายโฟนบางแสน"
-                   onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=QR+Sbayfon'"
+                   onerror="this.src='https://placehold.co/600x800/e2e8f0/475569?text=QR+sabayfon'"
                    class="w-full h-auto block select-auto"
                    style="-webkit-touch-callout: default;">
             </div>
@@ -503,25 +503,16 @@
   <script>
     /**
      * =========================================================================
-     * 1. การตั้งค่าระบบ (CONFIG) - ใส่ค่าจริงของคุณตรงนี้ก่อนใช้งาน
+     * 1. การตั้งค่าระบบ (CONFIG)
      * =========================================================================
      */
     const CONFIG = {
-      // ใส่เฉพาะรหัส LIFF ID เช่น "2001234567-AbCdEfGh" (ไม่ใช่ลิงก์ https://liff.line.me/...)
       LIFF_ID: "2013006380-3434qm9T",
-
-      // URL ของ Firebase Realtime Database (ไม่ต้องมี / ปิดท้าย)
       FIREBASE_URL: "https://installment-system-796f9-default-rtdb.asia-southeast1.firebasedatabase.app",
-
-      // URL ของ Google Apps Script Web App
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec",
-
-      // ลิงก์รูปภาพ QR Code รับชำระเงินของร้าน
       QR_IMAGE_URL: "https://img1.pic.in.th/images/352167E0-5D16-4CEA-8B67-EA6CE9DC31A9.jpg",
-
-      // ข้อมูลปลายทางรับเงินของร้าน (Biller ID ธนาคารกรุงเทพ Merchant Pro และชื่อร้าน)
       PROMPTPAY_ID: "006001031300529",
-      ACCOUNT_NAME: "Sbayfon (สบายโฟนบางแสน)"
+      ACCOUNT_NAME: "sabayfon (สบายโฟนบางแสน)"
     };
 
     const state = {
@@ -542,9 +533,6 @@
       slipMimeType: "image/jpeg"
     };
 
-    /**
-     * แสดง Error แบบละเอียดบนหน้า Loading
-     */
     function showLoadingError(title, detail) {
       document.getElementById("loading-spinner").classList.add("hidden");
       document.getElementById("loading-text").textContent = title;
@@ -690,6 +678,7 @@
       }
 
       state.contract = contract;
+      state.selectedOption = null;
       await loadPaymentHistory(deviceCode);
 
       renderDashboardHeader();
@@ -788,45 +777,63 @@
       }
     }
 
+    /**
+     * สร้างตัวเลือกยอดชำระ (แก้ไขปัญหาไม่บวกค่างวดเบิ้ลเกินยอดค้างจริง / ยอดปิดบัญชี)
+     */
     function buildPaymentOptions() {
       const c = state.contract;
       const instAmt = Number(c.installmentAmount || 0);
-      const overdueAmt = Number(c.overdueAmount || 0);
-      const overdueCount = Number(c.overdueCount || 0);
+      const rawOverdueAmt = Number(c.overdueAmount || 0);
+      const rawOverdueCount = Number(c.overdueCount || 0);
       const payoffAmt = Number(c.payoffAmount || 0);
       const paid = Number(c.paidInstallments || 0);
       const total = Number(c.totalInstallments || 0);
-      const nextInst = Math.min(paid + 1, total || paid + 1);
+      const remCount = Math.max(0, total - paid);
+      const nextInst = total > 0 ? Math.min(paid + 1, total) : (paid + 1);
+
+      // คุมจำนวนงวดค้างและยอดค้างไม่ให้เกินงวดคงเหลือ / ยอดปิดบัญชีจริง
+      const effOverdueCount = remCount > 0 ? Math.min(rawOverdueCount, remCount) : rawOverdueCount;
+      const effOverdueAmt = (payoffAmt > 0) ? Math.min(rawOverdueAmt, payoffAmt) : rawOverdueAmt;
+      const isOverdueCoveringAll = (effOverdueAmt > 0 && payoffAmt > 0 && effOverdueAmt >= payoffAmt - 0.01);
 
       const options = [];
 
-      if (overdueAmt > 0 && instAmt > 0) {
-        const endInst = Math.min(paid + overdueCount + 1, total || paid + overdueCount + 1);
+      // 1) ตัวเลือกยอดค้างชำระ (ใช้ยอดค้างจริง ไม่บวก +instAmt ซ้ำ)
+      if (effOverdueAmt > 0 && instAmt > 0 && (effOverdueCount > 1 || Math.abs(effOverdueAmt - instAmt) > 0.01)) {
+        const endInst = total > 0 ? Math.min(paid + effOverdueCount, total) : (paid + effOverdueCount);
+        const instRange = effOverdueCount > 1 ? `${nextInst}-${endInst}` : String(nextInst);
+
         options.push({
-          id: "OVERDUE_PLUS_CURRENT",
-          title: "ชำระยอดค้าง + งวดปัจจุบัน",
-          subtitle: `รวม ${overdueCount + 1} งวด (งวดที่ ${nextInst}-${endInst})`,
-          installmentLabel: `${nextInst}-${endInst}`,
-          amount: overdueAmt + instAmt,
-          badge: "แนะนำ",
+          id: isOverdueCoveringAll ? "PAYOFF" : "OVERDUE_TOTAL",
+          title: isOverdueCoveringAll ? "ชำระยอดค้างทั้งหมด (ปิดบัญชี)" : `ชำระยอดค้างชำระทั้งหมด`,
+          subtitle: `รวม ${effOverdueCount} งวด (งวดที่ ${instRange})`,
+          installmentLabel: instRange,
+          amount: effOverdueAmt,
+          badge: isOverdueCoveringAll ? "แนะนำ • ปิดบัญชี" : "แนะนำ",
           badgeClass: "bg-rose-100 text-rose-700"
         });
       }
 
-      if (instAmt > 0) {
+      // 2) ตัวเลือกชำระ 1 งวดปกติ (แสดงเมื่อยังมีงวดคงเหลือ และไม่ซ้ำกับยอดปิดบัญชีที่เป็นงวดเดียว)
+      if (instAmt > 0 && (remCount > 0 || total === 0)) {
+        const isSingleOverdue = (effOverdueAmt > 0 && effOverdueCount === 1 && Math.abs(effOverdueAmt - instAmt) <= 0.01);
+        const isLastSingleInstallment = (remCount === 1);
+
         options.push({
-          id: "SINGLE_INSTALLMENT",
-          title: `ชำระค่างวดปกติ 1 งวด`,
+          id: isLastSingleInstallment ? "PAYOFF" : "SINGLE_INSTALLMENT",
+          title: isSingleOverdue
+            ? `ชำระยอดค้างชำระ 1 งวด`
+            : (isLastSingleInstallment ? `ชำระงวดสุดท้าย (ปิดบัญชี)` : `ชำระค่างวดปกติ 1 งวด`),
           subtitle: `งวดที่ ${nextInst} จากทั้งหมด ${total} งวด`,
           installmentLabel: String(nextInst),
           amount: instAmt,
-          badge: overdueAmt === 0 ? "งวดปัจจุบัน" : "",
-          badgeClass: "bg-emerald-100 text-emerald-700"
+          badge: isSingleOverdue ? "แนะนำ" : (effOverdueAmt === 0 ? "งวดปัจจุบัน" : ""),
+          badgeClass: isSingleOverdue ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"
         });
       }
 
-      if (payoffAmt > instAmt) {
-        const remCount = Math.max(0, total - paid);
+      // 3) ตัวเลือกปิดบัญชีทั้งหมด (แสดงเฉพาะเมื่อยังไม่ถูกรวบไปไว้ที่ข้อ 1 และเหลือมากกว่า 1 งวด)
+      if (payoffAmt > instAmt && !isOverdueCoveringAll && remCount > 1) {
         options.push({
           id: "PAYOFF",
           title: "ชำระปิดยอดคงเหลือทั้งหมด",
@@ -838,6 +845,7 @@
         });
       }
 
+      // 4) ตัวเลือกระบุยอดชำระเอง
       options.push({
         id: "CUSTOM",
         title: "ระบุยอดชำระเอง (จ่ายบางส่วน / ล่วงหน้า)",
@@ -857,7 +865,7 @@
     function renderPaymentOptions() {
       const container = document.getElementById("payment-options-list");
       container.innerHTML = state.paymentOptions.map((opt, idx) => {
-        const isSelected = state.selectedOption && state.selectedOption.id === opt.id;
+        const isSelected = state.selectedOption && state.selectedOption.id === opt.id && state.selectedOption.title === opt.title;
         return `
           <div onclick="selectPaymentOption(${idx})"
                class="cursor-pointer rounded-2xl p-4 border-2 transition-all ${isSelected ? "border-emerald-500 bg-emerald-50/40 shadow-sm" : "border-slate-200/80 bg-white hover:border-slate-300"}">
@@ -943,7 +951,6 @@
         infoEl.textContent = `ครบกำหนดชำระทุกวันที่ ${c.dueDay} ของเดือน`;
       }
 
-      // รวมยอดที่อนุมัติแล้วแยกตามเลขงวด
       const paidByInst = {};
       state.paymentHistory.forEach(item => {
         if ((item.status || "").toUpperCase() !== "APPROVED") return;
@@ -1134,9 +1141,7 @@
         let year = parseInt(slashMatch[3], 10);
         if (year < 100) year += 2000;
         if (year > 2400) year -= 543;
-        const day = p1 > 12 ? p1 : p1;
-        const month = p1 > 12 ? p2 - 1 : p2 - 1;
-        return new Date(year, month, day);
+        return new Date(year, p2 - 1, p1);
       }
 
       const d = new Date(s);
@@ -1153,7 +1158,7 @@
 
     /**
      * =========================================================================
-     * 5. แสดงรูป QR ร้านค้า (Sbayfon) และคัดลอกยอดโอน
+     * 5. แสดงรูป QR ร้านค้า (sabayfon) และคัดลอกยอดโอน
      * =========================================================================
      */
     function openPaymentView() {
@@ -1234,9 +1239,8 @@
         return;
       }
 
-      const fileName = `QR_Sbayfon_${state.deviceCode}.jpg`;
+      const fileName = `QR_sabayfon_${state.deviceCode}.jpg`;
 
-      // 1) ลองดึงรูปเป็นไฟล์และใช้ Native Share Sheet บนมือถือ
       try {
         const res = await fetch(imgUrl, { mode: "cors" });
         const blob = await res.blob();
@@ -1254,7 +1258,6 @@
         if (err && err.name === "AbortError") return;
       }
 
-      // 2) เปิดภาพเต็มจอเพื่อให้กดค้าง "บันทึกรูปภาพ" ลงอัลบั้มได้ 100% บนมือถือและ LINE iOS/Android
       openFullscreenQR();
       showToast("แตะค้างที่รูป QR แล้วเลือก 'บันทึกรูปภาพ' ได้เลย", "info");
     }
@@ -1388,6 +1391,15 @@
         badgeEl.textContent = "อนุมัติแล้ว (ออโต้)";
         badgeEl.className = "font-semibold px-2.5 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700";
         reasonRow.classList.add("hidden");
+      } else if (result.status === "REJECTED") {
+        iconWrap.className = "w-20 h-20 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-5 shadow-md";
+        iconWrap.innerHTML = `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+        titleEl.textContent = "สลิปไม่ผ่านการตรวจสอบ";
+        descEl.textContent = "กรุณาตรวจสอบบัญชีปลายทางและแนบสลิปใหม่อีกครั้งครับ";
+        badgeEl.textContent = "ปฏิเสธสลิป";
+        badgeEl.className = "font-semibold px-2.5 py-0.5 rounded-full text-xs bg-rose-100 text-rose-700";
+        reasonRow.classList.remove("hidden");
+        reasonEl.textContent = result.failReason || "รายการนี้ไม่ได้โอนเข้าบัญชีร้าน (sabayfon)";
       } else {
         iconWrap.className = "w-20 h-20 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-5 shadow-md";
         iconWrap.innerHTML = `<svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
