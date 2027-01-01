@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>สบายโฟนบางแสน | ระบบตรวจสลิปและจัดการค่างวด</title>
+  <title>Admin Dashboard | ระบบตรวจสลิปและจัดการค่างวด</title>
 
   <!-- Google Fonts: Prompt & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,12 +50,16 @@
   <!-- ==================== VIEW 0: LOGIN แอดมิน ==================== -->
   <section id="view-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
     <div class="w-full max-w-sm bg-white rounded-3xl p-7 shadow-2xl border border-slate-100 fade-in">
-      <img src="https://img1.pic.in.th/images/859255158_4149919365312804_1830451656999917195_n.jpeg"
-           alt="สบายโฟนบางแสน"
-           onerror="this.onerror=null; this.src='https://placehold.co/120x120/10b981/ffffff?text=SB';"
-           class="w-16 h-16 rounded-2xl object-cover shadow-md shadow-emerald-500/20 border border-slate-200 mx-auto mb-4 bg-white">
+      <div class="w-16 h-16 rounded-2xl overflow-hidden bg-blue-800 flex items-center justify-center shadow-md shadow-blue-900/30 mx-auto mb-4 border-2 border-blue-700/40">
+        <img id="login-logo-img" src="" alt="โลโก้สบายโฟนบางแสน" class="hidden w-full h-full object-cover"
+             onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback').classList.remove('hidden');">
+        <div id="login-logo-fallback" class="w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-tight px-1">
+          <span class="text-[11px] font-extrabold text-yellow-300 tracking-tight">ผ่อนมือถือ</span>
+          <span class="text-[10px] font-bold text-white">สบายโฟน</span>
+        </div>
+      </div>
       <h1 class="text-xl font-bold text-center text-slate-800">สบายโฟนบางแสน</h1>
-      <p class="text-xs text-center text-slate-500 mt-1">เข้าสู่ระบบ Admin • ตรวจสลิปและปิดรอบบัญชีรายวัน</p>
+      <p class="text-xs text-center text-slate-500 mt-1">ระบบตรวจสอบสลิปและปิดรอบบัญชีรายวัน</p>
 
       <div class="mt-6 space-y-4">
         <div>
@@ -83,19 +87,21 @@
     <!-- Top Navbar -->
     <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-        <!-- โลโก้และชื่อระบบ (ซ้าย) -->
         <div class="flex items-center gap-3">
-          <img src="https://img1.pic.in.th/images/859255158_4149919365312804_1830451656999917195_n.jpeg"
-               alt="สบายโฟนบางแสน"
-               onerror="this.onerror=null; this.src='https://placehold.co/80x80/10b981/ffffff?text=SB';"
-               class="w-10 h-10 rounded-xl object-cover shadow-sm border border-white/15 bg-white shrink-0">
+          <div class="w-11 h-11 rounded-xl overflow-hidden bg-blue-800 flex items-center justify-center shadow-sm shrink-0 border border-blue-500/40">
+            <img id="nav-logo-img" src="" alt="โลโก้สบายโฟนบางแสน" class="hidden w-full h-full object-cover"
+                 onerror="this.classList.add('hidden'); document.getElementById('nav-logo-fallback').classList.remove('hidden');">
+            <div id="nav-logo-fallback" class="w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-none px-0.5">
+              <span class="text-[9px] font-extrabold text-yellow-300">ผ่อนมือถือ</span>
+              <span class="text-[8px] font-bold text-white mt-0.5">สบายโฟน</span>
+            </div>
+          </div>
           <div>
             <h1 class="text-base sm:text-lg font-bold leading-tight">สบายโฟนบางแสน</h1>
-            <p class="text-[11px] text-slate-400">ระบบตรวจสลิป &amp; บันทึกตัดรอบรายวัน</p>
+            <p class="text-[11px] text-slate-400">ระบบตรวจสลิป แยกยอดค่าปรับ &amp; บันทึกตัดรอบรายวัน</p>
           </div>
         </div>
 
-        <!-- ปุ่มเครื่องมือแอดมิน (ขวา) -->
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="openCashPaymentModal()"
                   class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.98] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-emerald-500/20 transition">
@@ -131,7 +137,7 @@
     <!-- Main Container -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
-      <!-- KPI Summary Cards (คลิกเพื่อไปยังหน้านั้นๆ ได้ทันที) -->
+      <!-- KPI Summary Cards -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div onclick="handleKpiCardClick('pending')"
              class="bg-white rounded-3xl p-4 sm:p-5 border border-amber-200/80 shadow-sm cursor-pointer hover:shadow-md hover:border-amber-400 active:scale-[0.99] transition group">
@@ -210,7 +216,7 @@
       <!-- ==================== TAB 1: คิวตรวจสลิป (PENDING QUEUE) ==================== -->
       <div id="tab-panel-pending" class="space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-bold text-slate-800">รายการสลิปรอแอดมินตรวจสอบ</h2>
+          <h2 class="text-base font-bold text-slate-800">รายการสลิปรอแอดมินตรวจสอบ (แยกยอดค่างวด / ค่าปรับ-ค่าปลด)</h2>
           <div class="flex items-center gap-2">
             <select id="pending-sort-order" onchange="renderPendingQueue()"
                     class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none">
@@ -226,7 +232,6 @@
 
       <!-- ==================== TAB 2: ประวัติรับเงินทั้งหมด (PAYMENT LOGS) ==================== -->
       <div id="tab-panel-logs" class="hidden space-y-4 fade-in">
-        <!-- กล่องตัวกรองละเอียด -->
         <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center gap-2.5">
             <div class="flex-1 min-w-[200px]">
@@ -259,22 +264,19 @@
               <option value="DESC">เรียงเวลา: มาก → น้อย (ล่าสุดก่อน)</option>
             </select>
 
-            <!-- ปุ่มคัดลอกลง Google Sheet (คนแรก → คนสุดท้าย แยกช่อง รหัสลูกค้า | งวดที่ | จำนวนเงิน) -->
-            <button id="btn-copy-sheet" onclick="copyLogsForGoogleSheet()"
-                    title="คัดลอกเฉพาะรายการที่อนุมัติแล้ว เรียงจากคนแรกถึงคนสุดท้าย (รหัสลูกค้า | งวดที่ | จำนวนเงิน)"
-                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm shadow-emerald-600/20 transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
-              <span>คัดลอกลง Sheet</span>
+            <button onclick="copyApprovedLogsForSheet()"
+                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+              <span>คัดลอกลง Sheet (เฉพาะค่างวด)</span>
             </button>
 
-            <button onclick="exportLogsToCSV()"
-                    class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-              <span>Export Excel</span>
+            <button onclick="printRoundReportPDF()"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+              <span>พิมพ์ PDF (แบบฟอร์มรอบ)</span>
             </button>
           </div>
 
-          <!-- แถบเลือกดูรายวัน 1 วัน (รูปแบบ DD/MM/YYYY + ปุ่มเลื่อนวัน ◀ ▶) -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <div id="single-day-box" class="flex flex-wrap items-center gap-2 text-xs">
               <span class="font-semibold text-slate-600">รอบวันที่:</span>
@@ -282,7 +284,7 @@
                 <button type="button" onclick="shiftSingleFilterDate(-1)" title="วันก่อนหน้า"
                         class="px-2.5 py-1 rounded-lg hover:bg-white text-slate-700 font-bold transition">◀</button>
                 <div class="relative inline-flex items-center px-2.5 py-1 cursor-pointer">
-                  <span id="filter-single-date-display" class="text-slate-800 font-bold text-xs tracking-wide select-none">05/12/2026</span>
+                  <span id="filter-single-date-display" class="text-slate-800 font-bold text-xs tracking-wide select-none">30/12/2026</span>
                   <svg class="w-3.5 h-3.5 text-slate-500 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                   <input id="filter-single-date" type="date" onchange="syncDateInputDisplays(); renderLogsTable()"
                          onclick="if(this.showPicker) try{this.showPicker()}catch(e){}"
@@ -300,11 +302,10 @@
               </span>
             </div>
 
-            <!-- ช่องเลือกช่วงวันที่ (CUSTOM) รูปแบบ DD/MM/YYYY -->
             <div id="custom-date-range-box" class="hidden flex flex-wrap items-center gap-2 text-xs">
               <span class="font-semibold text-slate-600">ช่วงรอบวันที่:</span>
               <div class="relative inline-flex items-center px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
-                <span id="filter-date-start-display" class="text-slate-700 font-semibold">05/12/2026</span>
+                <span id="filter-date-start-display" class="text-slate-700 font-semibold">30/12/2026</span>
                 <svg class="w-3.5 h-3.5 text-slate-400 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <input id="filter-date-start" type="date" onchange="syncDateInputDisplays(); renderLogsTable()"
                        onclick="if(this.showPicker) try{this.showPicker()}catch(e){}"
@@ -312,7 +313,7 @@
               </div>
               <span class="text-slate-400">ถึง</span>
               <div class="relative inline-flex items-center px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white cursor-pointer">
-                <span id="filter-date-end-display" class="text-slate-700 font-semibold">05/12/2026</span>
+                <span id="filter-date-end-display" class="text-slate-700 font-semibold">30/12/2026</span>
                 <svg class="w-3.5 h-3.5 text-slate-400 ml-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                 <input id="filter-date-end" type="date" onchange="syncDateInputDisplays(); renderLogsTable()"
                        onclick="if(this.showPicker) try{this.showPicker()}catch(e){}"
@@ -320,16 +321,19 @@
               </div>
             </div>
 
-            <!-- สรุปยอดตามตัวกรองที่เลือก -->
-            <div class="flex items-center gap-3 text-xs bg-emerald-50/70 border border-emerald-200/70 px-3.5 py-2 rounded-xl ml-auto">
+            <!-- สรุปยอดแยก ค่างวด / ค่าปรับ / รวมทั้งหมด -->
+            <div class="flex flex-wrap items-center gap-3 text-xs bg-emerald-50/70 border border-emerald-200/70 px-3.5 py-2 rounded-xl ml-auto">
               <span class="text-slate-600">พบ <strong id="filter-summary-count" class="text-slate-900">0</strong> รายการ</span>
               <span class="text-slate-300">|</span>
-              <span class="text-emerald-800">ยอดอนุมัติรวม: <strong id="filter-summary-amount" class="text-sm font-bold text-emerald-700">฿0.00</strong></span>
+              <span class="text-emerald-800">ค่างวด: <strong id="filter-summary-inst" class="font-bold text-emerald-700">฿0</strong></span>
+              <span class="text-slate-300">|</span>
+              <span class="text-rose-700">ค่าปรับ/ปลด: <strong id="filter-summary-penalty" class="font-bold text-rose-600">฿0</strong></span>
+              <span class="text-slate-300">|</span>
+              <span class="text-slate-900">รวมรับจริง: <strong id="filter-summary-amount" class="text-sm font-bold text-slate-900">฿0.00</strong></span>
             </div>
           </div>
         </div>
 
-        <!-- ตารางประวัติรับเงิน -->
         <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -344,7 +348,7 @@
                   <th class="py-3.5 px-4">รหัสเครื่อง / ลูกค้าที่ผูกระบบ</th>
                   <th class="py-3.5 px-4">ชื่อสลิป (ผู้โอน)</th>
                   <th class="py-3.5 px-4">งวดที่</th>
-                  <th class="py-3.5 px-4 text-right">ยอดเงิน</th>
+                  <th class="py-3.5 px-4 text-right">ยอดค่างวด / ค่าปรับ</th>
                   <th class="py-3.5 px-4 text-center">สถานะ</th>
                   <th class="py-3.5 px-4">ผู้ตรวจสอบ / หมายเหตุ</th>
                   <th class="py-3.5 px-4 text-center">สลิป / จัดการ</th>
@@ -390,31 +394,50 @@
   </section>
 
   <!-- ==================== MODAL 1: บันทึกเวลาตัดรอบแต่ละวัน ==================== -->
-  <div id="modal-cutoff" onclick="closeCutoffModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-cutoff" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeCutoffModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-bold text-slate-800">บันทึกเวลาตัดรอบแต่ละวัน</h3>
-          <p class="text-xs text-slate-500">สลิปที่มาหลังเวลาตัดรอบของวันนั้น จะถูกปัดไปอยู่รอบวันถัดไป</p>
+          <h3 class="text-base font-bold text-slate-800">เวลาตัดรอบส่วนกลาง (ซิงค์ทุกเครื่อง)</h3>
+          <p class="text-xs text-slate-500">แอดมินทุกคนจะเห็นและใช้เวลาตัดรอบเดียวกันอัตโนมัติ</p>
         </div>
         <button onclick="closeCutoffModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
       </div>
 
-      <!-- ปุ่มด่วน: ปิดรอบวันนี้ตอนนี้ทันที -->
+      <!-- ตั้งเวลาตัดรอบมาตรฐาน (ใช้เหมือนกันทุกวัน) -->
+      <div class="bg-emerald-50/80 rounded-2xl p-3.5 border border-emerald-200/80 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <p class="text-xs font-bold text-emerald-900">เวลาตัดรอบมาตรฐานทุกวัน (ส่วนกลาง):</p>
+          <span id="default-cutoff-status" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">ยังไม่ได้ตั้งค่า</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="input-default-cutoff-time" type="time" value="22:00"
+                 class="flex-1 px-3 py-2 rounded-xl border border-emerald-300 text-xs font-bold text-slate-800 bg-white outline-none">
+          <button id="btn-save-default-cutoff" type="button" onclick="saveDefaultCutoffTime()"
+                  class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition shrink-0">
+            ใช้เวลานี้ทุกคน
+          </button>
+          <button id="btn-clear-default-cutoff" type="button" onclick="clearDefaultCutoffTime()"
+                  class="hidden px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition shrink-0">
+            ล้าง
+          </button>
+        </div>
+        <p class="text-[11px] text-emerald-800/80">หากตั้งไว้ ทุกวันจะใช้เวลาตัดรอบนี้เหมือนกันทุกคน (ยกเว้นวันที่กดกำหนดเวลาเฉพาะวัน)</p>
+      </div>
+
       <button type="button" onclick="recordCloseRoundTodayNow()"
               class="w-full py-3 px-4 rounded-2xl bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center justify-center gap-2">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>บันทึกปิดรอบวันนี้ ณ เวลาปัจจุบัน</span>
       </button>
 
-      <!-- ฟอร์มเลือกวันที่และเวลาตัดรอบเอง -->
       <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
-        <p class="text-xs font-bold text-slate-700">หรือกำหนดวันที่ / เวลาตัดรอบเอง:</p>
+        <p class="text-xs font-bold text-slate-700">หรือกำหนดวันที่ / เวลาตัดรอบเฉพาะวัน:</p>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันที่ตัดรอบ</label>
             <div class="relative w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between cursor-pointer">
-              <span id="input-cutoff-date-display" class="text-xs font-bold text-slate-800">05/12/2026</span>
+              <span id="input-cutoff-date-display" class="text-xs font-bold text-slate-800">30/12/2026</span>
               <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
               <input id="input-cutoff-date" type="date" onchange="syncDateInputDisplays(); onCutoffModalDateChange()"
                      onclick="if(this.showPicker) try{this.showPicker()}catch(e){}"
@@ -433,16 +456,15 @@
         </button>
       </div>
 
-      <!-- ประวัติการบันทึกเวลาตัดรอบแต่ละวัน -->
       <div class="flex-1 overflow-y-auto space-y-2 pr-1">
-        <p class="text-xs font-bold text-slate-700">ประวัติเวลาตัดรอบที่บันทึกไว้:</p>
+        <p class="text-xs font-bold text-slate-700">ประวัติเวลาตัดรอบเฉพาะวันที่บันทึกไว้:</p>
         <div id="daily-cutoffs-history-list" class="space-y-2"></div>
       </div>
     </div>
   </div>
 
   <!-- ==================== MODAL 2: ปฏิเสธสลิป ==================== -->
-  <div id="modal-reject-tx" onclick="closeRejectModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-reject-tx" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeRejectModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-800">ปฏิเสธสลิปการโอนเงิน</h3>
@@ -464,7 +486,7 @@
   </div>
 
   <!-- ==================== MODAL 3: ยืนยันลบรายการยอดชำระ ==================== -->
-  <div id="modal-delete-tx" onclick="closeDeleteModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-delete-tx" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeDeleteModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
       <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto font-bold text-lg">!</div>
       <div>
@@ -472,7 +494,7 @@
         <p id="delete-tx-summary" class="text-xs text-slate-500 mt-1">-</p>
       </div>
       <p class="text-[11px] text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-2.5">
-        ระบบจะลบรายการนี้ออกจากประวัติรับเงินและปลดล็อกรหัสอ้างอิงสลิป (หากต้องการแก้ไขยอดในชีต "(ผ่อน)" กรุณาลบแถวในชีตเพิ่มเติม)
+        ระบบจะลบรายการนี้ออกจากประวัติรับเงินและปลดล็อกรหัสอ้างอิงสลิป
       </p>
       <div class="flex gap-2.5">
         <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
@@ -482,7 +504,7 @@
   </div>
 
   <!-- ==================== MODAL 3.5: ยืนยันยกเลิกการผูก LINE / ลบข้อมูลลูกค้า ==================== -->
-  <div id="modal-delete-customer" onclick="closeDeleteCustomerModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-delete-customer" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeDeleteCustomerModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-800">จัดการ / ลบข้อมูลลูกค้า</h3>
@@ -504,7 +526,7 @@
         <button id="btn-full-delete-customer" type="button" onclick="executeCustomerDeleteAction('DELETE_ALL')"
                 class="w-full p-3.5 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100/70 text-left transition">
           <p class="text-xs sm:text-sm font-bold text-rose-800">2. ลบข้อมูลลูกค้านี้ออกจากระบบทั้งหมด</p>
-          <p class="text-[11px] text-rose-600 mt-0.5">ลบทั้งสัญญา, การผูก LINE และประวัติการชำระของรหัสเครื่องนี้ (หากไม่ลบในชีตหลัก การซิงค์รอบหน้าอาจดึงกลับมา)</p>
+          <p class="text-[11px] text-rose-600 mt-0.5">ลบทั้งสัญญา, การผูก LINE และประวัติการชำระของรหัสเครื่องนี้</p>
         </button>
       </div>
 
@@ -514,8 +536,64 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: ดูข้อมูลลูกค้า ตารางงวด และประวัติ (รวมชีตเก่า) ==================== -->
-  <div id="modal-customer-detail" onclick="closeCustomerDetailModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- ==================== MODAL 3.6: ย้ายรหัสเครื่องลูกค้า ==================== -->
+  <div id="modal-switch-device" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeSwitchDeviceModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">ย้ายรหัสเครื่องลูกค้า</h3>
+            <p class="text-[11px] text-slate-500">อัปเดตการผูกบัญชีใหม่ให้ทั้งหน้า LIFF และแชท LINE OA ทันที</p>
+          </div>
+        </div>
+        <button onclick="closeSwitchDeviceModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1">
+        <p class="text-[11px] font-semibold text-slate-500">รหัสเครื่องเดิมที่ผูกอยู่</p>
+        <p id="switch-old-title" class="text-sm font-bold text-slate-800">-</p>
+        <p id="switch-old-sub" class="text-xs text-slate-500">-</p>
+      </div>
+
+      <div class="space-y-2 flex-1 overflow-hidden flex flex-col">
+        <label for="switch-device-search" class="block text-xs font-semibold text-slate-700">ค้นหารหัสเครื่องใหม่ที่ต้องการย้ายไป</label>
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="switch-device-search" type="text" oninput="searchTargetDeviceForSwitch()"
+                 placeholder="พิมพ์รหัสลูกค้าใหม่ เช่น 32932 หรือชื่อลูกค้า..."
+                 class="w-full pl-10 pr-9 py-2.5 rounded-2xl border-2 border-blue-200 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800 bg-white transition">
+          <button id="btn-clear-switch-search" type="button" onclick="clearSwitchSearchInput()" title="ล้างช่องค้นหา"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs flex items-center justify-center transition">✕</button>
+        </div>
+
+        <div id="switch-device-results" class="flex-1 min-h-[100px] max-h-56 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100"></div>
+      </div>
+
+      <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50/90 border border-amber-200/90 cursor-pointer select-none">
+        <input id="switch-migrate-pending" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
+        <span class="text-xs font-medium text-amber-900 leading-snug">
+          <strong>ย้ายสลิปที่ยังรอตรวจสอบ (PENDING)</strong> ของรหัสเก่า มารหัสเครื่องใหม่นี้ด้วยอัตโนมัติ
+        </span>
+      </label>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeSwitchDeviceModal()"
+                class="flex-1 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
+          ยกเลิก
+        </button>
+        <button id="btn-confirm-switch-device" type="button" onclick="confirmSwitchDeviceBinding()" disabled
+                class="flex-[2] py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition">
+          ยืนยันย้ายรหัสเครื่อง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: ดูข้อมูลลูกค้า ตารางงวด และประวัติ ==================== -->
+  <div id="modal-customer-detail" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeCustomerDetailModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
         <div>
@@ -527,6 +605,10 @@
           <p id="cust-modal-sub" class="text-xs text-slate-500 mt-1">-</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-cust-modal-switch" type="button" onclick=""
+                  class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
+            ย้ายรหัสเครื่อง
+          </button>
           <button id="btn-cust-modal-delete" type="button" onclick=""
                   class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
             ลบ / ปลดผูก LINE
@@ -535,7 +617,6 @@
         </div>
       </div>
 
-      <!-- สรุปตัวเลขสัญญา -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
         <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
           <p class="text-[11px] text-slate-500">ค่างวดปกติ</p>
@@ -555,7 +636,6 @@
         </div>
       </div>
 
-      <!-- แถบสลับดู ตารางงวด vs ประวัติการชำระ (รวมข้อมูลชีตเก่า) -->
       <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-2 gap-1">
         <button id="cust-subtab-btn-schedule" onclick="switchCustModalTab('schedule')"
                 class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">
@@ -568,7 +648,6 @@
         </button>
       </div>
 
-      <!-- เนื้อหาตารางงวด / ประวัติการชำระ -->
       <div class="flex-1 overflow-y-auto pr-1">
         <div id="cust-modal-panel-schedule" class="space-y-2"></div>
         <div id="cust-modal-panel-history" class="hidden space-y-2"></div>
@@ -577,7 +656,7 @@
   </div>
 
   <!-- ==================== MODAL 5: ขยายรูปสลิปเต็มจอ ==================== -->
-  <div id="modal-slip-viewer" onclick="closeSlipViewer()" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-slip-viewer" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeSlipViewer)" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-md w-full flex flex-col items-center" onclick="event.stopPropagation()">
       <div class="w-full flex items-center justify-between text-white mb-3">
         <p id="modal-slip-caption" class="text-xs font-medium text-slate-200 truncate">-</p>
@@ -587,8 +666,8 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: รับชำระเงินสดหน้าร้าน (CASH PAYMENT) ==================== -->
-  <div id="modal-cash-payment" onclick="closeCashPaymentModal()" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+  <!-- ==================== MODAL 6: รับชำระเงินสดหน้าร้าน ==================== -->
+  <div id="modal-cash-payment" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeCashPaymentModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col space-y-4" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div class="flex items-center gap-2.5">
@@ -597,13 +676,12 @@
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-800">รับชำระเงินสดหน้าร้าน</h3>
-            <p class="text-[11px] text-slate-500">ค้นหารหัสเครื่องเพื่อบันทึกยอดลงชีต "(ผ่อน)" และตัดรอบบัญชีทันที</p>
+            <p class="text-[11px] text-slate-500">ค้นหารหัสเครื่องเพื่อบันทึกยอดลงระบบและตัดรอบบัญชี</p>
           </div>
         </div>
         <button onclick="closeCashPaymentModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
       </div>
 
-      <!-- ช่องค้นหารหัสลูกค้า / ชื่อ / เบอร์โทร -->
       <div class="space-y-2">
         <label for="cash-search-input" class="block text-xs font-semibold text-slate-700">ค้นหารหัสเครื่อง / ชื่อลูกค้า / เบอร์โทร</label>
         <div class="relative">
@@ -612,12 +690,9 @@
                  class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
           <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
-
-        <!-- รายการผลการค้นหา -->
         <div id="cash-search-results" class="hidden max-h-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
       </div>
 
-      <!-- กล่องแสดงข้อมูลลูกค้าที่เลือกและฟอร์มรับเงินสด -->
       <div id="cash-selected-form" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
         <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
           <div class="flex items-start justify-between gap-2">
@@ -650,7 +725,6 @@
           </div>
         </div>
 
-        <!-- ปุ่มลัดเลือกประเภทการชำระ -->
         <div>
           <p class="text-xs font-semibold text-slate-700 mb-1.5">เลือกยอดรับชำระด่วน:</p>
           <div id="cash-quick-presets" class="flex flex-wrap gap-1.5"></div>
@@ -687,7 +761,6 @@
         </div>
       </div>
 
-      <!-- ข้อความแนะนำตอนยังไม่เลือกลูกค้า -->
       <div id="cash-empty-hint" class="py-8 text-center text-xs text-slate-400">
         พิมพ์รหัสเครื่องหรือชื่อลูกค้าในช่องด้านบนเพื่อเลือกรายการรับชำระเงินสด
       </div>
@@ -696,13 +769,9 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    /**
-     * =========================================================================
-     * 1. การตั้งค่าแอดมิน (ADMIN CONFIG)
-     * =========================================================================
-     */
     const ADMIN_CONFIG = {
       ADMIN_PIN: "7788",
+      LOGO_URL: "", // ใส่ลิงก์รูปโลโก้สบายโฟนบางแสนเดิมตรงนี้ (เช่น "logo.png" หรือ "https://img2.pic.in.th/...")
       FIREBASE_URL: "https://installment-system-796f9-default-rtdb.asia-southeast1.firebasedatabase.app",
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec"
     };
@@ -713,19 +782,35 @@
       paymentLogs: [],
       contracts: {},
       userBindings: {},
-      dailyCutoffs: {}, // { "2026-12-05": { time: "21:30", closedBy: "บอส", closedAt: "..." } }
+      dailyCutoffs: {},
+      cutoffStoragePath: "/dailyCutoffs",
       pendingRejectTxId: null,
       pendingDeleteTx: null,
       pendingDeleteCustomer: null,
+      pendingSwitchDevice: null,
+      selectedNewDeviceCode: null,
       selectedCashCustomerCode: null
     };
 
+    let cutoffAutoSyncTimer = null;
+    let modalBackdropDownEl = null;
+
     /**
-     * =========================================================================
-     * 2. ระบบเข้าสู่ระบบแอดมิน (LOGIN / SESSION)
-     * =========================================================================
+     * ป้องกันหน้าต่าง Modal ปิดเองเวลาผู้ใช้ลากคลุมข้อความข้างในแล้วปล่อยเมาส์นอกกรอบ
      */
+    function onModalBackdropMouseDown(e, modalEl) {
+      modalBackdropDownEl = (e.target === modalEl) ? modalEl : null;
+    }
+
+    function onModalBackdropClick(e, modalEl, closeFn) {
+      if (e.target === modalEl && modalBackdropDownEl === modalEl) {
+        closeFn();
+      }
+      modalBackdropDownEl = null;
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
+      applyBrandLogo();
       initDefaultFilterDates();
       syncDateInputDisplays();
 
@@ -736,6 +821,29 @@
         enterDashboard();
       }
     });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && sessionStorage.getItem("admin_auth") === "1") {
+        syncSharedCutoffsLive();
+      }
+    });
+
+    function applyBrandLogo() {
+      const url = (ADMIN_CONFIG.LOGO_URL || "").trim();
+      if (!url) return;
+      [
+        ["login-logo-img", "login-logo-fallback"],
+        ["nav-logo-img", "nav-logo-fallback"]
+      ].forEach(([imgId, fbId]) => {
+        const img = document.getElementById(imgId);
+        const fb = document.getElementById(fbId);
+        if (img && fb) {
+          img.src = url;
+          img.classList.remove("hidden");
+          fb.classList.add("hidden");
+        }
+      });
+    }
 
     function handleAdminLogin() {
       const nameInput = document.getElementById("login-admin-name").value.trim();
@@ -757,6 +865,10 @@
     }
 
     function handleAdminLogout() {
+      if (cutoffAutoSyncTimer) {
+        clearInterval(cutoffAutoSyncTimer);
+        cutoffAutoSyncTimer = null;
+      }
       sessionStorage.removeItem("admin_auth");
       sessionStorage.removeItem("admin_name");
       document.getElementById("login-pin").value = "";
@@ -769,13 +881,98 @@
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("view-dashboard").classList.remove("hidden");
       loadAllData(false);
+      startCutoffAutoSync();
     }
 
     /**
      * =========================================================================
-     * 2.5 ตัวช่วยจัดการเวลาโอนจริงของลูกค้า (Slip Transfer Time vs System Time)
+     * ระบบซิงค์เวลาตัดรอบส่วนกลาง (ให้ทุกเครื่อง/ทุกคนใช้เวลาตัดรอบเหมือนกัน)
      * =========================================================================
      */
+    async function fetchSharedCutoffsFromFirebase() {
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      try {
+        const res = await fetch(`${base}/dailyCutoffs.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          adminState.cutoffStoragePath = "/dailyCutoffs";
+          return (data && typeof data === "object") ? data : {};
+        }
+      } catch (e) {}
+
+      // Fallback กรณี Firebase Rules ไม่ได้เปิดสิทธิ์ path /dailyCutoffs
+      try {
+        const fbRes = await fetch(`${base}/userBindings/_SYSTEM_DAILY_CUTOFFS.json`, { cache: "no-store" });
+        if (fbRes.ok) {
+          const data = await fbRes.json();
+          adminState.cutoffStoragePath = "/userBindings/_SYSTEM_DAILY_CUTOFFS";
+          return (data && typeof data === "object") ? data : {};
+        }
+      } catch (e) {}
+
+      return {};
+    }
+
+    async function writeSharedCutoffToFirebase(key, recordOrNull) {
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      const method = recordOrNull === null ? "DELETE" : "PUT";
+      const opts = {
+        method,
+        headers: { "Content-Type": "application/json" }
+      };
+      if (recordOrNull !== null) opts.body = JSON.stringify(recordOrNull);
+
+      const primaryPath = adminState.cutoffStoragePath || "/dailyCutoffs";
+      const res = await fetch(`${base}${primaryPath}/${encodeURIComponent(key)}.json`, opts);
+      if (res.ok) return true;
+
+      const altPath = primaryPath === "/dailyCutoffs" ? "/userBindings/_SYSTEM_DAILY_CUTOFFS" : "/dailyCutoffs";
+      const altRes = await fetch(`${base}${altPath}/${encodeURIComponent(key)}.json`, opts);
+      if (altRes.ok) {
+        adminState.cutoffStoragePath = altPath;
+        return true;
+      }
+
+      throw new Error(`บันทึกเวลาตัดรอบขึ้นระบบกลางไม่สำเร็จ (HTTP ${res.status})`);
+    }
+
+    function startCutoffAutoSync() {
+      if (cutoffAutoSyncTimer) clearInterval(cutoffAutoSyncTimer);
+      cutoffAutoSyncTimer = setInterval(() => {
+        if (sessionStorage.getItem("admin_auth") === "1" && !document.hidden) {
+          syncSharedCutoffsLive();
+        }
+      }, 15000);
+    }
+
+    async function syncSharedCutoffsLive() {
+      try {
+        const latest = await fetchSharedCutoffsFromFirebase();
+        const prevStr = JSON.stringify(adminState.dailyCutoffs || {});
+        const nextStr = JSON.stringify(latest || {});
+        if (prevStr !== nextStr) {
+          adminState.dailyCutoffs = latest;
+          updateCutoffUI();
+          renderDailyCutoffsHistory();
+          updateKPIs();
+          renderLogsTable();
+          showToast("อัปเดตเวลาตัดรอบล่าสุดจากระบบกลางแล้ว", "info");
+        }
+      } catch (e) {}
+    }
+
+    function getEffectiveCutoffForDate(dateKey) {
+      const specific = adminState.dailyCutoffs && adminState.dailyCutoffs[dateKey];
+      if (specific && specific.time) {
+        return { time: specific.time, isDefault: false, closedBy: specific.closedBy || "" };
+      }
+      const def = adminState.dailyCutoffs && adminState.dailyCutoffs._default;
+      if (def && def.time) {
+        return { time: def.time, isDefault: true, closedBy: def.closedBy || "" };
+      }
+      return null;
+    }
+
     function parseSlipTransferTimestamp(log) {
       if (!log) return 0;
       const rawSlipTime = log.slipDateTime || log.transferTime || log.transDate || log.paidAt;
@@ -815,24 +1012,17 @@
       if (!tsOrIso) return "-";
       const d = new Date(tsOrIso);
       if (isNaN(d.getTime())) return "-";
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${hh}:${mm} น.`;
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} น.`;
     }
 
-    /**
-     * =========================================================================
-     * 3. โหลดข้อมูลทั้งหมดจาก Firebase (Logs, Contracts, Bindings, DailyCutoffs)
-     * =========================================================================
-     */
     async function loadAllData(showSuccessToast = false) {
       const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
       try {
-        const [logsRes, contractsRes, bindingsRes, cutoffsRes] = await Promise.all([
-          fetch(`${base}/paymentLogs.json`),
-          fetch(`${base}/contracts.json`),
-          fetch(`${base}/userBindings.json`),
-          fetch(`${base}/dailyCutoffs.json`).catch(() => null)
+        const [logsRes, contractsRes, bindingsRes, sharedCutoffs] = await Promise.all([
+          fetch(`${base}/paymentLogs.json`, { cache: "no-store" }),
+          fetch(`${base}/contracts.json`, { cache: "no-store" }),
+          fetch(`${base}/userBindings.json`, { cache: "no-store" }),
+          fetchSharedCutoffsFromFirebase()
         ]);
 
         if (!logsRes.ok || !contractsRes.ok || !bindingsRes.ok) {
@@ -845,11 +1035,8 @@
           bindingsRes.json()
         ]);
 
-        let cutoffsData = null;
-        if (cutoffsRes && cutoffsRes.ok) {
-          cutoffsData = await cutoffsRes.json();
-        }
-        adminState.dailyCutoffs = cutoffsData || JSON.parse(localStorage.getItem("admin_daily_cutoffs") || "{}");
+        // ใช้ข้อมูลเวลาตัดรอบจาก Firebase ส่วนกลางเท่านั้น เพื่อให้ทุกเครื่องตรงกัน 100%
+        adminState.dailyCutoffs = sharedCutoffs || {};
 
         const logsArr = logsData
           ? Object.entries(logsData).map(([id, val]) => {
@@ -860,7 +1047,6 @@
             })
           : [];
 
-        // เรียงตั้งต้นจากเวลาน้อยไปมาก (เก่า → ใหม่)
         logsArr.sort((a, b) => (a._effectiveTs || 0) - (b._effectiveTs || 0));
 
         adminState.paymentLogs = logsArr;
@@ -882,11 +1068,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 4. ระบบบันทึกเวลาตัดรอบแต่ละวัน (Daily Cut-off Log) & วันที่รูปแบบ 05/12/2026
-     * =========================================================================
-     */
     function getLocalDateKey(dateObj) {
       if (!dateObj || isNaN(dateObj.getTime())) return "";
       const y = dateObj.getFullYear();
@@ -929,19 +1110,14 @@
       if (isNaN(d.getTime())) return "";
 
       const dateKey = getLocalDateKey(d);
-      const cutoffRec = adminState.dailyCutoffs[dateKey];
-
-      if (!cutoffRec || !cutoffRec.time) {
-        return dateKey;
-      }
+      const cutoffRec = getEffectiveCutoffForDate(dateKey);
+      if (!cutoffRec || !cutoffRec.time) return dateKey;
 
       const [cutH, cutM] = String(cutoffRec.time).split(":").map(Number);
       const slipMinutes = d.getHours() * 60 + d.getMinutes();
       const cutoffMinutes = (cutH || 0) * 60 + (cutM || 0);
 
-      if (slipMinutes > cutoffMinutes) {
-        return addDaysToDateKey(dateKey, 1);
-      }
+      if (slipMinutes > cutoffMinutes) return addDaysToDateKey(dateKey, 1);
       return dateKey;
     }
 
@@ -951,38 +1127,63 @@
 
     function updateCutoffUI() {
       const todayKey = getLocalDateKey(new Date());
-      const todayRec = adminState.dailyCutoffs[todayKey];
+      const todayRec = getEffectiveCutoffForDate(todayKey);
       const navLabel = document.getElementById("nav-cutoff-label");
       const navBtn = document.getElementById("btn-cutoff-nav");
 
       if (todayRec && todayRec.time) {
-        navLabel.textContent = `ปิดรอบวันนี้แล้ว (${todayRec.time} น.)`;
+        navLabel.textContent = todayRec.isDefault
+          ? `ตัดรอบมาตรฐานทุกวัน (${todayRec.time} น.)`
+          : `ปิดรอบวันนี้แล้ว (${todayRec.time} น.)`;
         navBtn.className = "px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition";
       } else {
         navLabel.textContent = `ตัดรอบวันนี้: ยังไม่ปิดรอบ`;
         navBtn.className = "px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition";
       }
 
+      const defRec = adminState.dailyCutoffs && adminState.dailyCutoffs._default;
+      const defStatusEl = document.getElementById("default-cutoff-status");
+      const defInputEl = document.getElementById("input-default-cutoff-time");
+      const defClearBtn = document.getElementById("btn-clear-default-cutoff");
+      if (defStatusEl && defInputEl && defClearBtn) {
+        if (defRec && defRec.time) {
+          defStatusEl.textContent = `ตั้งไว้ ${defRec.time} น. (โดย ${defRec.closedBy || "Admin"})`;
+          defInputEl.value = defRec.time;
+          defClearBtn.classList.remove("hidden");
+        } else {
+          defStatusEl.textContent = "ยังไม่ได้ตั้งค่า";
+          defClearBtn.classList.add("hidden");
+        }
+      }
+
       const singleDateVal = document.getElementById("filter-single-date").value;
       const singleInfo = document.getElementById("single-day-cutoff-info");
       if (singleDateVal && singleInfo) {
         const prevKey = addDaysToDateKey(singleDateVal, -1);
-        const prevRec = adminState.dailyCutoffs[prevKey];
-        const currRec = adminState.dailyCutoffs[singleDateVal];
+        const prevRec = getEffectiveCutoffForDate(prevKey);
+        const currRec = getEffectiveCutoffForDate(singleDateVal);
 
         const startText = prevRec && prevRec.time ? `หลัง ${prevRec.time} น. ของเมื่อวาน` : `00:00 น.`;
-        const endText = currRec && currRec.time ? `ปิดรอบ ${currRec.time} น.` : `ยังไม่ปิดรอบ`;
+        const endText = currRec && currRec.time
+          ? (currRec.isDefault ? `ตัดรอบ ${currRec.time} น.` : `ปิดรอบ ${currRec.time} น.`)
+          : `ยังไม่ปิดรอบ`;
         singleInfo.textContent = `${startText} → ${endText}`;
       }
     }
 
-    function openCutoffModal() {
+    async function openCutoffModal() {
       const todayKey = getLocalDateKey(new Date());
       document.getElementById("input-cutoff-date").value = todayKey;
       syncDateInputDisplays();
+      document.getElementById("modal-cutoff").classList.remove("hidden");
+
+      // ดึงเวลาตัดรอบล่าสุดจากส่วนกลางทุกครั้งที่เปิดหน้าต่าง
+      try {
+        adminState.dailyCutoffs = await fetchSharedCutoffsFromFirebase();
+      } catch (e) {}
+      updateCutoffUI();
       onCutoffModalDateChange();
       renderDailyCutoffsHistory();
-      document.getElementById("modal-cutoff").classList.remove("hidden");
     }
 
     function closeCutoffModal() {
@@ -996,19 +1197,58 @@
         document.getElementById("input-cutoff-time").value = existing.time;
       } else {
         const now = new Date();
-        const hh = String(now.getHours()).padStart(2, "0");
-        const mm = String(now.getMinutes()).padStart(2, "0");
-        document.getElementById("input-cutoff-time").value = `${hh}:${mm}`;
+        document.getElementById("input-cutoff-time").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      }
+    }
+
+    async function saveDefaultCutoffTime() {
+      const timeVal = document.getElementById("input-default-cutoff-time").value;
+      if (!timeVal) {
+        showToast("กรุณาระบุเวลาตัดรอบมาตรฐาน", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-save-default-cutoff");
+      btn.disabled = true;
+      btn.textContent = "กำลังซิงค์...";
+
+      try {
+        const record = { time: timeVal, closedBy: adminState.adminName, closedAt: new Date().toISOString() };
+        await writeSharedCutoffToFirebase("_default", record);
+        adminState.dailyCutoffs._default = record;
+
+        updateCutoffUI();
+        renderDailyCutoffsHistory();
+        updateKPIs();
+        renderLogsTable();
+        showToast(`ตั้งเวลาตัดรอบมาตรฐาน ${timeVal} น. ให้ทุกเครื่องเรียบร้อยแล้ว`, "success");
+      } catch (err) {
+        showToast(err.message || "บันทึกเวลาตัดรอบมาตรฐานไม่สำเร็จ", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ใช้เวลานี้ทุกคน";
+      }
+    }
+
+    async function clearDefaultCutoffTime() {
+      try {
+        await writeSharedCutoffToFirebase("_default", null);
+        delete adminState.dailyCutoffs._default;
+
+        updateCutoffUI();
+        renderDailyCutoffsHistory();
+        updateKPIs();
+        renderLogsTable();
+        showToast("ยกเลิกเวลาตัดรอบมาตรฐานแล้ว", "info");
+      } catch (err) {
+        showToast(err.message || "ยกเลิกเวลาตัดรอบมาตรฐานไม่สำเร็จ", "error");
       }
     }
 
     async function recordCloseRoundTodayNow() {
       const now = new Date();
-      const todayKey = getLocalDateKey(now);
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      document.getElementById("input-cutoff-date").value = todayKey;
-      document.getElementById("input-cutoff-time").value = `${hh}:${mm}`;
+      document.getElementById("input-cutoff-date").value = getLocalDateKey(now);
+      document.getElementById("input-cutoff-time").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
       syncDateInputDisplays();
       await saveCutoffTimeForDate();
     }
@@ -1023,65 +1263,51 @@
 
       const btn = document.getElementById("btn-save-cutoff");
       btn.disabled = true;
-      btn.textContent = "กำลังบันทึก...";
-
-      const record = {
-        time: timeVal,
-        closedBy: adminState.adminName,
-        closedAt: new Date().toISOString()
-      };
-
-      adminState.dailyCutoffs[dateKey] = record;
-      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
+      btn.textContent = "กำลังซิงค์ทุกเครื่อง...";
 
       try {
-        const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${base}/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record)
-        });
+        const record = { time: timeVal, closedBy: adminState.adminName, closedAt: new Date().toISOString() };
+        await writeSharedCutoffToFirebase(dateKey, record);
+        adminState.dailyCutoffs[dateKey] = record;
+
+        updateCutoffUI();
+        renderDailyCutoffsHistory();
+        updateKPIs();
+        renderLogsTable();
+        showToast(`ซิงค์เวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} (${timeVal} น.) ให้ทุกคนแล้ว`, "success");
       } catch (err) {
-        console.warn("Firebase dailyCutoffs save fallback:", err);
+        console.error("Save cutoff error:", err);
+        showToast(err.message || "ไม่สามารถบันทึกเวลาตัดรอบขึ้นระบบกลางได้", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "บันทึกเวลาตัดรอบวันที่เลือก";
       }
-
-      btn.disabled = false;
-      btn.textContent = "บันทึกเวลาตัดรอบวันที่เลือก";
-
-      updateCutoffUI();
-      renderDailyCutoffsHistory();
-      updateKPIs();
-      renderLogsTable();
-      showToast(`บันทึกปิดรอบวันที่ ${formatAccountingDateThai(dateKey)} เวลา ${timeVal} น. เรียบร้อยแล้ว`, "success");
     }
 
     async function deleteCutoffRecord(dateKey) {
-      delete adminState.dailyCutoffs[dateKey];
-      localStorage.setItem("admin_daily_cutoffs", JSON.stringify(adminState.dailyCutoffs));
-
       try {
-        const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        await fetch(`${base}/dailyCutoffs/${encodeURIComponent(dateKey)}.json`, { method: "DELETE" });
-      } catch (err) {
-        console.warn("Firebase dailyCutoffs delete fallback:", err);
-      }
+        await writeSharedCutoffToFirebase(dateKey, null);
+        delete adminState.dailyCutoffs[dateKey];
 
-      updateCutoffUI();
-      renderDailyCutoffsHistory();
-      updateKPIs();
-      renderLogsTable();
-      showToast(`ลบเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} แล้ว`, "info");
+        updateCutoffUI();
+        renderDailyCutoffsHistory();
+        updateKPIs();
+        renderLogsTable();
+        showToast(`ลบเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} ออกจากทุกเครื่องแล้ว`, "info");
+      } catch (err) {
+        showToast(err.message || "ลบเวลาตัดรอบไม่สำเร็จ", "error");
+      }
     }
 
     function renderDailyCutoffsHistory() {
       const listEl = document.getElementById("daily-cutoffs-history-list");
-      const entries = Object.entries(adminState.dailyCutoffs || {}).sort((a, b) => b[0].localeCompare(a[0]));
-
+      const entries = Object.entries(adminState.dailyCutoffs || {})
+        .filter(([k, rec]) => !k.startsWith("_") && rec && rec.time)
+        .sort((a, b) => b[0].localeCompare(a[0]));
       if (entries.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีประวัติการบันทึกเวลาตัดรอบ</p>`;
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีประวัติการบันทึกเวลาตัดรอบเฉพาะวัน</p>`;
         return;
       }
-
       listEl.innerHTML = entries.map(([dateKey, rec]) => `
         <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
           <div>
@@ -1098,11 +1324,6 @@
       `).join("");
     }
 
-    /**
-     * =========================================================================
-     * 5. อัปเดตการ์ด KPI ด้านบน และคลิกเพื่อไปยังหน้านั้นๆ ทันที
-     * =========================================================================
-     */
     function handleKpiCardClick(target) {
       if (target === "pending") {
         switchAdminTab("pending");
@@ -1183,9 +1404,31 @@
 
     /**
      * =========================================================================
-     * 6. แสดงคิวสลิปรอแอดมินตรวจสอบ (PENDING QUEUE)
+     * 6. แสดงคิวสลิปรอแอดมินตรวจสอบ (แยกช่อง ค่างวด + ค่าปรับ/ค่าปลด ชัดเจน)
      * =========================================================================
      */
+    function getSplitAmountsForLog(tx) {
+      const totalSlip = Number(tx.slipAmount || tx.expectedAmount || 0);
+      const hasExplicitInst = tx.installmentPaidAmount !== undefined && tx.installmentPaidAmount !== null && tx.installmentPaidAmount !== "";
+      const hasExplicitPen = tx.penaltyAmount !== undefined && tx.penaltyAmount !== null && tx.penaltyAmount !== "";
+
+      if (hasExplicitInst || hasExplicitPen) {
+        const inst = hasExplicitInst ? Number(tx.installmentPaidAmount || 0) : Math.max(0, totalSlip - Number(tx.penaltyAmount || 0));
+        const pen = hasExplicitPen ? Number(tx.penaltyAmount || 0) : Math.max(0, totalSlip - inst);
+        return { instAmt: inst, penaltyAmt: pen, totalAmt: totalSlip };
+      }
+
+      const expected = Number(tx.expectedAmount || 0);
+      if (expected > 0 && totalSlip > expected) {
+        return {
+          instAmt: expected,
+          penaltyAmt: Math.round((totalSlip - expected) * 100) / 100,
+          totalAmt: totalSlip
+        };
+      }
+      return { instAmt: totalSlip, penaltyAmt: 0, totalAmt: totalSlip };
+    }
+
     function renderPendingQueue() {
       const container = document.getElementById("pending-list");
       const sortOrderEl = document.getElementById("pending-sort-order");
@@ -1202,14 +1445,14 @@
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200/80">
             <p class="text-sm font-semibold text-slate-600">ไม่มีรายการสลิปรอตรวจสอบในขณะนี้</p>
-            <p class="text-xs text-slate-400 mt-1">รายการสลิปที่ส่งเข้ามาใหม่จะแสดงที่นี่โดยอัตโนมัติ</p>
+            <p class="text-xs text-slate-400 mt-1">รายการสลิปที่มีค่าปรับ / ค่าปลด หรือยอดไม่ตรง จะมารอให้แอดมินแยกยอดและกดอนุมัติที่นี่</p>
           </div>
         `;
         return;
       }
 
       container.innerHTML = pending.map((tx, idx) => {
-        const amt = Number(tx.slipAmount || tx.expectedAmount || 0);
+        const split = getSplitAmountsForLog(tx);
         const effIso = tx._effectiveIso || tx.createdAt;
         const roundKey = getAccountingDateKey(effIso);
         const hasDistinctSlipTime = Boolean(tx.slipDateTime || tx.transferTime || tx.transDate);
@@ -1217,7 +1460,7 @@
         const slipSender = tx.senderName || tx.lineDisplayName || "";
 
         return `
-          <div class="bg-white rounded-3xl p-4 border ${isUnbound ? "border-rose-300 ring-2 ring-rose-100" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
+          <div class="bg-white rounded-3xl p-4 border ${isUnbound ? "border-rose-300 ring-2 ring-rose-100" : split.penaltyAmt > 0 ? "border-rose-300" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
@@ -1226,8 +1469,10 @@
                     ${isUnbound
                       ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
                       : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>
-                         <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md">งวดที่ ${escapeHtml(tx.installmentNo || "-")}</span>`
+                         <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(tx.deviceCode)}')"
+                                 class="text-[10px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md transition">ย้ายรหัส</button>`
                     }
+                    ${split.penaltyAmt > 0 ? `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">มีค่าปรับ/ค่าปลด</span>` : ""}
                   </div>
                   <p class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(tx.customerName || slipSender || "ไม่ระบุชื่อในระบบ")}</p>
                   <p class="text-[11px] text-slate-600 font-medium">
@@ -1236,6 +1481,10 @@
                   <p class="text-[10px] text-slate-400">
                     ${hasDistinctSlipTime && tx.createdAt ? `ส่งสลิป: ${formatTimeOnly(tx.createdAt)} • ` : ""}รอบบัญชี ${formatAccountingDateThai(roundKey)}
                   </p>
+                </div>
+                <div class="text-right shrink-0 bg-slate-100 px-2.5 py-1.5 rounded-xl border border-slate-200">
+                  <p class="text-[10px] text-slate-500">ยอดสลิปจริง</p>
+                  <p class="text-sm font-bold text-slate-900">${formatTHB(split.totalAmt)}</p>
                 </div>
               </div>
 
@@ -1250,45 +1499,77 @@
                     <option value="">-- เลือกรหัสเครื่องของลูกค้า --</option>
                     ${buildContractOptionsHtml("")}
                   </select>
-                  <div class="flex items-center gap-2">
-                    <label class="text-[11px] font-semibold text-rose-800 shrink-0">งวดที่ชำระ:</label>
-                    <input id="bind-inst-${escapeAttr(tx.txId)}" type="text" value="${escapeAttr(tx.installmentNo || "1")}"
-                           class="w-full px-2.5 py-1.5 rounded-xl border border-rose-200 bg-white text-xs font-bold text-slate-800 outline-none">
-                  </div>
                 </div>
               ` : ""}
 
               ${tx.failReason ? `
-                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 text-[11px] text-amber-800">
+                <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 text-[11px] text-amber-900">
                   <strong>สาเหตุที่ต้องตรวจ:</strong> ${escapeHtml(tx.failReason)}
                 </div>
               ` : ""}
 
               ${tx.slipImageUrl ? `
                 <div onclick="openSlipViewer('${escapeAttr(tx.slipImageUrl)}', 'รหัส ${escapeAttr(tx.deviceCode)} - ${escapeAttr(tx.customerName || slipSender)}')"
-                     class="cursor-pointer rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-44 flex items-center justify-center relative group">
+                     class="cursor-pointer rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 h-40 flex items-center justify-center relative group">
                   <img src="${escapeAttr(tx.slipImageUrl)}" alt="Slip" class="h-full w-full object-contain">
                   <span class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[10px] px-2 py-1 rounded-lg opacity-90 group-hover:opacity-100">คลิกขยายรูป</span>
                 </div>
-              ` : `<div class="h-24 rounded-2xl bg-slate-100 flex items-center justify-center text-xs text-slate-400">ไม่มีรูปสลิป</div>`}
+              ` : `<div class="h-20 rounded-2xl bg-slate-100 flex items-center justify-center text-xs text-slate-400">ไม่มีรูปสลิป</div>`}
 
-              <div class="space-y-2">
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้โอนในสลิป (ชื่อสลิป)</label>
-                  <input id="approve-sender-${escapeAttr(tx.txId)}" type="text" value="${escapeAttr(slipSender)}" placeholder="ระบุชื่อบัญชีผู้โอนในสลิป"
-                         class="w-full px-3 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-medium text-slate-800 bg-slate-50 focus:bg-white">
+              <!-- กล่องแยกยอด ค่างวด vs ค่าปรับ/ค่าปลดเครื่อง -->
+              <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-slate-700">แยกยอดก่อนกดอนุมัติ</span>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="applyPenaltySplitPreset('${escapeAttr(tx.txId)}', ${split.totalAmt}, 0)"
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 font-semibold">ไม่มีปรับ</button>
+                    <button type="button" onclick="applyPenaltySplitPreset('${escapeAttr(tx.txId)}', ${split.totalAmt}, 500)"
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-semibold">ปรับ 500</button>
+                    <button type="button" onclick="applyPenaltySplitPreset('${escapeAttr(tx.txId)}', ${split.totalAmt}, 1000)"
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 font-semibold">ปรับ 1,000</button>
+                    <button type="button" onclick="applyPenaltySplitPreset('${escapeAttr(tx.txId)}', ${split.totalAmt}, -1)"
+                            class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 font-semibold">ปรับล้วน</button>
+                  </div>
                 </div>
+
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอนในสลิป (น.)</label>
-                    <input id="approve-time-${escapeAttr(tx.txId)}" type="time" value="${formatTimeInputVal(effIso)}"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+                    <label class="block text-[11px] font-semibold text-emerald-700 mb-1">ยอดตัดค่างวด (บาท)</label>
+                    <input id="approve-amt-${escapeAttr(tx.txId)}" type="number" step="0.01" min="0" value="${split.instAmt}"
+                           oninput="updatePendingSplitTotal('${escapeAttr(tx.txId)}', ${split.totalAmt})"
+                           class="w-full px-3 py-2 rounded-xl border border-emerald-300 focus:border-emerald-500 outline-none text-sm font-bold text-emerald-700 bg-white">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">ยอดเงินยืนยัน (บาท)</label>
-                    <input id="approve-amt-${escapeAttr(tx.txId)}" type="number" step="0.01" value="${amt}"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-emerald-700 bg-slate-50 focus:bg-white">
+                    <label class="block text-[11px] font-semibold text-rose-700 mb-1">ค่าปรับ / ค่าปลด (บาท)</label>
+                    <input id="approve-penalty-${escapeAttr(tx.txId)}" type="number" step="0.01" min="0" value="${split.penaltyAmt}"
+                           oninput="updatePendingSplitTotal('${escapeAttr(tx.txId)}', ${split.totalAmt})"
+                           class="w-full px-3 py-2 rounded-xl border border-rose-300 focus:border-rose-500 outline-none text-sm font-bold text-rose-600 bg-white">
                   </div>
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] pt-1 border-t border-slate-200">
+                  <span class="text-slate-500">รวมยอดอนุมัติ:</span>
+                  <span id="approve-sum-${escapeAttr(tx.txId)}" class="font-bold text-slate-900">
+                    ${formatTHB(split.instAmt + split.penaltyAmt)}
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">งวดที่ (เช่น 5-6)</label>
+                  <input id="approve-inst-${escapeAttr(tx.txId)}" type="text" value="${escapeAttr(tx.installmentNo || "")}" placeholder="เช่น 5"
+                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (น.)</label>
+                  <input id="approve-time-${escapeAttr(tx.txId)}" type="time" value="${formatTimeInputVal(effIso)}"
+                         class="w-full px-2 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้โอน</label>
+                  <input id="approve-sender-${escapeAttr(tx.txId)}" type="text" value="${escapeAttr(slipSender)}" placeholder="ชื่อสลิป"
+                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-medium text-slate-800 bg-slate-50 focus:bg-white">
                 </div>
               </div>
             </div>
@@ -1306,6 +1587,37 @@
           </div>
         `;
       }).join("");
+    }
+
+    function applyPenaltySplitPreset(txId, totalSlip, penaltyVal) {
+      const instEl = document.getElementById(`approve-amt-${txId}`);
+      const penEl = document.getElementById(`approve-penalty-${txId}`);
+      if (!instEl || !penEl) return;
+
+      if (penaltyVal === -1) {
+        instEl.value = 0;
+        penEl.value = totalSlip;
+      } else {
+        const pen = Math.min(totalSlip, Math.max(0, penaltyVal));
+        const inst = Math.max(0, Math.round((totalSlip - pen) * 100) / 100);
+        instEl.value = inst;
+        penEl.value = pen;
+      }
+      updatePendingSplitTotal(txId, totalSlip);
+    }
+
+    function updatePendingSplitTotal(txId, totalSlip) {
+      const instVal = parseFloat(document.getElementById(`approve-amt-${txId}`).value) || 0;
+      const penVal = parseFloat(document.getElementById(`approve-penalty-${txId}`).value) || 0;
+      const sum = Math.round((instVal + penVal) * 100) / 100;
+      const sumEl = document.getElementById(`approve-sum-${txId}`);
+      if (!sumEl) return;
+
+      const isMatch = Math.abs(sum - totalSlip) <= 0.01;
+      sumEl.textContent = isMatch
+        ? `${formatTHB(sum)} (ตรงสลิป ✓)`
+        : `${formatTHB(sum)} (สลิปจริง ${formatTHB(totalSlip)})`;
+      sumEl.className = isMatch ? "font-bold text-emerald-700" : "font-bold text-amber-600";
     }
 
     function formatTimeInputVal(iso) {
@@ -1336,7 +1648,7 @@
     function onSelectUnboundContract(txId) {
       const code = document.getElementById(`bind-select-${txId}`).value;
       const c = adminState.contracts[code];
-      const instEl = document.getElementById(`bind-inst-${txId}`);
+      const instEl = document.getElementById(`approve-inst-${txId}`);
       if (c && instEl) {
         const nextInst = Math.min(Number(c.paidInstallments || 0) + 1, Number(c.totalInstallments || 99));
         instEl.value = String(nextInst);
@@ -1345,42 +1657,43 @@
 
     /**
      * =========================================================================
-     * 7. อนุมัติ / ปฏิเสธสลิป (ส่งคำสั่งไป Apps Script พร้อมเวลาโอนและชื่อสลิป)
+     * 7. อนุมัติ / ปฏิเสธสลิป (ส่งยอดค่างวด และ ค่าปรับ/ปลด แยกกันไป Apps Script)
      * =========================================================================
      */
     async function handleApproveTx(txId) {
       const amtInput = document.getElementById(`approve-amt-${txId}`);
+      const penInput = document.getElementById(`approve-penalty-${txId}`);
+      const instInput = document.getElementById(`approve-inst-${txId}`);
       const timeInput = document.getElementById(`approve-time-${txId}`);
       const senderInput = document.getElementById(`approve-sender-${txId}`);
-      const approvedAmount = amtInput ? parseFloat(amtInput.value) : 0;
+
+      const installmentAmount = amtInput ? (parseFloat(amtInput.value) || 0) : 0;
+      const penaltyAmount = penInput ? (parseFloat(penInput.value) || 0) : 0;
+      const totalApproved = installmentAmount + penaltyAmount;
       const confirmedTime = timeInput ? timeInput.value : "";
       const confirmedSenderName = senderInput ? senderInput.value.trim() : "";
 
-      if (!approvedAmount || approvedAmount <= 0) {
-        showToast("กรุณาระบุยอดเงินที่ถูกต้องก่อนอนุมัติ", "error");
+      if (totalApproved <= 0) {
+        showToast("กรุณาระบุยอดค่างวด หรือ ค่าปรับอย่างน้อย 1 ช่อง", "error");
         return;
       }
 
       const txObj = adminState.paymentLogs.find(l => l.txId === txId);
       let targetDeviceCode = txObj ? txObj.deviceCode : "";
-      let targetInstallmentNo = txObj ? txObj.installmentNo : "";
+      let targetInstallmentNo = instInput ? instInput.value.trim() : (txObj ? txObj.installmentNo : "");
       let isNewlyBound = false;
 
       const bindSelectEl = document.getElementById(`bind-select-${txId}`);
       if (bindSelectEl) {
         targetDeviceCode = bindSelectEl.value.trim();
-        const bindInstEl = document.getElementById(`bind-inst-${txId}`);
-        targetInstallmentNo = bindInstEl ? bindInstEl.value.trim() : "";
         if (!targetDeviceCode) {
           showToast("กรุณาเลือกรหัสเครื่องของลูกค้าก่อนกดอนุมัติ", "error");
           return;
         }
-        if (!targetInstallmentNo) {
-          showToast("กรุณาระบุงวดที่ชำระก่อนกดอนุมัติ", "error");
-          return;
-        }
         isNewlyBound = true;
       }
+
+      if (!targetInstallmentNo) targetInstallmentNo = "-";
 
       let confirmedSlipIso = txObj ? (txObj._effectiveIso || txObj.createdAt) : new Date().toISOString();
       if (confirmedTime && confirmedSlipIso) {
@@ -1445,7 +1758,9 @@
             deviceCode: targetDeviceCode,
             installmentNo: targetInstallmentNo,
             decision: "APPROVED",
-            approvedAmount: approvedAmount,
+            approvedAmount: totalApproved,
+            installmentAmount: installmentAmount,
+            penaltyAmount: penaltyAmount,
             slipDateTime: confirmedSlipIso,
             transferTime: confirmedTime,
             senderName: confirmedSenderName,
@@ -1462,17 +1777,17 @@
             body: JSON.stringify({
               slipDateTime: confirmedSlipIso,
               transferTime: confirmedTime,
-              senderName: confirmedSenderName
+              senderName: confirmedSenderName,
+              installmentPaidAmount: installmentAmount,
+              penaltyAmount: penaltyAmount
             })
           });
-        } catch (patchErr) {
-          console.warn("Patch slipDateTime fallback:", patchErr);
-        }
+        } catch (patchErr) {}
 
         showToast(
-          isNewlyBound
-            ? `อนุมัติสลิปและผูกบัญชีรหัส ${targetDeviceCode} เรียบร้อยแล้ว`
-            : "อนุมัติสลิปและบันทึกข้อมูลลงชีตเรียบร้อยแล้ว",
+          penaltyAmount > 0
+            ? `อนุมัติแล้ว (ค่างวด ${formatTHB(installmentAmount)} + ค่าปรับ ${formatTHB(penaltyAmount)})`
+            : `อนุมัติยอด ${formatTHB(installmentAmount)} เรียบร้อยแล้ว`,
           "success"
         );
         await loadAllData(false);
@@ -1542,11 +1857,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 8. ตัวกรองวันที่แบบละเอียด + เรียงลำดับจากเวลาน้อยไปมาก (ASC) / มากไปน้อย (DESC)
-     * =========================================================================
-     */
     function initDefaultFilterDates() {
       const todayKey = getLocalDateKey(new Date());
       const singleEl = document.getElementById("filter-single-date");
@@ -1662,21 +1972,11 @@
       }
       if (!lineDisplayName && code && code !== "UNBOUND") {
         const foundBind = Object.values(adminState.userBindings || {}).find(b => b && String(b.deviceCode || "").trim() === code);
-        if (foundBind && foundBind.displayName) {
-          lineDisplayName = foundBind.displayName;
-        }
+        if (foundBind && foundBind.displayName) lineDisplayName = foundBind.displayName;
       }
-      if (!lineDisplayName && log.lineDisplayName) {
-        lineDisplayName = log.lineDisplayName;
-      }
+      if (!lineDisplayName && log.lineDisplayName) lineDisplayName = log.lineDisplayName;
 
-      const isBound = Boolean(contract || lineDisplayName);
-      return {
-        boundName,
-        logRecordedName,
-        lineDisplayName,
-        isBound
-      };
+      return { boundName, logRecordedName, lineDisplayName, isBound: Boolean(contract || lineDisplayName) };
     }
 
     function renderLogsTable() {
@@ -1685,20 +1985,26 @@
       const sortOrderEl = document.getElementById("filter-log-sort");
       const sortOrder = sortOrderEl ? sortOrderEl.value : "ASC";
       const indicatorEl = document.getElementById("th-sort-indicator");
-      if (indicatorEl) {
-        indicatorEl.textContent = sortOrder === "ASC" ? "↑ (น้อย→มาก)" : "↓ (มาก→น้อย)";
-      }
+      if (indicatorEl) indicatorEl.textContent = sortOrder === "ASC" ? "↑ (น้อย→มาก)" : "↓ (มาก→น้อย)";
 
       const rows = getFilteredLogs();
 
       let approvedSum = 0;
+      let approvedInstSum = 0;
+      let approvedPenaltySum = 0;
+
       rows.forEach(r => {
         if ((r.status || "").toUpperCase() === "APPROVED") {
-          approvedSum += Number(r.slipAmount || r.expectedAmount || 0);
+          const split = getSplitAmountsForLog(r);
+          approvedSum += split.totalAmt;
+          approvedInstSum += split.instAmt;
+          approvedPenaltySum += split.penaltyAmt;
         }
       });
 
       document.getElementById("filter-summary-count").textContent = rows.length;
+      document.getElementById("filter-summary-inst").textContent = formatTHB(approvedInstSum);
+      document.getElementById("filter-summary-penalty").textContent = formatTHB(approvedPenaltySum);
       document.getElementById("filter-summary-amount").textContent = formatTHB(approvedSum, true);
 
       if (rows.length === 0) {
@@ -1708,7 +2014,7 @@
 
       tbody.innerHTML = rows.map(log => {
         const st = (log.status || "").toUpperCase();
-        const amt = Number(log.slipAmount || log.expectedAmount || 0);
+        const split = getSplitAmountsForLog(log);
         const isCash = (log.paymentMethod || log.paymentType || "").toUpperCase() === "CASH" || String(log.txId || "").startsWith("CASH-");
         const effIso = log._effectiveIso || log.createdAt;
         const rawDateKey = getLocalDateKey(new Date(effIso));
@@ -1750,10 +2056,6 @@
               </div>
               <p class="text-xs font-semibold text-slate-800 mt-0.5">${escapeHtml(boundInfo.boundName)}</p>
               ${boundInfo.lineDisplayName ? `<p class="text-[10px] text-emerald-700 font-medium">LINE: ${escapeHtml(boundInfo.lineDisplayName)}</p>` : ""}
-              ${boundInfo.logRecordedName && boundInfo.logRecordedName !== boundInfo.boundName
-                ? `<p class="text-[10px] text-slate-400">ชื่อในรายการเดิม: ${escapeHtml(boundInfo.logRecordedName)}</p>`
-                : ""
-              }
             </td>
             <td class="py-3 px-4">
               <p class="text-xs font-semibold text-slate-800">${escapeHtml(slipSender)}</p>
@@ -1763,8 +2065,16 @@
               }
             </td>
             <td class="py-3 px-4 text-xs font-semibold text-slate-700">งวดที่ ${escapeHtml(log.installmentNo || "-")}</td>
-            <td class="py-3 px-4 text-right font-bold text-xs ${st === "REJECTED" ? "text-slate-400 line-through" : "text-slate-800"}">
-              ${formatTHB(amt, true)}
+            <td class="py-3 px-4 text-right">
+              <p class="font-bold text-xs ${st === "REJECTED" ? "text-slate-400 line-through" : "text-slate-800"}">
+                ${formatTHB(split.totalAmt, true)}
+              </p>
+              ${split.penaltyAmt > 0 ? `
+                <div class="mt-0.5 space-y-0.5">
+                  <p class="text-[10px] font-semibold text-emerald-700">ค่างวด: ${formatTHB(split.instAmt)}</p>
+                  <p class="text-[10px] font-bold text-rose-600">ค่าปรับ/ปลด: ${formatTHB(split.penaltyAmt)}</p>
+                </div>
+              ` : ""}
             </td>
             <td class="py-3 px-4 text-center">${statusBadge}</td>
             <td class="py-3 px-4 text-xs text-slate-500 max-w-[200px]">
@@ -1784,9 +2094,432 @@
 
     /**
      * =========================================================================
-     * 9. ลบรายการยอดชำระ (Delete Transaction)
+     * 8. พิมพ์ประวัติชำระเงินประจำรอบเป็นไฟล์ PDF (แบบฟอร์มตาราง 30 แถวตามต้นฉบับ)
      * =========================================================================
      */
+    function formatDateKeyShortBE(dateKey) {
+      if (!dateKey || !dateKey.includes("-")) return "";
+      const [yStr, mStr, dStr] = dateKey.split("-");
+      const yNum = parseInt(yStr, 10);
+      const yBE = yNum > 2400 ? yNum : yNum + 543;
+      return `${dStr}/${mStr}/${String(yBE).slice(-2)}`;
+    }
+
+    function formatPurchaseDateShortBE(rawStr) {
+      if (!rawStr) return "";
+      const d = parseThaiPurchaseDate(rawStr);
+      if (!d || isNaN(d.getTime())) return String(rawStr).trim();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyBE = String(d.getFullYear() + 543).slice(-2);
+      return `${dd}/${mm}/${yyBE}`;
+    }
+
+    function formatTimeDot(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      return `${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getActiveRoundDateHeaderBE() {
+      const preset = document.getElementById("filter-log-date-preset").value;
+      const currentRoundKey = getCurrentAccountingDateKey();
+      if (preset === "SINGLE_DAY") {
+        const val = document.getElementById("filter-single-date").value || currentRoundKey;
+        return formatDateKeyShortBE(val);
+      }
+      if (preset === "TODAY") return formatDateKeyShortBE(currentRoundKey);
+      if (preset === "YESTERDAY") return formatDateKeyShortBE(addDaysToDateKey(currentRoundKey, -1));
+      if (preset === "CUSTOM") {
+        const s = document.getElementById("filter-date-start").value;
+        const e = document.getElementById("filter-date-end").value;
+        if (s && e && s === e) return formatDateKeyShortBE(s);
+        return `${formatDateKeyShortBE(s)} - ${formatDateKeyShortBE(e)}`;
+      }
+      if (preset === "THIS_MONTH") {
+        const [yStr, mStr] = currentRoundKey.split("-");
+        const yBE = parseInt(yStr, 10) + 543;
+        return `เดือน ${mStr}/${String(yBE).slice(-2)}`;
+      }
+      return formatDateKeyShortBE(currentRoundKey);
+    }
+
+    function printRoundReportPDF() {
+      const filtered = getFilteredLogs().filter(r => (r.status || "").toUpperCase() === "APPROVED");
+      if (filtered.length === 0) {
+        showToast("ไม่มีรายการที่อนุมัติแล้วในรอบนี้สำหรับพิมพ์ PDF", "error");
+        return;
+      }
+
+      const roundDateLabel = getActiveRoundDateHeaderBE();
+      const installmentEntries = [];
+      let totalInstallmentMoney = 0;
+
+      filtered.forEach(log => {
+        const split = getSplitAmountsForLog(log);
+        const isCash = (log.paymentMethod || log.paymentType || "").toUpperCase() === "CASH" || String(log.txId || "").startsWith("CASH-");
+        const effIso = log._effectiveIso || log.createdAt;
+        const timeText = isCash ? "เงินสด" : formatTimeDot(effIso);
+        const code = String(log.deviceCode || "").trim();
+        const contract = code && code !== "UNBOUND" ? adminState.contracts[code] : null;
+        const boundInfo = getBoundCustomerInfoForLog(log);
+
+        const purchaseDateShort = contract ? formatPurchaseDateShortBE(contract.purchaseDate) : "";
+        const rawPhone = contract ? String(contract.phone || "").replace(/\D/g, "") : "";
+        const phone4 = rawPhone.length >= 4 ? rawPhone.slice(-4) : (rawPhone || "-");
+        const modelText = contract ? String(contract.model || "-") : "-";
+        const fullName = boundInfo.boundName || "-";
+
+        // รายการค่างวดลงตารางหลัก
+        if (split.instAmt > 0) {
+          totalInstallmentMoney += split.instAmt;
+          installmentEntries.push({
+            time: timeText,
+            purchaseDate: purchaseDateShort,
+            name: fullName,
+            phone4: phone4,
+            model: modelText,
+            code: code || "-",
+            instNo: String(log.installmentNo || "-"),
+            amount: split.instAmt
+          });
+        }
+      });
+
+      const ROWS_PER_PAGE = 40;
+      const totalPages = Math.max(1, Math.ceil(installmentEntries.length / ROWS_PER_PAGE));
+      const pagesHtml = [];
+
+      for (let p = 0; p < totalPages; p++) {
+        const startIdx = p * ROWS_PER_PAGE;
+        const pageSlice = installmentEntries.slice(startIdx, startIdx + ROWS_PER_PAGE);
+        const isLastPage = (p === totalPages - 1);
+
+        let rowsHtml = "";
+        for (let r = 0; r < ROWS_PER_PAGE; r++) {
+          const seqNo = startIdx + r + 1;
+          const item = pageSlice[r];
+          if (item) {
+            rowsHtml += `
+              <tr>
+                <td class="col-time">${escapeHtml(item.time)}</td>
+                <td class="col-seq">${seqNo}</td>
+                <td class="col-pdate">${escapeHtml(item.purchaseDate)}</td>
+                <td class="col-name">${escapeHtml(item.name)}</td>
+                <td class="col-phone">${escapeHtml(item.phone4)}</td>
+                <td class="col-model">${escapeHtml(item.model)}</td>
+                <td class="col-code">${escapeHtml(item.code)}</td>
+                <td class="col-inst">${escapeHtml(item.instNo)}</td>
+                <td class="col-amt">${Number(item.amount).toLocaleString("th-TH")}</td>
+              </tr>
+            `;
+          } else {
+            rowsHtml += `
+              <tr>
+                <td class="col-time"></td>
+                <td class="col-seq">${seqNo}</td>
+                <td class="col-pdate"></td>
+                <td class="col-name"></td>
+                <td class="col-phone"></td>
+                <td class="col-model"></td>
+                <td class="col-code"></td>
+                <td class="col-inst"></td>
+                <td class="col-amt"></td>
+              </tr>
+            `;
+          }
+        }
+
+        // ส่วนสรุปยอดและชื่อผู้จัดทำ (แสดงท้ายหน้าสุดท้าย)
+        let bottomSectionHtml = "";
+        if (isLastPage) {
+          bottomSectionHtml = `
+            <div class="bottom-area">
+              <div class="summary-sign">
+                <div class="summary-line">
+                  <span class="dot-val" style="min-width:48px;">${installmentEntries.length}</span> รายการ
+                  <span class="dot-val" style="min-width:100px;">${totalInstallmentMoney.toLocaleString("th-TH")}</span> บาท
+                  <span class="dot-val" style="min-width:96px;">${escapeHtml(adminState.adminName || "")}</span> ผู้จัดทำ
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        pagesHtml.push(`
+          <div class="sheet-page ${p < totalPages - 1 ? "page-break" : ""}">
+            <div class="page-header">
+              <div class="date-title">
+                วันที่ <span class="date-dots">${escapeHtml(roundDateLabel)}</span>
+              </div>
+              <div class="page-circle">${p + 1}</div>
+            </div>
+
+            <table class="main-table">
+              <thead>
+                <tr>
+                  <th class="col-time">เวลา</th>
+                  <th class="col-seq">ลำดับ</th>
+                  <th class="col-pdate">วันที่ซื้อ</th>
+                  <th class="col-name">ชื่อ</th>
+                  <th class="col-phone">เบอร์โทร</th>
+                  <th class="col-model">รุ่น</th>
+                  <th class="col-code">รหัสลูกค้า</th>
+                  <th class="col-inst">งวดที่</th>
+                  <th class="col-amt">จำนวนเงิน</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+              </tbody>
+            </table>
+
+            ${bottomSectionHtml}
+          </div>
+        `);
+      }
+
+      const printDocHtml = `<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>รายงานยอดผ่อนประจำรอบ ${escapeHtml(roundDateLabel)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm 8mm 8mm 8mm;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Sarabun', sans-serif;
+      color: #111827;
+      background: #e2e8f0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .no-print-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    .no-print-bar button {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-family: 'Sarabun', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-print-now {
+      background: #10b981;
+      color: #fff;
+    }
+    .btn-print-now:hover { background: #059669; }
+    .btn-close-win {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .sheet-page {
+      width: 210mm;
+      min-height: 280mm;
+      margin: 12px auto;
+      padding: 8mm 8mm 8mm 8mm;
+      background: #ffffff;
+      box-shadow: 0 6px 24px rgba(15,23,42,0.15);
+    }
+    .page-header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .date-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .date-dots {
+      display: inline-block;
+      min-width: 150px;
+      text-align: center;
+      border-bottom: 1px dotted #111827;
+      padding: 0 12px 1px;
+      font-size: 15px;
+    }
+    .page-circle {
+      position: absolute;
+      right: 6mm;
+      top: -2px;
+      width: 24px;
+      height: 24px;
+      border: 1.5px solid #111827;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .main-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11.5px;
+    }
+    .main-table th,
+    .main-table td {
+      border: 1px solid #334155;
+      height: 21.5px;
+      padding: 1px 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .main-table thead th {
+      background: #cbd5e1;
+      font-weight: 700;
+      text-align: center;
+      height: 24px;
+      font-size: 11.5px;
+    }
+    .col-time  { width: 15mm; text-align: center; font-weight: 600; color: #1e293b; }
+    .col-seq   { width: 10mm; text-align: center; background: #e2e8f0; font-weight: 600; }
+    .col-pdate { width: 17mm; text-align: center; }
+    .col-name  { width: 34mm; text-align: left; padding-left: 5px !important; }
+    .col-phone { width: 15mm; text-align: center; }
+    .col-model { width: 44mm; text-align: left; padding-left: 5px !important; }
+    .col-code  { width: 18mm; text-align: center; font-weight: 600; }
+    .col-inst  { width: 13mm; text-align: center; font-weight: 600; }
+    .col-amt   { width: 22mm; text-align: right; padding-right: 6px !important; font-weight: 600; }
+
+    .bottom-area {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      margin-top: 12px;
+    }
+    .summary-sign {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .dot-val {
+      display: inline-block;
+      border-bottom: 1px dotted #111827;
+      text-align: center;
+      font-weight: 700;
+      padding: 0 4px;
+      margin: 0 2px;
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .no-print-bar { display: none !important; }
+      .sheet-page {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <div>
+      <strong>แบบฟอร์มบันทึกยอดผ่อนประจำรอบ (${escapeHtml(roundDateLabel)})</strong>
+      <span style="font-size:12px; color:#94a3b8; margin-left:8px;">ทั้งหมด ${installmentEntries.length} รายการ | รวม ${totalInstallmentMoney.toLocaleString("th-TH")} บาท</span>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-print-now" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
+      <button class="btn-close-win" onclick="window.close()">ปิดหน้าต่าง</button>
+    </div>
+  </div>
+  ${pagesHtml.join("")}
+</body>
+</html>`;
+
+      const win = window.open("", "_blank");
+      if (!win) {
+        showToast("กรุณาอนุญาต Pop-up ของเบราว์เซอร์เพื่อเปิดหน้าพิมพ์ PDF", "error");
+        return;
+      }
+      win.document.open();
+      win.document.write(printDocHtml);
+      win.document.close();
+      win.focus();
+    }
+
+    /**
+     * คัดลอกรายการที่อนุมัติแล้วลง Google Sheets (ดึงเฉพาะยอดตัดค่างวด ไม่เอาค่าปรับไปปน)
+     */
+    function copyApprovedLogsForSheet() {
+      const rows = getFilteredLogs().filter(r => (r.status || "").toUpperCase() === "APPROVED");
+      const lines = [];
+      let skippedPenaltyOnly = 0;
+
+      rows.forEach(r => {
+        const split = getSplitAmountsForLog(r);
+        if (split.instAmt <= 0) {
+          skippedPenaltyOnly++;
+          return;
+        }
+        lines.push(`${r.deviceCode || ""}\t${r.installmentNo || ""}\t${split.instAmt}`);
+      });
+
+      if (lines.length === 0) {
+        showToast("ไม่มีรายการค่างวดที่อนุมัติแล้วสำหรับคัดลอก", "error");
+        return;
+      }
+
+      const text = lines.join("\n");
+      const msg = skippedPenaltyOnly > 0
+        ? `คัดลอก ${lines.length} รายการ (ข้ามรายการค่าปรับล้วน ${skippedPenaltyOnly} รายการ)`
+        : `คัดลอก ${lines.length} รายการ (เฉพาะค่างวด) พร้อมวางลง Sheet แล้ว!`;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg, "success")).catch(() => fallbackCopyStr(text, msg));
+      } else {
+        fallbackCopyStr(text, msg);
+      }
+    }
+
+    function fallbackCopyStr(text, msg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(msg, "success");
+    }
+
     function openDeleteModal(txId) {
       const tx = adminState.paymentLogs.find(l => l.txId === txId);
       if (!tx) return;
@@ -1822,12 +2555,10 @@
         }
 
         await Promise.all(tasks);
-
         closeDeleteModal();
         showToast("ลบรายการยอดชำระเรียบร้อยแล้ว", "success");
         await loadAllData(false);
       } catch (err) {
-        console.error("Delete Tx Error:", err);
         showToast("ลบรายการไม่สำเร็จ: " + err.message, "error");
       } finally {
         btn.disabled = false;
@@ -1835,11 +2566,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 10. แสดงตารางรายชื่อลูกค้าที่ผูก LINE แล้วเท่านั้น (BOUND CUSTOMERS)
-     * =========================================================================
-     */
     function renderCustomersTable() {
       const tbody = document.getElementById("customers-table-body");
       const q = (document.getElementById("filter-cust-search").value || "").trim().toLowerCase();
@@ -1850,29 +2576,23 @@
         if (!b) return;
         const info = { lineUserId: uid, ...b };
         bindingByLineId[uid] = info;
-        if (b.deviceCode) {
-          bindingByDeviceCode[String(b.deviceCode).trim()] = info;
-        }
+        if (b.deviceCode) bindingByDeviceCode[String(b.deviceCode).trim()] = info;
       });
 
       const boundEntries = Object.entries(adminState.contracts)
         .map(([code, c]) => {
           const bindInfo = (c.lineUserId && bindingByLineId[c.lineUserId]) || bindingByDeviceCode[code] || null;
-          const isBound = Boolean(c.lineUserId || bindInfo);
-          return { code, c, bindInfo, isBound };
+          return { code, c, bindInfo, isBound: Boolean(c.lineUserId || bindInfo) };
         })
         .filter(item => item.isBound);
 
       const summaryEl = document.getElementById("customers-bound-summary");
-      if (summaryEl) {
-        summaryEl.textContent = `แสดงเฉพาะลูกค้าที่ผูก LINE แล้ว (${boundEntries.length} ราย)`;
-      }
+      if (summaryEl) summaryEl.textContent = `แสดงเฉพาะลูกค้าที่ผูก LINE แล้ว (${boundEntries.length} ราย)`;
 
       const filtered = boundEntries.filter(({ code, c, bindInfo }) => {
         if (!q) return true;
         const lineName = (bindInfo && bindInfo.displayName) || "";
-        const hay = `${code} ${c.customerName || ""} ${lineName} ${c.phone || ""} ${c.model || ""}`.toLowerCase();
-        return hay.includes(q);
+        return `${code} ${c.customerName || ""} ${lineName} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q);
       });
 
       if (filtered.length === 0) {
@@ -1881,7 +2601,7 @@
       }
 
       tbody.innerHTML = filtered.map(({ code, c, bindInfo }) => {
-        const lineDisplayName = (bindInfo && bindInfo.displayName) ? bindInfo.displayName : "ผูกบัญชีแล้ว (ไม่พบชื่อแสดง)";
+        const lineDisplayName = (bindInfo && bindInfo.displayName) ? bindInfo.displayName : "ผูกบัญชีแล้ว";
         const boundAtText = (bindInfo && bindInfo.boundAt) ? `ผูกเมื่อ ${formatThaiDateTime(bindInfo.boundAt)}` : "";
         const statusStr = String(c.statusText || "ปกติ");
         const isOverdue = statusStr.includes("ค้าง");
@@ -1902,24 +2622,18 @@
             </td>
             <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(c.model || "-")}</td>
             <td class="py-3 px-4 text-right font-bold text-slate-800 text-xs">${formatTHB(c.installmentAmount)}</td>
-            <td class="py-3 px-4 text-center text-xs font-semibold text-slate-700">
-              ${Number(c.paidInstallments || 0)} / ${Number(c.totalInstallments || 0)} งวด
-            </td>
+            <td class="py-3 px-4 text-center text-xs font-semibold text-slate-700">${Number(c.paidInstallments || 0)} / ${Number(c.totalInstallments || 0)} งวด</td>
             <td class="py-3 px-4 text-center">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isOverdue ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">
-                ${escapeHtml(statusStr)}
-              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${isOverdue ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">${escapeHtml(statusStr)}</span>
             </td>
             <td class="py-3 px-4 text-center" onclick="event.stopPropagation()">
               <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
                 <button type="button" onclick="openCustomerDetailModal('${escapeAttr(code)}')"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-semibold transition shadow-sm">
-                  ดูข้อมูล / ตารางงวด
-                </button>
+                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-semibold transition shadow-sm">ดูข้อมูล</button>
+                <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(code)}')"
+                        class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold transition">ย้ายรหัส</button>
                 <button type="button" onclick="openDeleteCustomerModal('${escapeAttr(code)}')"
-                        class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition">
-                  ลบ
-                </button>
+                        class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition">ลบ</button>
               </div>
             </td>
           </tr>
@@ -1929,13 +2643,207 @@
 
     /**
      * =========================================================================
-     * 10.2 ยกเลิกการผูก LINE / ลบข้อมูลลูกค้า (Unlink or Delete Customer)
+     * ย้ายรหัสเครื่องลูกค้า (แสดงรหัสลูกค้าแทนเบอร์โทรในช่องค้นหา)
      * =========================================================================
      */
+    function openSwitchDeviceModal(oldDeviceCode) {
+      const c = adminState.contracts[oldDeviceCode];
+      if (!c) {
+        showToast("ไม่พบข้อมูลสัญญาของรหัสเครื่องนี้", "error");
+        return;
+      }
+
+      let matchedLineUserId = c.lineUserId || "";
+      let lineDisplayName = c.customerName || "-";
+      Object.entries(adminState.userBindings || {}).forEach(([uid, b]) => {
+        if (b && (String(b.deviceCode).trim() === String(oldDeviceCode).trim() || uid === matchedLineUserId)) {
+          matchedLineUserId = uid;
+          if (b.displayName) lineDisplayName = b.displayName;
+        }
+      });
+
+      if (!matchedLineUserId) {
+        showToast("รหัสเครื่องนี้ยังไม่ได้ผูกบัญชี LINE", "error");
+        return;
+      }
+
+      adminState.pendingSwitchDevice = {
+        oldDeviceCode: String(oldDeviceCode).trim(),
+        customerName: c.customerName || "-",
+        phone: String(c.phone || "").replace(/\D/g, ""),
+        model: c.model || "-",
+        lineUserId: matchedLineUserId,
+        lineDisplayName
+      };
+      adminState.selectedNewDeviceCode = null;
+
+      document.getElementById("switch-old-title").textContent = `รหัส ${oldDeviceCode} — ${c.customerName || "-"}`;
+      document.getElementById("switch-old-sub").textContent = `บัญชี LINE: ${lineDisplayName} • รุ่น: ${c.model || "-"} • โทร: ${c.phone || "-"}`;
+      document.getElementById("switch-migrate-pending").checked = true;
+
+      // ค้นหาสัญญาเครื่องใหม่ของลูกค้ารายนี้ (เทียบจากเบอร์โทรหรือชื่อ) แล้วแสดง "รหัสลูกค้า" แทนเบอร์โทร
+      const oldPhone = adminState.pendingSwitchDevice.phone;
+      const oldName = String(c.customerName || "").trim().toLowerCase();
+      const suggestedMatches = Object.entries(adminState.contracts || {})
+        .filter(([code, item]) => {
+          if (!item || String(code).trim() === String(oldDeviceCode).trim()) return false;
+          const itemPhone = String(item.phone || "").replace(/\D/g, "");
+          const itemName = String(item.customerName || "").trim().toLowerCase();
+          if (oldPhone && oldPhone.length >= 9 && itemPhone === oldPhone) return true;
+          if (oldName && oldName !== "-" && itemName === oldName) return true;
+          return false;
+        })
+        .sort((a, b) => (parseInt(b[0], 10) || 0) - (parseInt(a[0], 10) || 0));
+
+      const searchInput = document.getElementById("switch-device-search");
+      if (suggestedMatches.length > 0) {
+        // โชว์รหัสลูกค้าใหม่ที่พบแทนเบอร์โทร
+        searchInput.value = String(suggestedMatches[0][0]).trim();
+      } else {
+        searchInput.value = "";
+      }
+
+      updateSwitchConfirmButton();
+      searchTargetDeviceForSwitch();
+      document.getElementById("modal-switch-device").classList.remove("hidden");
+    }
+
+    function closeSwitchDeviceModal() {
+      adminState.pendingSwitchDevice = null;
+      adminState.selectedNewDeviceCode = null;
+      document.getElementById("modal-switch-device").classList.add("hidden");
+    }
+
+    function clearSwitchSearchInput() {
+      const inp = document.getElementById("switch-device-search");
+      inp.value = "";
+      adminState.selectedNewDeviceCode = null;
+      updateSwitchConfirmButton();
+      searchTargetDeviceForSwitch();
+      inp.focus();
+    }
+
+    function searchTargetDeviceForSwitch() {
+      const target = adminState.pendingSwitchDevice;
+      const resultsBox = document.getElementById("switch-device-results");
+      const searchEl = document.getElementById("switch-device-search");
+      const clearBtn = document.getElementById("btn-clear-switch-search");
+      if (!target || !resultsBox) return;
+
+      const rawVal = (searchEl.value || "").trim();
+      const q = rawVal.toLowerCase();
+      if (clearBtn) clearBtn.classList.toggle("hidden", !rawVal);
+
+      const matches = [];
+      for (const [code, c] of Object.entries(adminState.contracts || {})) {
+        if (!c || String(code).trim() === target.oldDeviceCode) continue;
+        if (!q) {
+          // ถ้าช่องค้นหาว่าง ให้ช่วยแนะนำสัญญาที่มีเบอร์หรือชื่อตรงกัน
+          const itemPhone = String(c.phone || "").replace(/\D/g, "");
+          const itemName = String(c.customerName || "").trim().toLowerCase();
+          if ((target.phone && itemPhone === target.phone) || (target.customerName && itemName === target.customerName.toLowerCase())) {
+            matches.push({ code, c });
+          }
+        } else if (`${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
+          matches.push({ code, c });
+          if (matches.length >= 30) break;
+        }
+      }
+
+      matches.sort((a, b) => (parseInt(b.code, 10) || 0) - (parseInt(a.code, 10) || 0));
+
+      if (matches.length === 0) {
+        resultsBox.innerHTML = `<p class="p-5 text-center text-xs text-slate-400">${q ? `ไม่พบรหัสเครื่องที่ตรงกับ "${escapeHtml(rawVal)}"` : "พิมพ์รหัสลูกค้าใหม่ ชื่อลูกค้า หรือเบอร์โทรเพื่อค้นหา"}</p>`;
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(({ code, c }) => {
+        const isSelected = adminState.selectedNewDeviceCode === code;
+        const paid = Number(c.paidInstallments || 0);
+        const total = Number(c.totalInstallments || 0);
+        return `
+          <button type="button" onclick="selectTargetDeviceForSwitch('${escapeAttr(code)}')"
+                  class="w-full p-3.5 text-left transition flex items-center justify-between gap-3 ${isSelected ? "bg-blue-50/90 ring-2 ring-inset ring-blue-500" : "hover:bg-slate-50"}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${isSelected ? "bg-blue-600 text-white border-blue-600" : "bg-blue-50 text-blue-700 border-blue-200"}">${escapeHtml(code)}</span>
+                <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(c.model || "-")} • โทร ${escapeHtml(c.phone || "-")}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs sm:text-sm font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
+              <p class="text-[11px] text-slate-400">${paid}/${total} งวด</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectTargetDeviceForSwitch(newCode) {
+      adminState.selectedNewDeviceCode = String(newCode).trim();
+      updateSwitchConfirmButton();
+      searchTargetDeviceForSwitch();
+    }
+
+    function updateSwitchConfirmButton() {
+      const btn = document.getElementById("btn-confirm-switch-device");
+      if (!btn) return;
+      if (adminState.selectedNewDeviceCode) {
+        btn.disabled = false;
+        btn.textContent = `ยืนยันย้ายไปรหัส ${adminState.selectedNewDeviceCode}`;
+      } else {
+        btn.disabled = true;
+        btn.textContent = "ยืนยันย้ายรหัสเครื่อง";
+      }
+    }
+
+    async function confirmSwitchDeviceBinding() {
+      const target = adminState.pendingSwitchDevice;
+      const newCode = adminState.selectedNewDeviceCode;
+      if (!target || !newCode) return;
+
+      const newContract = adminState.contracts[newCode] || {};
+      const migratePendingLogs = document.getElementById("switch-migrate-pending").checked;
+
+      const btn = document.getElementById("btn-confirm-switch-device");
+      btn.disabled = true;
+      btn.textContent = "กำลังย้ายรหัสเครื่อง...";
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "switchDeviceBinding",
+            oldDeviceCode: target.oldDeviceCode,
+            newDeviceCode: newCode,
+            lineUserId: target.lineUserId,
+            displayName: target.lineDisplayName,
+            newCustomerName: newContract.customerName || target.customerName,
+            newPhone: newContract.phone || target.phone,
+            migratePendingLogs,
+            adminName: adminState.adminName
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.error || "ย้ายรหัสเครื่องไม่สำเร็จ");
+
+        closeSwitchDeviceModal();
+        closeCustomerDetailModal();
+        const extraMsg = result.migratedLogsCount > 0 ? ` (ย้ายสลิปรอตรวจ ${result.migratedLogsCount} รายการ)` : "";
+        showToast(`ย้ายจากรหัส ${target.oldDeviceCode} → ${newCode} เรียบร้อยแล้ว${extraMsg}`, "success");
+        await loadAllData(false);
+      } catch (err) {
+        console.error("Switch Device Error:", err);
+        showToast("ย้ายรหัสเครื่องไม่สำเร็จ: " + err.message, "error");
+        updateSwitchConfirmButton();
+      }
+    }
+
     function openDeleteCustomerModal(deviceCode) {
       const c = adminState.contracts[deviceCode];
       if (!c) return;
-
       let matchedLineUserId = c.lineUserId || "";
       let lineDisplayName = "-";
       Object.entries(adminState.userBindings || {}).forEach(([uid, b]) => {
@@ -1945,13 +2853,7 @@
         }
       });
 
-      adminState.pendingDeleteCustomer = {
-        deviceCode: deviceCode,
-        customerName: c.customerName || "-",
-        lineUserId: matchedLineUserId,
-        lineDisplayName: lineDisplayName
-      };
-
+      adminState.pendingDeleteCustomer = { deviceCode, customerName: c.customerName || "-", lineUserId: matchedLineUserId, lineDisplayName };
       document.getElementById("del-cust-title").textContent = `รหัส ${deviceCode} — ${c.customerName || "-"}`;
       document.getElementById("del-cust-sub").textContent = `บัญชี LINE: ${lineDisplayName} • รุ่น: ${c.model || "-"}`;
       document.getElementById("modal-delete-customer").classList.remove("hidden");
@@ -1965,7 +2867,6 @@
     async function executeCustomerDeleteAction(mode) {
       const target = adminState.pendingDeleteCustomer;
       if (!target) return;
-
       const btnUnlink = document.getElementById("btn-unlink-customer");
       const btnDelAll = document.getElementById("btn-full-delete-customer");
       btnUnlink.disabled = true;
@@ -1974,7 +2875,6 @@
       const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
       try {
         const tasks = [];
-
         Object.entries(adminState.userBindings || {}).forEach(([uid, b]) => {
           if (uid === target.lineUserId || (b && String(b.deviceCode).trim() === String(target.deviceCode).trim())) {
             tasks.push(fetch(`${base}/userBindings/${encodeURIComponent(uid)}.json`, { method: "DELETE" }));
@@ -1989,18 +2889,11 @@
         }
 
         await Promise.all(tasks);
-
         closeDeleteCustomerModal();
         closeCustomerDetailModal();
-        showToast(
-          mode === "UNLINK"
-            ? `ยกเลิกการผูก LINE ของรหัส ${target.deviceCode} เรียบร้อยแล้ว`
-            : `ลบข้อมูลลูกค้า ${target.deviceCode} ออกจากระบบเรียบร้อยแล้ว`,
-          "success"
-        );
+        showToast(mode === "UNLINK" ? `ปลดผูก LINE รหัส ${target.deviceCode} แล้ว` : `ลบข้อมูลลูกค้า ${target.deviceCode} แล้ว`, "success");
         await loadAllData(false);
       } catch (err) {
-        console.error("Delete Customer Error:", err);
         showToast("ดำเนินการไม่สำเร็จ: " + err.message, "error");
       } finally {
         btnUnlink.disabled = false;
@@ -2008,11 +2901,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 10.5 หน้าต่างดูข้อมูลลูกค้า ตารางงวด และประวัติการชำระ (รวมข้อมูลจากชีตเก่า)
-     * =========================================================================
-     */
     function switchCustModalTab(tab) {
       const schPanel = document.getElementById("cust-modal-panel-schedule");
       const histPanel = document.getElementById("cust-modal-panel-history");
@@ -2040,7 +2928,6 @@
       const c = adminState.contracts[deviceCode];
       if (!c) return;
 
-      // หาชื่อ LINE จาก userBindings
       let lineDisplayName = "ผูกบัญชีแล้ว";
       Object.values(adminState.userBindings || {}).forEach(b => {
         if (b && String(b.deviceCode).trim() === String(deviceCode).trim() && b.displayName) {
@@ -2053,11 +2940,8 @@
       document.getElementById("cust-modal-line").textContent = `LINE: ${lineDisplayName}`;
       document.getElementById("cust-modal-sub").textContent =
         `รุ่น: ${c.model || "-"} • เบอร์โทร: ${c.phone || "-"} • วันที่ซื้อ: ${c.purchaseDate || "-"} • ชำระทุกวันที่: ${c.dueDay || "-"}`;
-
-      const delBtn = document.getElementById("btn-cust-modal-delete");
-      if (delBtn) {
-        delBtn.onclick = () => openDeleteCustomerModal(deviceCode);
-      }
+      document.getElementById("btn-cust-modal-switch").onclick = () => openSwitchDeviceModal(deviceCode);
+      document.getElementById("btn-cust-modal-delete").onclick = () => openDeleteCustomerModal(deviceCode);
 
       document.getElementById("cust-modal-inst-amt").textContent = formatTHB(c.installmentAmount);
       document.getElementById("cust-modal-progress").textContent = `${Number(c.paidInstallments || 0)} / ${Number(c.totalInstallments || 0)} งวด`;
@@ -2066,7 +2950,7 @@
 
       const schPanel = document.getElementById("cust-modal-panel-schedule");
       const histPanel = document.getElementById("cust-modal-panel-history");
-      schPanel.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">กำลังโหลดตารางงวดและประวัติการชำระจากชีตเก่า...</p>`;
+      schPanel.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">กำลังโหลดตารางงวด...</p>`;
       histPanel.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">กำลังโหลดประวัติการชำระ...</p>`;
 
       switchCustModalTab("schedule");
@@ -2080,17 +2964,10 @@
           const histData = await res.json();
           if (histData) {
             historyArr = Object.entries(histData).map(([id, val]) => ({ id, ...val }));
-            historyArr.sort((a, b) => {
-              const ta = new Date(a.slipDateTime || a.date || 0).getTime();
-              const tb = new Date(b.slipDateTime || b.date || 0).getTime();
-              if (!isNaN(ta) && !isNaN(tb)) return ta - tb;
-              return String(a.id).localeCompare(String(b.id));
-            });
+            historyArr.sort((a, b) => new Date(a.slipDateTime || a.date || 0).getTime() - new Date(b.slipDateTime || b.date || 0).getTime());
           }
         }
-      } catch (err) {
-        console.error("Load customer history error:", err);
-      }
+      } catch (err) {}
 
       document.getElementById("cust-modal-hist-count").textContent = historyArr.length;
 
@@ -2108,14 +2985,10 @@
         if (rangeMatch && instAmt > 0) {
           const s = parseInt(rangeMatch[1], 10);
           const e = parseInt(rangeMatch[2], 10);
-          for (let k = s; k <= e; k++) {
-            paidByInst[k] = (paidByInst[k] || 0) + instAmt;
-          }
+          for (let k = s; k <= e; k++) paidByInst[k] = (paidByInst[k] || 0) + instAmt;
         } else {
           const num = parseInt(rawInst.replace(/\D/g, ""), 10);
-          if (!isNaN(num)) {
-            paidByInst[num] = (paidByInst[num] || 0) + amt;
-          }
+          if (!isNaN(num)) paidByInst[num] = (paidByInst[num] || 0) + amt;
         }
       });
 
@@ -2128,34 +3001,23 @@
         const schRows = [];
         for (let i = 1; i <= total; i++) {
           const dueDate = baseDate ? addMonthsClampedAdmin(baseDate, i) : null;
-          const dueStr = dueDate
-            ? dueDate.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })
-            : (c.dueDay ? `ทุกวันที่ ${c.dueDay}` : `งวดที่ ${i}`);
-
+          const dueStr = dueDate ? dueDate.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" }) : `งวดที่ ${i}`;
           let paidAmt = paidByInst[i] || 0;
-          if (i <= paidFromSheet && paidAmt < instAmt) {
-            paidAmt = instAmt;
-          }
+          if (i <= paidFromSheet && paidAmt < instAmt) paidAmt = instAmt;
 
           const isPaidFull = instAmt > 0 ? paidAmt >= instAmt - 0.01 : i <= paidFromSheet;
           const isPartial = !isPaidFull && paidAmt > 0;
           const isOverdue = !isPaidFull && dueDate && dueDate < today;
 
           let badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">ยังไม่ชำระ</span>`;
-          if (isPaidFull) {
-            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ชำระครบแล้ว</span>`;
-          } else if (isPartial) {
-            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">จ่ายแล้ว ${formatTHB(paidAmt)} (ขาด ${formatTHB(instAmt - paidAmt)})</span>`;
-          } else if (isOverdue) {
-            badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">เกินกำหนดชำระ</span>`;
-          }
+          if (isPaidFull) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">ชำระครบแล้ว</span>`;
+          else if (isPartial) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">ขาด ${formatTHB(instAmt - paidAmt)}</span>`;
+          else if (isOverdue) badge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">เกินกำหนดชำระ</span>`;
 
           schRows.push(`
             <div class="flex items-center justify-between p-3 rounded-2xl border ${isOverdue ? "border-rose-200 bg-rose-50/30" : isPaidFull ? "border-emerald-100 bg-emerald-50/20" : "border-slate-100 bg-white"}">
               <div class="flex items-center gap-3">
-                <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${isPaidFull ? "bg-emerald-100 text-emerald-700" : isOverdue ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-700"}">
-                  ง.${i}
-                </span>
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${isPaidFull ? "bg-emerald-100 text-emerald-700" : isOverdue ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-700"}">ง.${i}</span>
                 <div>
                   <p class="text-xs font-bold text-slate-800">งวดที่ ${i} <span class="font-normal text-slate-500">(${formatTHB(instAmt)})</span></p>
                   <p class="text-[11px] text-slate-500">ครบกำหนด: ${dueStr}</p>
@@ -2169,38 +3031,25 @@
       }
 
       if (historyArr.length === 0) {
-        histPanel.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">ไม่พบประวัติการชำระในระบบหรือชีตเก่า (กรุณากดซิงค์ชีต "ผ่อน" ใน Apps Script หากยังไม่ได้ซิงค์)</p>`;
+        histPanel.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">ไม่พบประวัติการชำระ</p>`;
       } else {
         histPanel.innerHTML = historyArr.map(h => {
           const st = (h.status || "").toUpperCase();
-          const isFromOldSheet = h.source === "SHEET" || String(h.id).startsWith("SHEET_ROW_");
-          const sourceBadge = isFromOldSheet
-            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">ข้อมูลชีตเก่า</span>`
-            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">ผ่าน LIFF</span>`;
-
-          let statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">ชำระแล้ว</span>`;
-          if (st === "PENDING_ADMIN") statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">รอตรวจ</span>`;
-          else if (st === "REJECTED") statusBadge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">ไม่ผ่าน</span>`;
-
+          const pen = Number(h.penaltyAmount || 0);
           return `
             <div class="flex items-center justify-between p-3 rounded-2xl border border-slate-100 bg-white">
               <div class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
-                  ง.${escapeHtml(h.installmentNo || "-")}
-                </span>
+                <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">ง.${escapeHtml(h.installmentNo || "-")}</span>
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <p class="text-xs font-bold text-slate-800">งวดที่ ${escapeHtml(h.installmentNo || "-")}</p>
-                    ${statusBadge}
-                    ${sourceBadge}
-                  </div>
+                  <p class="text-xs font-bold text-slate-800">งวดที่ ${escapeHtml(h.installmentNo || "-")}</p>
                   <p class="text-[11px] text-slate-500 mt-0.5">${formatThaiDateTime(h.slipDateTime || h.date)}</p>
                   ${h.note ? `<p class="text-[10px] text-slate-400 truncate">${escapeHtml(h.note)}</p>` : ""}
                 </div>
               </div>
-              <p class="text-sm font-bold ${st === "REJECTED" ? "text-slate-400 line-through" : "text-slate-800"} shrink-0">
-                ${formatTHB(h.amount, true)}
-              </p>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-bold ${st === "REJECTED" ? "text-slate-400 line-through" : "text-slate-800"}">${formatTHB(h.amount, true)}</p>
+                ${pen > 0 ? `<p class="text-[10px] font-bold text-rose-600">+ค่าปรับ ${formatTHB(pen)}</p>` : ""}
+              </div>
             </div>
           `;
         }).join("");
@@ -2231,12 +3080,12 @@
       }
       const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
       if (slashMatch) {
-        const p1 = parseInt(slashMatch[1], 10);
-        const p2 = parseInt(slashMatch[2], 10);
+        const day = parseInt(slashMatch[1], 10);
+        const month = parseInt(slashMatch[2], 10) - 1;
         let year = parseInt(slashMatch[3], 10);
-        if (year < 100) year += 2000;
+        if (year < 100) year += 2500;
         if (year > 2400) year -= 543;
-        return new Date(year, p2 - 1, p1);
+        return new Date(year, month, day);
       }
       const d = new Date(s);
       return isNaN(d.getTime()) ? null : d;
@@ -2250,134 +3099,6 @@
       return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
     }
 
-    /**
-     * =========================================================================
-     * 11. คัดลอกลง Google Sheet (คนแรก → คนสุดท้าย) & Export Excel (CSV)
-     * =========================================================================
-     */
-
-    /**
-     * คัดลอกข้อมูลแบบ Tab-Separated Values (TSV) สำหรับวางใน Google Sheet แยกเป็น 3 คอลัมน์:
-     * คอลัมน์ A: รหัสลูกค้า | คอลัมน์ B: งวดที่ | คอลัมน์ C: จำนวนเงิน
-     * เรียงจากลูกค้าที่จ่ายมาคนแรก → คนสุดท้าย (ASC) โดยอัตโนมัติ
-     */
-    async function copyLogsForGoogleSheet() {
-      const statusFilter = document.getElementById("filter-log-status").value;
-      const filteredRows = getFilteredLogs();
-
-      // หากตัวกรองเป็น "ทุกสถานะ" ให้ดึงเฉพาะรายการที่ชำระสำเร็จ (APPROVED) เพื่อป้องกันคัดลอกสลิปที่ไม่ผ่าน
-      let targetRows = statusFilter === "ALL"
-        ? filteredRows.filter(r => (r.status || "").toUpperCase() === "APPROVED")
-        : filteredRows.slice();
-
-      if (targetRows.length === 0) {
-        showToast("ไม่พบรายการที่อนุมัติแล้วสำหรับคัดลอกลง Google Sheet", "error");
-        return;
-      }
-
-      // บังคับเรียงลำดับจากลูกค้าที่จ่ายมาคนแรก → คนสุดท้าย (เวลาน้อย → มาก)
-      targetRows.sort((a, b) => (a._effectiveTs || 0) - (b._effectiveTs || 0));
-
-      const tsvLines = targetRows.map(r => {
-        const deviceCode = String(r.deviceCode || "").trim().replace(/[\t\r\n]+/g, " ");
-        const installmentNo = String(r.installmentNo || "").trim().replace(/^งวดที่\s*/i, "").replace(/[\t\r\n]+/g, " ");
-        const rawAmt = Number(r.slipAmount || r.expectedAmount || 0);
-        // แสดงเป็นตัวเลขล้วน (ไม่มีลูกน้ำและไม่มี .00 หากเป็นจำนวนเต็ม) เพื่อให้ Google Sheet คำนวณได้ทันที
-        const amountStr = Number.isInteger(rawAmt) ? String(rawAmt) : String(Number(rawAmt.toFixed(2)));
-        return `${deviceCode}\t${installmentNo}\t${amountStr}`;
-      });
-
-      const tsvText = tsvLines.join("\n");
-
-      try {
-        await copyTextToClipboard(tsvText);
-        const firstCode = targetRows[0].deviceCode || "-";
-        const lastCode = targetRows[targetRows.length - 1].deviceCode || "-";
-        const rangeInfo = targetRows.length > 1 ? ` (${firstCode} → ${lastCode})` : ` (${firstCode})`;
-        showToast(`คัดลอก ${targetRows.length} รายการ${rangeInfo} แล้ว วางใน Google Sheet ได้เลย`, "success");
-      } catch (err) {
-        console.error("Copy to Google Sheet Error:", err);
-        showToast("ไม่สามารถคัดลอกลงคลิปบอร์ดได้ กรุณาลองใหม่อีกครั้ง", "error");
-      }
-    }
-
-    /**
-     * ตัวช่วยคัดลอกข้อความลงคลิปบอร์ด รองรับทั้ง Clipboard API และ Fallback สำหรับเบราว์เซอร์ทั่วไป
-     */
-    async function copyTextToClipboard(text) {
-      if (navigator.clipboard && window.isSecureContext) {
-        try {
-          await navigator.clipboard.writeText(text);
-          return;
-        } catch (err) {
-          console.warn("Clipboard API fallback:", err);
-        }
-      }
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.left = "-9999px";
-      textarea.style.top = "0";
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const copied = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      if (!copied) {
-        throw new Error("Copy command failed");
-      }
-    }
-
-    function exportLogsToCSV() {
-      const rows = getFilteredLogs();
-      if (rows.length === 0) {
-        showToast("ไม่มีข้อมูลสำหรับ Export", "error");
-        return;
-      }
-
-      const headers = ["ลำดับ", "เลขธุรกรรม", "วัน-เวลาโอนจริง", "เวลาส่งสลิปเข้าระบบ", "รอบบัญชีวันที่", "รหัสเครื่อง", "ชื่อลูกค้าที่ผูกระบบ", "ชื่อบัญชี LINE ที่ผูก", "ชื่อบัญชีผู้โอน (ชื่อสลิป)", "งวดที่", "ยอดเงิน", "สถานะ", "ผู้ตรวจสอบ", "หมายเหตุ"];
-      const csvLines = [headers.join(",")];
-
-      rows.forEach((r, idx) => {
-        const effIso = r._effectiveIso || r.createdAt;
-        const isCash = (r.paymentMethod || r.paymentType || "").toUpperCase() === "CASH" || String(r.txId || "").startsWith("CASH-");
-        const boundInfo = getBoundCustomerInfoForLog(r);
-        const line = [
-          idx + 1,
-          r.txId || "",
-          formatThaiDateTime(effIso),
-          formatThaiDateTime(r.createdAt),
-          formatAccountingDateThai(getAccountingDateKey(effIso)),
-          r.deviceCode || "",
-          boundInfo.boundName,
-          boundInfo.lineDisplayName || "-",
-          r.senderName || (isCash ? "ชำระเงินสดหน้าร้าน" : ""),
-          r.installmentNo || "",
-          Number(r.slipAmount || r.expectedAmount || 0).toFixed(2),
-          r.status || "",
-          r.verifiedBy || "",
-          r.failReason || ""
-        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
-        csvLines.push(line.join(","));
-      });
-
-      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `payment_report_${getLocalDateKey(new Date())}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast("ดาวน์โหลดไฟล์รายงานเรียบร้อยแล้ว", "success");
-    }
-
-    /**
-     * =========================================================================
-     * 11.5 ระบบรับชำระเงินสดหน้าร้าน (Cash Payment Workflow)
-     * =========================================================================
-     */
     function openCashPaymentModal(presetDeviceCode = null) {
       adminState.selectedCashCustomerCode = null;
       document.getElementById("cash-search-input").value = "";
@@ -2386,12 +3107,8 @@
       document.getElementById("cash-empty-hint").classList.remove("hidden");
       document.getElementById("cash-input-note").value = "";
       document.getElementById("modal-cash-payment").classList.remove("hidden");
-
-      if (presetDeviceCode && adminState.contracts[presetDeviceCode]) {
-        selectCustomerForCash(presetDeviceCode);
-      } else {
-        setTimeout(() => document.getElementById("cash-search-input").focus(), 100);
-      }
+      if (presetDeviceCode && adminState.contracts[presetDeviceCode]) selectCustomerForCash(presetDeviceCode);
+      else setTimeout(() => document.getElementById("cash-search-input").focus(), 100);
     }
 
     function closeCashPaymentModal() {
@@ -2402,25 +3119,19 @@
     function searchCustomerForCash() {
       const q = (document.getElementById("cash-search-input").value || "").trim().toLowerCase();
       const resultsBox = document.getElementById("cash-search-results");
-
-      if (!q) {
-        resultsBox.classList.add("hidden");
-        resultsBox.innerHTML = "";
-        return;
-      }
+      if (!q) { resultsBox.classList.add("hidden"); resultsBox.innerHTML = ""; return; }
 
       const matches = [];
       for (const [code, c] of Object.entries(adminState.contracts || {})) {
         if (!c) continue;
-        const hay = `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase();
-        if (hay.includes(q)) {
+        if (`${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
           matches.push({ code, c });
           if (matches.length >= 25) break;
         }
       }
 
       if (matches.length === 0) {
-        resultsBox.innerHTML = `<p class="p-3.5 text-center text-xs text-slate-400">ไม่พบรหัสเครื่องหรือชื่อลูกค้า "${escapeHtml(q)}"</p>`;
+        resultsBox.innerHTML = `<p class="p-3.5 text-center text-xs text-slate-400">ไม่พบข้อมูล "${escapeHtml(q)}"</p>`;
         resultsBox.classList.remove("hidden");
         return;
       }
@@ -2429,16 +3140,10 @@
         <button type="button" onclick="selectCustomerForCash('${escapeAttr(code)}')"
                 class="w-full p-3 text-left hover:bg-emerald-50 transition flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${escapeHtml(code)}</span>
-              <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
-            </div>
-            <p class="text-[11px] text-slate-500 truncate mt-0.5">รุ่น: ${escapeHtml(c.model || "-")} • โทร: ${escapeHtml(c.phone || "-")}</p>
+            <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">${escapeHtml(code)}</span>
+            <span class="text-xs font-bold text-slate-800 ml-1">${escapeHtml(c.customerName || "-")}</span>
           </div>
-          <div class="text-right shrink-0">
-            <p class="text-xs font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
-            <p class="text-[10px] text-slate-400">งวด ${Number(c.paidInstallments || 0)}/${Number(c.totalInstallments || 0)}</p>
-          </div>
+          <p class="text-xs font-bold text-slate-800 shrink-0">${formatTHB(c.installmentAmount)}/งวด</p>
         </button>
       `).join("");
       resultsBox.classList.remove("hidden");
@@ -2447,7 +3152,6 @@
     function selectCustomerForCash(deviceCode) {
       const c = adminState.contracts[deviceCode];
       if (!c) return;
-
       adminState.selectedCashCustomerCode = deviceCode;
       document.getElementById("cash-search-results").classList.add("hidden");
       document.getElementById("cash-empty-hint").classList.add("hidden");
@@ -2462,7 +3166,7 @@
       const nextInst = Math.min(paid + 1, total || paid + 1);
 
       document.getElementById("cash-cust-code").textContent = `รหัส ${deviceCode}`;
-      document.getElementById("cash-cust-line-badge").textContent = c.lineUserId ? "ผูก LINE แล้ว (ส่งใบเสร็จออโต้)" : "ยังไม่ผูก LINE";
+      document.getElementById("cash-cust-line-badge").textContent = c.lineUserId ? "ผูก LINE แล้ว" : "ยังไม่ผูก LINE";
       document.getElementById("cash-cust-name").textContent = c.customerName || "-";
       document.getElementById("cash-cust-model").textContent = `รุ่น: ${c.model || "-"} • โทร: ${c.phone || "-"}`;
       document.getElementById("cash-cust-inst-amt").textContent = formatTHB(instAmt);
@@ -2470,28 +3174,12 @@
       document.getElementById("cash-cust-overdue").textContent = formatTHB(overdueAmt);
 
       const presets = [];
-      if (instAmt > 0) {
-        presets.push({
-          label: `1 งวดปกติ (${formatTHB(instAmt)})`,
-          inst: String(nextInst),
-          amount: instAmt
-        });
+      if (instAmt > 0) presets.push({ label: `1 งวด (${formatTHB(instAmt)})`, inst: String(nextInst), amount: instAmt });
+      if (overdueAmt > 0 && overdueCount > 1) {
+        const endInst = Math.min(paid + overdueCount, total || paid + overdueCount);
+        presets.push({ label: `ยอดค้าง ${overdueCount} งวด (${formatTHB(overdueAmt)})`, inst: `${nextInst}-${endInst}`, amount: overdueAmt });
       }
-      if (overdueAmt > 0 && instAmt > 0) {
-        const endInst = Math.min(paid + overdueCount + 1, total || paid + overdueCount + 1);
-        presets.push({
-          label: `ค้าง + งวดนี้ (${formatTHB(overdueAmt + instAmt)})`,
-          inst: `${nextInst}-${endInst}`,
-          amount: overdueAmt + instAmt
-        });
-      }
-      if (payoffAmt > instAmt) {
-        presets.push({
-          label: `ปิดบัญชี (${formatTHB(payoffAmt)})`,
-          inst: nextInst < total ? `${nextInst}-${total}` : String(total),
-          amount: payoffAmt
-        });
-      }
+      if (payoffAmt > instAmt) presets.push({ label: `ปิดบัญชี (${formatTHB(payoffAmt)})`, inst: nextInst < total ? `${nextInst}-${total}` : String(total), amount: payoffAmt });
 
       document.getElementById("cash-quick-presets").innerHTML = presets.map(p => `
         <button type="button" onclick="applyCashPreset('${escapeAttr(p.inst)}', ${p.amount})"
@@ -2519,28 +3207,20 @@
 
     async function submitCashPayment() {
       const deviceCode = adminState.selectedCashCustomerCode;
-      if (!deviceCode) {
-        showToast("กรุณาเลือกลูกค้าก่อน", "error");
-        return;
-      }
-
+      if (!deviceCode) return;
       const installmentNo = document.getElementById("cash-input-installment").value.trim();
       const amount = parseFloat(document.getElementById("cash-input-amount").value);
       const note = document.getElementById("cash-input-note").value.trim();
       const contract = adminState.contracts[deviceCode] || {};
 
-      if (!installmentNo) {
-        showToast("กรุณาระบุงวดที่ชำระ", "error");
-        return;
-      }
-      if (!amount || amount <= 0) {
-        showToast("กรุณาระบุจำนวนเงินสดที่รับให้ถูกต้อง", "error");
+      if (!installmentNo || !amount || amount <= 0) {
+        showToast("กรุณากรอกงวดและยอดเงินสดให้ครบถ้วน", "error");
         return;
       }
 
       const btn = document.getElementById("btn-submit-cash");
       btn.disabled = true;
-      btn.textContent = "กำลังบันทึกยอดเงินสด...";
+      btn.textContent = "กำลังบันทึก...";
 
       try {
         const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
@@ -2548,11 +3228,11 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "recordCashPayment",
-            deviceCode: deviceCode,
+            deviceCode,
             customerName: contract.customerName || "",
-            installmentNo: installmentNo,
-            amount: amount,
-            note: note,
+            installmentNo,
+            amount,
+            note,
             adminName: adminState.adminName
           })
         });
@@ -2560,15 +3240,9 @@
         if (!result.success) throw new Error(result.error || "บันทึกเงินสดไม่สำเร็จ");
 
         closeCashPaymentModal();
-        showToast(
-          result.sentLineReceipt
-            ? `บันทึกเงินสด ${formatTHB(amount)} ลงชีตและส่งใบเสร็จ LINE แล้ว`
-            : `บันทึกเงินสด ${formatTHB(amount)} ลงชีต "(ผ่อน)" เรียบร้อยแล้ว`,
-          "success"
-        );
+        showToast(`บันทึกเงินสด ${formatTHB(amount)} เรียบร้อยแล้ว`, "success");
         await loadAllData(false);
       } catch (err) {
-        console.error("Cash Payment Error:", err);
         showToast("เกิดข้อผิดพลาด: " + err.message, "error");
       } finally {
         btn.disabled = false;
@@ -2576,11 +3250,6 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 12. HELPER FUNCTIONS
-     * =========================================================================
-     */
     function openSlipViewer(url, caption) {
       document.getElementById("modal-slip-img").src = url;
       document.getElementById("modal-slip-caption").textContent = caption || "ภาพหลักฐานการโอนเงิน";
@@ -2602,20 +3271,11 @@
       if (!iso) return "-";
       const d = new Date(iso);
       if (isNaN(d.getTime())) return String(iso);
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yyyy = d.getFullYear();
-      const hh = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      return `${dd}/${mm}/${yyyy} ${hh}:${min} น.`;
+      return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} น.`;
     }
 
     function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function escapeAttr(str) {
@@ -2629,11 +3289,7 @@
       const msg = document.getElementById("toast-msg");
       const icon = document.getElementById("toast-icon");
 
-      const styles = {
-        success: "bg-emerald-600",
-        error: "bg-rose-600",
-        info: "bg-slate-800"
-      };
+      const styles = { success: "bg-emerald-600", error: "bg-rose-600", info: "bg-slate-800" };
       box.className = `rounded-2xl px-4 py-3 shadow-xl flex items-center gap-3 text-sm font-medium text-white ${styles[type] || styles.info}`;
       icon.textContent = type === "success" ? "✓" : type === "error" ? "!" : "i";
       msg.textContent = message;
