@@ -121,6 +121,29 @@
         </button>
       </div>
 
+      <!-- ทางลัดสำหรับลูกค้าที่ยังไม่ผูกบัญชี / โอนมัดจำ / คนโอนแทน -->
+      <div class="mt-5">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-xs text-slate-400 font-medium">หรือ</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <button type="button" onclick="openQuickShopQR()"
+                class="w-full bg-white hover:bg-sky-50/70 active:scale-[0.98] border-2 border-promptpay-dark/20 rounded-2xl p-4 shadow-sm transition flex items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl bg-promptpay-dark text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-slate-800">ดู QR ชำระเงินของร้านทันที</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">ไม่ต้องผูกบัญชี (สำหรับลูกค้าใหม่ / โอนมัดจำ / โอนแทน)</p>
+            </div>
+          </div>
+          <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
       <p class="text-center text-xs text-slate-400 mt-6 px-4">
         ระบบจะจดจำบัญชี LINE ของท่านโดยอัตโนมัติ ไม่ต้องกรอกรหัสใหม่ในครั้งถัดไป
       </p>
@@ -489,11 +512,20 @@
           </button>
         </div>
         <img id="modal-qr-img" src="" alt="Full QR Card"
-             class="w-full max-h-[75vh] object-contain rounded-3xl shadow-2xl bg-white select-auto"
+             class="w-full max-h-[68vh] object-contain rounded-3xl shadow-2xl bg-white select-auto"
              style="-webkit-touch-callout: default;">
-        <button onclick="closeFullscreenQR()" class="mt-4 w-full bg-white text-slate-800 font-semibold py-3 rounded-2xl text-sm shadow-md">
-          ปิดหน้าต่างนี้
-        </button>
+        <div id="modal-qr-guest-note" class="hidden w-full mt-3 bg-white/10 border border-white/15 rounded-2xl p-3 text-center text-xs text-slate-200 space-y-0.5">
+          <p class="font-bold text-emerald-300">บัญชีร้าน: sabayfon (สบายโฟนบางแสน)</p>
+          <p class="text-[11px] text-slate-300">โอนเงินเรียบร้อยแล้ว สามารถส่งสลิปเข้าแชท LINE ร้านได้เลยครับ</p>
+        </div>
+        <div class="mt-3 w-full grid grid-cols-2 gap-2.5">
+          <button onclick="downloadQRCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-2xl text-sm shadow-md transition">
+            บันทึกรูป QR
+          </button>
+          <button onclick="closeFullscreenQR()" class="bg-white text-slate-800 font-semibold py-3 rounded-2xl text-sm shadow-md transition">
+            ปิดหน้าต่างนี้
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1192,6 +1224,17 @@
       const imgUrl = CONFIG.QR_IMAGE_URL;
       if (!imgUrl) return;
       document.getElementById("modal-qr-img").src = imgUrl;
+      const guestNote = document.getElementById("modal-qr-guest-note");
+      if (guestNote) guestNote.classList.add("hidden");
+      document.getElementById("modal-qr-fullscreen").classList.remove("hidden");
+    }
+
+    function openQuickShopQR() {
+      const imgUrl = CONFIG.QR_IMAGE_URL;
+      if (!imgUrl) return;
+      document.getElementById("modal-qr-img").src = imgUrl;
+      const guestNote = document.getElementById("modal-qr-guest-note");
+      if (guestNote) guestNote.classList.remove("hidden");
       document.getElementById("modal-qr-fullscreen").classList.remove("hidden");
     }
 
@@ -1239,7 +1282,10 @@
         return;
       }
 
-      const fileName = `QR_sabayfon_${state.deviceCode}.jpg`;
+      const fileName = `QR_sabayfon_${state.deviceCode || "shop"}.jpg`;
+      const shareText = (state.selectedOption && Number(state.selectedOption.amount) > 0)
+        ? `ยอดชำระ ${formatTHB(state.selectedOption.amount, true)}`
+        : "QR ชำระเงิน สบายโฟนบางแสน (sabayfon)";
 
       try {
         const res = await fetch(imgUrl, { mode: "cors" });
@@ -1250,7 +1296,7 @@
           await navigator.share({
             files: [file],
             title: "QR ชำระค่างวด สบายโฟนบางแสน",
-            text: `ยอดชำระ ${formatTHB(state.selectedOption.amount, true)}`
+            text: shareText
           });
           return;
         }
@@ -1258,7 +1304,11 @@
         if (err && err.name === "AbortError") return;
       }
 
-      openFullscreenQR();
+      if (state.deviceCode) {
+        openFullscreenQR();
+      } else {
+        openQuickShopQR();
+      }
       showToast("แตะค้างที่รูป QR แล้วเลือก 'บันทึกรูปภาพ' ได้เลย", "info");
     }
 
