@@ -218,7 +218,11 @@
       <div id="tab-panel-pending" class="space-y-4 fade-in">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-bold text-slate-800">รายการสลิปรอแอดมินตรวจสอบ (แยกยอดค่างวด / ค่าปรับ-ค่าปลด)</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-clear-nonslips" type="button" onclick="deleteAllNonSlipPending()"
+                    class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+              <span>ลบรูปที่ไม่ใช่สลิปทั้งหมด (<span id="nonslip-count-badge">0</span>)</span>
+            </button>
             <select id="pending-sort-order" onchange="renderPendingQueue()"
                     class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none">
               <option value="ASC">เรียงเวลาโอน: น้อย → มาก (มาก่อนตรวจก่อน)</option>
@@ -495,7 +499,7 @@
         <p id="delete-tx-summary" class="text-xs text-slate-500 mt-1">-</p>
       </div>
       <p class="text-[11px] text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-2.5">
-        ระบบจะลบรายการนี้ออกจากประวัติรับเงินและปลดล็อกรหัสอ้างอิงสลิป
+        ระบบจะลบรายการนี้ออกจากคิวและประวัติรับเงิน <strong>โดยไม่ส่งแจ้งเตือนไปยังลูกค้า</strong> และปลดล็อกรหัสอ้างอิงสลิป
       </p>
       <div class="flex gap-2.5">
         <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
@@ -768,6 +772,75 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL 7: แก้ไขงวด/ยอดเงิน และส่งแจ้งลูกค้าอีกรอบ ==================== -->
+  <div id="modal-edit-log" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeEditLogModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">แก้ไขงวดที่ / จำนวนเงิน &amp; ส่งแจ้งลูกค้า</h3>
+          <p class="text-[11px] text-slate-500">แก้ยอดในประวัติรับเงินและส่งยืนยันเข้าแชท LINE ลูกค้าอีกรอบได้ทันที</p>
+        </div>
+        <button onclick="closeEditLogModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs space-y-1">
+        <div class="flex items-center justify-between gap-2">
+          <p id="edit-log-title" class="font-bold text-slate-800 text-sm">-</p>
+          <span id="edit-log-line-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
+        </div>
+        <p id="edit-log-sub" class="text-slate-500">-</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="edit-log-inst" class="block text-xs font-semibold text-slate-700 mb-1">งวดที่ (เช่น 5 หรือ 7-10)</label>
+          <input id="edit-log-inst" type="text" oninput="updateEditLogSummary()"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="edit-log-inst-amt" class="block text-xs font-semibold text-emerald-700 mb-1">ยอดตัดค่างวด (บาท)</label>
+            <input id="edit-log-inst-amt" type="number" step="0.01" min="0" oninput="updateEditLogSummary()"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:border-emerald-500 outline-none text-sm font-bold text-emerald-700 bg-emerald-50/30 focus:bg-white">
+          </div>
+          <div>
+            <label for="edit-log-penalty-amt" class="block text-xs font-semibold text-rose-700 mb-1">ค่าปรับ / ค่าปลด (บาท)</label>
+            <input id="edit-log-penalty-amt" type="number" step="0.01" min="0" oninput="updateEditLogSummary()"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 focus:border-rose-500 outline-none text-sm font-bold text-rose-600 bg-rose-50/30 focus:bg-white">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-900 text-white rounded-xl px-3.5 py-2.5 text-xs">
+          <span class="text-slate-300">ยอดรวมรับจริง:</span>
+          <strong id="edit-log-total-display" class="text-base text-emerald-300">฿0.00</strong>
+        </div>
+
+        <div>
+          <label for="edit-log-send-format" class="block text-xs font-semibold text-slate-700 mb-1">รูปแบบข้อความเมื่อกด "ส่งแจ้งลูกค้าอีกรอบ"</label>
+          <select id="edit-log-send-format" onchange="updateEditLogSummary()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-slate-50 outline-none">
+            <option value="TEXT">ข้อความแชท ("รับยอด งวดที่ ... จำนวน ... บาท เรียบร้อยครับ")</option>
+            <option value="FLEX">กล่องใบเสร็จ Flex ธีมใหม่ + โลโก้ร้าน</option>
+          </select>
+        </div>
+
+        <div id="edit-log-preview-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 whitespace-pre-line leading-relaxed"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button id="btn-edit-log-save-only" type="button" onclick="submitEditLog(false)"
+                class="py-3 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+          บันทึกอย่างเดียว
+        </button>
+        <button id="btn-edit-log-save-send" type="button" onclick="submitEditLog(true)"
+                class="py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition">
+          บันทึก &amp; ส่งแจ้งลูกค้า
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
     const ADMIN_CONFIG = {
@@ -791,6 +864,7 @@
       pendingDeleteCustomer: null,
       selectedCashCustomerCode: null,
       switchDevice: null,
+      editingLogTxId: null,
       modalBackdropDownEl: null
     };
 
@@ -1415,6 +1489,18 @@
         return sortOrder === "ASC" ? ta - tb : tb - ta;
       });
 
+      const nonSlipItems = pending.filter(isNonSlipPendingLog);
+      const clearBtn = document.getElementById("btn-clear-nonslips");
+      const clearCountEl = document.getElementById("nonslip-count-badge");
+      if (clearBtn && clearCountEl) {
+        if (nonSlipItems.length > 0) {
+          clearCountEl.textContent = nonSlipItems.length;
+          clearBtn.classList.remove("hidden");
+        } else {
+          clearBtn.classList.add("hidden");
+        }
+      }
+
       if (pending.length === 0) {
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200/80">
@@ -1552,14 +1638,21 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <button type="button" onclick="openRejectModal('${escapeAttr(tx.txId)}')"
-                      class="py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
-                ปฏิเสธสลิป
-              </button>
-              <button type="button" id="btn-approve-${escapeAttr(tx.txId)}" onclick="handleApproveTx('${escapeAttr(tx.txId)}')"
-                      class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
-                อนุมัติยอดนี้
+            <div class="space-y-2 pt-1">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openRejectModal('${escapeAttr(tx.txId)}')"
+                        class="py-2.5 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                  ปฏิเสธสลิป
+                </button>
+                <button type="button" id="btn-approve-${escapeAttr(tx.txId)}" onclick="handleApproveTx('${escapeAttr(tx.txId)}')"
+                        class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition">
+                  อนุมัติยอดนี้
+                </button>
+              </div>
+              <button type="button" onclick="openDeleteModal('${escapeAttr(tx.txId)}')"
+                      class="w-full py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                <span>ลบทิ้ง (ไม่ใช่สลิป • ไม่แจ้งเตือนลูกค้า)</span>
               </button>
             </div>
           </div>
@@ -1572,64 +1665,116 @@
       const penEl = document.getElementById(`approve-penalty-${txId}`);
       if (!instEl || !penEl) return;
 
+      const total = Number(totalSlip || 0);
       if (penaltyVal === -1) {
+        // ปรับล้วน
         instEl.value = 0;
-        penEl.value = totalSlip;
+        penEl.value = total;
       } else {
-        const pen = Math.min(totalSlip, Math.max(0, penaltyVal));
-        const inst = Math.max(0, Math.round((totalSlip - pen) * 100) / 100);
+        const pen = Math.min(Math.max(0, Number(penaltyVal || 0)), total);
+        const inst = Math.max(0, Math.round((total - pen) * 100) / 100);
         instEl.value = inst;
         penEl.value = pen;
       }
-      updatePendingSplitTotal(txId, totalSlip);
+      updatePendingSplitTotal(txId, total);
     }
 
     function updatePendingSplitTotal(txId, totalSlip) {
-      const instVal = parseFloat(document.getElementById(`approve-amt-${txId}`).value) || 0;
-      const penVal = parseFloat(document.getElementById(`approve-penalty-${txId}`).value) || 0;
-      const sum = Math.round((instVal + penVal) * 100) / 100;
+      const instEl = document.getElementById(`approve-amt-${txId}`);
+      const penEl = document.getElementById(`approve-penalty-${txId}`);
       const sumEl = document.getElementById(`approve-sum-${txId}`);
-      if (!sumEl) return;
+      if (!instEl || !penEl || !sumEl) return;
 
-      const isMatch = Math.abs(sum - totalSlip) <= 0.01;
-      sumEl.textContent = isMatch
-        ? `${formatTHB(sum)} (ตรงสลิป ✓)`
-        : `${formatTHB(sum)} (สลิปจริง ${formatTHB(totalSlip)})`;
-      sumEl.className = isMatch ? "font-bold text-emerald-700" : "font-bold text-amber-600";
+      const inst = parseFloat(instEl.value) || 0;
+      const pen = parseFloat(penEl.value) || 0;
+      const sum = Math.round((inst + pen) * 100) / 100;
+      sumEl.textContent = formatTHB(sum);
+      sumEl.className = Math.abs(sum - Number(totalSlip || 0)) > 0.01
+        ? "font-bold text-amber-600"
+        : "font-bold text-slate-900";
     }
 
     function formatTimeInputVal(iso) {
+      if (!iso) return "";
       const d = new Date(iso);
-      if (isNaN(d.getTime())) return "09:00";
+      if (isNaN(d.getTime())) return "";
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
     function buildContractOptionsHtml(query) {
       const q = String(query || "").trim().toLowerCase();
-      return Object.entries(adminState.contracts || {})
-        .filter(([code, c]) => {
-          if (!c) return false;
-          if (!q) return true;
-          return `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q);
-        })
-        .slice(0, 60)
-        .map(([code, c]) => `<option value="${escapeAttr(code)}">${escapeHtml(code)} - ${escapeHtml(c.customerName || "-")} (${escapeHtml(c.model || "-")})</option>`)
-        .join("");
+      const entries = Object.entries(adminState.contracts || {});
+      const matched = [];
+      for (let i = 0; i < entries.length; i++) {
+        const [code, c] = entries[i];
+        if (!c) continue;
+        if (!q || `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
+          matched.push({ code, c });
+          if (matched.length >= 50) break;
+        }
+      }
+      return matched.map(({ code, c }) =>
+        `<option value="${escapeAttr(code)}">${escapeHtml(code)} - ${escapeHtml(c.customerName || "-")} (${escapeHtml(c.model || "-")})</option>`
+      ).join("");
     }
 
     function filterUnboundContractOptions(txId) {
-      const q = document.getElementById(`bind-search-${txId}`).value;
-      const sel = document.getElementById(`bind-select-${txId}`);
-      sel.innerHTML = `<option value="">-- เลือกรหัสเครื่องของลูกค้า --</option>` + buildContractOptionsHtml(q);
+      const searchEl = document.getElementById(`bind-search-${txId}`);
+      const selectEl = document.getElementById(`bind-select-${txId}`);
+      if (!searchEl || !selectEl) return;
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = `<option value="">-- เลือกรหัสเครื่องของลูกค้า --</option>` + buildContractOptionsHtml(searchEl.value);
+      if (prevVal) selectEl.value = prevVal;
     }
 
     function onSelectUnboundContract(txId) {
-      const code = document.getElementById(`bind-select-${txId}`).value;
-      const c = adminState.contracts[code];
+      const selectEl = document.getElementById(`bind-select-${txId}`);
       const instEl = document.getElementById(`approve-inst-${txId}`);
+      if (!selectEl || !selectEl.value) return;
+      const c = adminState.contracts[selectEl.value];
       if (c && instEl) {
-        const nextInst = Math.min(Number(c.paidInstallments || 0) + 1, Number(c.totalInstallments || 99));
+        const nextInst = Math.min(Number(c.paidInstallments || 0) + 1, Number(c.totalInstallments || 0) || 99);
         instEl.value = String(nextInst);
+      }
+    }
+
+    function isNonSlipPendingLog(tx) {
+      const apiCode = String((tx && tx.apiCode) || "").toUpperCase();
+      const reason = String((tx && tx.failReason) || "").toLowerCase();
+      return apiCode === "QR_NOT_FOUND" || reason.includes("qr_not_found") || reason.includes("ไม่พบ qr");
+    }
+
+    async function deleteAllNonSlipPending() {
+      const targets = adminState.paymentLogs.filter(
+        l => (l.status || "").toUpperCase() === "PENDING_ADMIN" && isNonSlipPendingLog(l)
+      );
+      if (targets.length === 0) {
+        showToast("ไม่มีรูปที่ไม่ใช่สลิปในคิว", "info");
+        return;
+      }
+
+      const btn = document.getElementById("btn-clear-nonslips");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "กำลังลบรูปที่ไม่ใช่สลิป...";
+      }
+
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      try {
+        const tasks = [];
+        targets.forEach(tx => {
+          tasks.push(fetch(`${base}/paymentLogs/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" }));
+          if (tx.deviceCode) {
+            tasks.push(fetch(`${base}/paymentHistory/${encodeURIComponent(tx.deviceCode)}/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" }));
+          }
+        });
+        await Promise.all(tasks);
+        showToast(`ลบรูปที่ไม่ใช่สลิปออกแล้ว ${targets.length} รายการ (ไม่แจ้งเตือนลูกค้า)`, "success");
+        await loadAllData(false);
+      } catch (err) {
+        showToast("ลบรายการไม่สำเร็จ: " + err.message, "error");
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -2059,6 +2204,7 @@
             <td class="py-3 px-4 text-center">
               <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
                 ${log.slipImageUrl ? `<button onclick="openSlipViewer('${escapeAttr(log.slipImageUrl)}', 'รหัส ${escapeAttr(log.deviceCode)} - ${escapeAttr(boundInfo.boundName)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">ดูสลิป</button>` : `<span class="text-[11px] text-slate-400 px-1">-</span>`}
+                <button onclick="openEditLogModal('${escapeAttr(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[11px] font-semibold">แก้ไข/ส่งซ้ำ</button>
                 <button onclick="openDeleteModal('${escapeAttr(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">ลบ</button>
               </div>
             </td>
@@ -2348,6 +2494,129 @@
     }
 
     // ==================== DELETE TRANSACTION ====================
+    function openEditLogModal(txId) {
+      const tx = adminState.paymentLogs.find(l => l.txId === txId);
+      if (!tx) return;
+
+      adminState.editingLogTxId = txId;
+      const split = getSplitAmountsForLog(tx);
+      const boundInfo = getBoundCustomerInfoForLog(tx);
+      const contract = tx.deviceCode ? (adminState.contracts[tx.deviceCode] || {}) : {};
+      const hasLine = Boolean(tx.lineUserId || contract.lineUserId);
+
+      document.getElementById("edit-log-title").textContent = `รหัส ${tx.deviceCode || "-"} — ${boundInfo.boundName}`;
+      document.getElementById("edit-log-sub").textContent = `เวลาโอน: ${formatThaiDateTime(tx._effectiveIso || tx.createdAt)} • Ref: ${tx.txId}`;
+
+      const lineBadge = document.getElementById("edit-log-line-badge");
+      if (hasLine) {
+        lineBadge.textContent = "ส่ง LINE ได้";
+        lineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+      } else {
+        lineBadge.textContent = "ยังไม่ผูก LINE";
+        lineBadge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600";
+      }
+
+      document.getElementById("edit-log-inst").value = String(tx.installmentNo || "");
+      document.getElementById("edit-log-inst-amt").value = split.instAmt;
+      document.getElementById("edit-log-penalty-amt").value = split.penaltyAmt;
+      document.getElementById("edit-log-send-format").value = "TEXT";
+
+      updateEditLogSummary();
+      document.getElementById("modal-edit-log").classList.remove("hidden");
+    }
+
+    function closeEditLogModal() {
+      adminState.editingLogTxId = null;
+      document.getElementById("modal-edit-log").classList.add("hidden");
+    }
+
+    function updateEditLogSummary() {
+      const tx = adminState.paymentLogs.find(l => l.txId === adminState.editingLogTxId);
+      const instNo = (document.getElementById("edit-log-inst").value || "-").trim();
+      const instAmt = Math.max(0, parseFloat(document.getElementById("edit-log-inst-amt").value) || 0);
+      const penAmt = Math.max(0, parseFloat(document.getElementById("edit-log-penalty-amt").value) || 0);
+      const totalAmt = Math.round((instAmt + penAmt) * 100) / 100;
+      const fmt = document.getElementById("edit-log-send-format").value;
+
+      document.getElementById("edit-log-total-display").textContent = formatTHB(totalAmt, true);
+
+      const previewEl = document.getElementById("edit-log-preview-box");
+      if (fmt === "TEXT") {
+        const boundInfo = tx ? getBoundCustomerInfoForLog(tx) : { boundName: "-" };
+        const splitText = penAmt > 0
+          ? `\n(ค่างวด ${instAmt.toLocaleString("th-TH")} บาท + ค่าปรับ/ปลด ${penAmt.toLocaleString("th-TH")} บาท)`
+          : "";
+        previewEl.textContent =
+          `ตัวอย่างข้อความที่จะส่ง:\n✅ รับยอด งวดที่ ${instNo} จำนวน ${totalAmt.toLocaleString("th-TH")} บาท เรียบร้อยครับ${splitText}\nรหัสเครื่อง: ${(tx && tx.deviceCode) || "-"} (${boundInfo.boundName})\nขอบคุณที่ใช้บริการสบายโฟนบางแสนครับ 🙏`;
+      } else {
+        previewEl.textContent =
+          `จะส่ง "กล่องใบเสร็จรับเงิน Flex ธีมสีเข้ม + โลโก้ร้านสบายโฟนบางแสน" แสดงงวดที่ ${instNo} ยอด ${formatTHB(totalAmt, true)} เข้าแชท LINE ลูกค้าครับ`;
+      }
+    }
+
+    async function submitEditLog(resendToCustomer) {
+      const txId = adminState.editingLogTxId;
+      if (!txId) return;
+
+      const installmentNo = document.getElementById("edit-log-inst").value.trim();
+      const installmentAmount = Math.max(0, parseFloat(document.getElementById("edit-log-inst-amt").value) || 0);
+      const penaltyAmount = Math.max(0, parseFloat(document.getElementById("edit-log-penalty-amt").value) || 0);
+      const sendFormat = document.getElementById("edit-log-send-format").value;
+
+      if (!installmentNo) {
+        showToast("กรุณาระบุงวดที่", "error");
+        return;
+      }
+      if (installmentAmount + penaltyAmount <= 0) {
+        showToast("กรุณาระบุจำนวนเงินให้มากกว่า 0", "error");
+        return;
+      }
+
+      const btnSaveOnly = document.getElementById("btn-edit-log-save-only");
+      const btnSaveSend = document.getElementById("btn-edit-log-save-send");
+      btnSaveOnly.disabled = true;
+      btnSaveSend.disabled = true;
+      btnSaveSend.textContent = resendToCustomer ? "กำลังบันทึก & ส่ง LINE..." : "กำลังบันทึก...";
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "editAndResendLog",
+            txId: txId,
+            installmentNo: installmentNo,
+            installmentAmount: installmentAmount,
+            penaltyAmount: penaltyAmount,
+            resendToCustomer: resendToCustomer,
+            sendFormat: sendFormat,
+            adminName: adminState.adminName
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.error || "บันทึกการแก้ไขไม่สำเร็จ");
+
+        closeEditLogModal();
+        if (resendToCustomer) {
+          if (result.sentLine) {
+            showToast(`บันทึกและส่งแจ้งลูกค้า งวดที่ ${installmentNo} (${formatTHB(result.totalAmount)}) เรียบร้อยแล้ว!`, "success");
+          } else {
+            showToast(result.warning || "บันทึกยอดแล้ว (ไม่สามารถส่ง LINE ได้)", "info");
+          }
+        } else {
+          showToast(`บันทึกการแก้ไข งวดที่ ${installmentNo} (${formatTHB(result.totalAmount)}) เรียบร้อยแล้ว`, "success");
+        }
+        await loadAllData(false);
+      } catch (err) {
+        console.error("Edit Log Error:", err);
+        showToast("เกิดข้อผิดพลาด: " + err.message, "error");
+      } finally {
+        btnSaveOnly.disabled = false;
+        btnSaveSend.disabled = false;
+        btnSaveSend.textContent = "บันทึก & ส่งแจ้งลูกค้า";
+      }
+    }
+
     function openDeleteModal(txId) {
       const tx = adminState.paymentLogs.find(l => l.txId === txId);
       if (!tx) return;
