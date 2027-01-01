@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard | ระบบตรวจสลิปและจัดการค่างวด</title>
+  <title>สบายโฟนบางแสน | Admin Dashboard</title>
+  <link rel="icon" type="image/jpeg" href="https://img2.pic.in.th/859255158_4149919365312804_1830451656999917195_n.jpeg" />
 
   <!-- Google Fonts: Prompt & Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,10 +51,10 @@
   <!-- ==================== VIEW 0: LOGIN แอดมิน ==================== -->
   <section id="view-login" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
     <div class="w-full max-w-sm bg-white rounded-3xl p-7 shadow-2xl border border-slate-100 fade-in">
-      <div class="w-16 h-16 rounded-2xl overflow-hidden bg-blue-800 flex items-center justify-center shadow-md shadow-blue-900/30 mx-auto mb-4 border-2 border-blue-700/40">
-        <img id="login-logo-img" src="" alt="โลโก้สบายโฟนบางแสน" class="hidden w-full h-full object-cover"
+      <div class="w-20 h-20 rounded-2xl overflow-hidden bg-blue-800 flex items-center justify-center shadow-md shadow-blue-900/30 mx-auto mb-4 border-2 border-blue-700/40">
+        <img id="login-logo-img" src="https://img2.pic.in.th/859255158_4149919365312804_1830451656999917195_n.jpeg" alt="โลโก้สบายโฟนบางแสน" class="w-full h-full object-cover"
              onerror="this.classList.add('hidden'); document.getElementById('login-logo-fallback').classList.remove('hidden');">
-        <div id="login-logo-fallback" class="w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-tight px-1">
+        <div id="login-logo-fallback" class="hidden w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-tight px-1">
           <span class="text-[11px] font-extrabold text-yellow-300 tracking-tight">ผ่อนมือถือ</span>
           <span class="text-[10px] font-bold text-white">สบายโฟน</span>
         </div>
@@ -89,9 +90,9 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-11 h-11 rounded-xl overflow-hidden bg-blue-800 flex items-center justify-center shadow-sm shrink-0 border border-blue-500/40">
-            <img id="nav-logo-img" src="" alt="โลโก้สบายโฟนบางแสน" class="hidden w-full h-full object-cover"
+            <img id="nav-logo-img" src="https://img2.pic.in.th/859255158_4149919365312804_1830451656999917195_n.jpeg" alt="โลโก้สบายโฟนบางแสน" class="w-full h-full object-cover"
                  onerror="this.classList.add('hidden'); document.getElementById('nav-logo-fallback').classList.remove('hidden');">
-            <div id="nav-logo-fallback" class="w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-none px-0.5">
+            <div id="nav-logo-fallback" class="hidden w-full h-full bg-gradient-to-br from-blue-700 to-blue-900 flex flex-col items-center justify-center text-center leading-none px-0.5">
               <span class="text-[9px] font-extrabold text-yellow-300">ผ่อนมือถือ</span>
               <span class="text-[8px] font-bold text-white mt-0.5">สบายโฟน</span>
             </div>
@@ -771,7 +772,7 @@
   <script>
     const ADMIN_CONFIG = {
       ADMIN_PIN: "7788",
-      LOGO_URL: "", // ใส่ลิงก์รูปโลโก้สบายโฟนบางแสนเดิมตรงนี้ (เช่น "logo.png" หรือ "https://img2.pic.in.th/...")
+      LOGO_URL: "https://img2.pic.in.th/859255158_4149919365312804_1830451656999917195_n.jpeg",
       FIREBASE_URL: "https://installment-system-796f9-default-rtdb.asia-southeast1.firebasedatabase.app",
       APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxFO6rWjYlOuR_XWlI3Gvp2paK97n_-hvl25uUV74ds52IeQe9A9d2VSXH1ADN7LZ4/exec"
     };
@@ -783,34 +784,30 @@
       contracts: {},
       userBindings: {},
       dailyCutoffs: {},
-      cutoffStoragePath: "/dailyCutoffs",
+      defaultCutoffTime: "",
+      cutoffSyncTimer: null,
       pendingRejectTxId: null,
       pendingDeleteTx: null,
       pendingDeleteCustomer: null,
-      pendingSwitchDevice: null,
-      selectedNewDeviceCode: null,
-      selectedCashCustomerCode: null
+      selectedCashCustomerCode: null,
+      switchDevice: null,
+      modalBackdropDownEl: null
     };
 
-    let cutoffAutoSyncTimer = null;
-    let modalBackdropDownEl = null;
-
-    /**
-     * ป้องกันหน้าต่าง Modal ปิดเองเวลาผู้ใช้ลากคลุมข้อความข้างในแล้วปล่อยเมาส์นอกกรอบ
-     */
-    function onModalBackdropMouseDown(e, modalEl) {
-      modalBackdropDownEl = (e.target === modalEl) ? modalEl : null;
+    // ==================== MODAL BACKDROP GUARD (กันลากคลุมแล้วปิดหน้าต่างเอง) ====================
+    function onModalBackdropMouseDown(event, modalEl) {
+      adminState.modalBackdropDownEl = (event.target === modalEl) ? modalEl : null;
     }
 
-    function onModalBackdropClick(e, modalEl, closeFn) {
-      if (e.target === modalEl && modalBackdropDownEl === modalEl) {
-        closeFn();
+    function onModalBackdropClick(event, modalEl, closeFn) {
+      if (event.target === modalEl && adminState.modalBackdropDownEl === modalEl) {
+        if (typeof closeFn === "function") closeFn();
       }
-      modalBackdropDownEl = null;
+      adminState.modalBackdropDownEl = null;
     }
 
+    // ==================== INITIALIZATION & AUTH ====================
     window.addEventListener("DOMContentLoaded", () => {
-      applyBrandLogo();
       initDefaultFilterDates();
       syncDateInputDisplays();
 
@@ -824,26 +821,9 @@
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && sessionStorage.getItem("admin_auth") === "1") {
-        syncSharedCutoffsLive();
+        syncSharedCutoffsOnly();
       }
     });
-
-    function applyBrandLogo() {
-      const url = (ADMIN_CONFIG.LOGO_URL || "").trim();
-      if (!url) return;
-      [
-        ["login-logo-img", "login-logo-fallback"],
-        ["nav-logo-img", "nav-logo-fallback"]
-      ].forEach(([imgId, fbId]) => {
-        const img = document.getElementById(imgId);
-        const fb = document.getElementById(fbId);
-        if (img && fb) {
-          img.src = url;
-          img.classList.remove("hidden");
-          fb.classList.add("hidden");
-        }
-      });
-    }
 
     function handleAdminLogin() {
       const nameInput = document.getElementById("login-admin-name").value.trim();
@@ -865,10 +845,7 @@
     }
 
     function handleAdminLogout() {
-      if (cutoffAutoSyncTimer) {
-        clearInterval(cutoffAutoSyncTimer);
-        cutoffAutoSyncTimer = null;
-      }
+      stopCutoffAutoSync();
       sessionStorage.removeItem("admin_auth");
       sessionStorage.removeItem("admin_name");
       document.getElementById("login-pin").value = "";
@@ -884,95 +861,23 @@
       startCutoffAutoSync();
     }
 
-    /**
-     * =========================================================================
-     * ระบบซิงค์เวลาตัดรอบส่วนกลาง (ให้ทุกเครื่อง/ทุกคนใช้เวลาตัดรอบเหมือนกัน)
-     * =========================================================================
-     */
-    async function fetchSharedCutoffsFromFirebase() {
-      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-      try {
-        const res = await fetch(`${base}/dailyCutoffs.json`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          adminState.cutoffStoragePath = "/dailyCutoffs";
-          return (data && typeof data === "object") ? data : {};
-        }
-      } catch (e) {}
-
-      // Fallback กรณี Firebase Rules ไม่ได้เปิดสิทธิ์ path /dailyCutoffs
-      try {
-        const fbRes = await fetch(`${base}/userBindings/_SYSTEM_DAILY_CUTOFFS.json`, { cache: "no-store" });
-        if (fbRes.ok) {
-          const data = await fbRes.json();
-          adminState.cutoffStoragePath = "/userBindings/_SYSTEM_DAILY_CUTOFFS";
-          return (data && typeof data === "object") ? data : {};
-        }
-      } catch (e) {}
-
-      return {};
-    }
-
-    async function writeSharedCutoffToFirebase(key, recordOrNull) {
-      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-      const method = recordOrNull === null ? "DELETE" : "PUT";
-      const opts = {
-        method,
-        headers: { "Content-Type": "application/json" }
-      };
-      if (recordOrNull !== null) opts.body = JSON.stringify(recordOrNull);
-
-      const primaryPath = adminState.cutoffStoragePath || "/dailyCutoffs";
-      const res = await fetch(`${base}${primaryPath}/${encodeURIComponent(key)}.json`, opts);
-      if (res.ok) return true;
-
-      const altPath = primaryPath === "/dailyCutoffs" ? "/userBindings/_SYSTEM_DAILY_CUTOFFS" : "/dailyCutoffs";
-      const altRes = await fetch(`${base}${altPath}/${encodeURIComponent(key)}.json`, opts);
-      if (altRes.ok) {
-        adminState.cutoffStoragePath = altPath;
-        return true;
-      }
-
-      throw new Error(`บันทึกเวลาตัดรอบขึ้นระบบกลางไม่สำเร็จ (HTTP ${res.status})`);
-    }
-
     function startCutoffAutoSync() {
-      if (cutoffAutoSyncTimer) clearInterval(cutoffAutoSyncTimer);
-      cutoffAutoSyncTimer = setInterval(() => {
-        if (sessionStorage.getItem("admin_auth") === "1" && !document.hidden) {
-          syncSharedCutoffsLive();
+      stopCutoffAutoSync();
+      adminState.cutoffSyncTimer = setInterval(() => {
+        if (!document.hidden && sessionStorage.getItem("admin_auth") === "1") {
+          syncSharedCutoffsOnly();
         }
       }, 15000);
     }
 
-    async function syncSharedCutoffsLive() {
-      try {
-        const latest = await fetchSharedCutoffsFromFirebase();
-        const prevStr = JSON.stringify(adminState.dailyCutoffs || {});
-        const nextStr = JSON.stringify(latest || {});
-        if (prevStr !== nextStr) {
-          adminState.dailyCutoffs = latest;
-          updateCutoffUI();
-          renderDailyCutoffsHistory();
-          updateKPIs();
-          renderLogsTable();
-          showToast("อัปเดตเวลาตัดรอบล่าสุดจากระบบกลางแล้ว", "info");
-        }
-      } catch (e) {}
+    function stopCutoffAutoSync() {
+      if (adminState.cutoffSyncTimer) {
+        clearInterval(adminState.cutoffSyncTimer);
+        adminState.cutoffSyncTimer = null;
+      }
     }
 
-    function getEffectiveCutoffForDate(dateKey) {
-      const specific = adminState.dailyCutoffs && adminState.dailyCutoffs[dateKey];
-      if (specific && specific.time) {
-        return { time: specific.time, isDefault: false, closedBy: specific.closedBy || "" };
-      }
-      const def = adminState.dailyCutoffs && adminState.dailyCutoffs._default;
-      if (def && def.time) {
-        return { time: def.time, isDefault: true, closedBy: def.closedBy || "" };
-      }
-      return null;
-    }
-
+    // ==================== DATE & TIME HELPERS ====================
     function parseSlipTransferTimestamp(log) {
       if (!log) return 0;
       const rawSlipTime = log.slipDateTime || log.transferTime || log.transDate || log.paidAt;
@@ -1015,59 +920,6 @@
       return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} น.`;
     }
 
-    async function loadAllData(showSuccessToast = false) {
-      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-      try {
-        const [logsRes, contractsRes, bindingsRes, sharedCutoffs] = await Promise.all([
-          fetch(`${base}/paymentLogs.json`, { cache: "no-store" }),
-          fetch(`${base}/contracts.json`, { cache: "no-store" }),
-          fetch(`${base}/userBindings.json`, { cache: "no-store" }),
-          fetchSharedCutoffsFromFirebase()
-        ]);
-
-        if (!logsRes.ok || !contractsRes.ok || !bindingsRes.ok) {
-          throw new Error("ไม่สามารถอ่านข้อมูลจาก Firebase ได้ (กรุณาตรวจสอบ Firebase Rules)");
-        }
-
-        const [logsData, contractsData, bindingsData] = await Promise.all([
-          logsRes.json(),
-          contractsRes.json(),
-          bindingsRes.json()
-        ]);
-
-        // ใช้ข้อมูลเวลาตัดรอบจาก Firebase ส่วนกลางเท่านั้น เพื่อให้ทุกเครื่องตรงกัน 100%
-        adminState.dailyCutoffs = sharedCutoffs || {};
-
-        const logsArr = logsData
-          ? Object.entries(logsData).map(([id, val]) => {
-              const item = { txId: id, ...val };
-              item._effectiveTs = parseSlipTransferTimestamp(item);
-              item._effectiveIso = getEffectiveSlipIso(item);
-              return item;
-            })
-          : [];
-
-        logsArr.sort((a, b) => (a._effectiveTs || 0) - (b._effectiveTs || 0));
-
-        adminState.paymentLogs = logsArr;
-        adminState.contracts = contractsData || {};
-        adminState.userBindings = bindingsData || {};
-
-        updateCutoffUI();
-        updateKPIs();
-        renderPendingQueue();
-        renderLogsTable();
-        renderCustomersTable();
-
-        if (showSuccessToast) {
-          showToast("อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว", "success");
-        }
-      } catch (err) {
-        console.error("Load Data Error:", err);
-        showToast(err.message || "โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
-      }
-    }
-
     function getLocalDateKey(dateObj) {
       if (!dateObj || isNaN(dateObj.getTime())) return "";
       const y = dateObj.getFullYear();
@@ -1104,16 +956,101 @@
       });
     }
 
+    // ==================== SHARED CUTOFF SYNC (FIREBASE ONLY) ====================
+    function applyCutoffsPayload(rawObj) {
+      const clean = {};
+      let defTime = "";
+      if (rawObj && typeof rawObj === "object") {
+        Object.entries(rawObj).forEach(([k, v]) => {
+          if (k === "_default" && v && v.time) {
+            defTime = String(v.time).trim();
+          } else if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && v.time) {
+            clean[k] = v;
+          }
+        });
+      }
+      adminState.dailyCutoffs = clean;
+      adminState.defaultCutoffTime = defTime;
+    }
+
+    async function fetchSharedCutoffs() {
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      try {
+        const res = await fetch(`${base}/dailyCutoffs.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            applyCutoffsPayload(data);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback path กรณี Rules ของ /dailyCutoffs ไม่เปิด
+      try {
+        const fbRes = await fetch(`${base}/paymentLogs/__sharedCutoffs.json`);
+        if (fbRes.ok) {
+          const fbData = await fbRes.json();
+          if (fbData && typeof fbData === "object") {
+            applyCutoffsPayload(fbData);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      applyCutoffsPayload({});
+    }
+
+    async function writeSharedCutoffNode(key, method, payload) {
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      const opts = {
+        method: method,
+        headers: { "Content-Type": "application/json" }
+      };
+      if (payload !== undefined) opts.body = JSON.stringify(payload);
+
+      let ok = false;
+      try {
+        const res = await fetch(`${base}/dailyCutoffs/${encodeURIComponent(key)}.json`, opts);
+        if (res.ok) ok = true;
+      } catch (e) {}
+
+      if (!ok) {
+        const fbRes = await fetch(`${base}/paymentLogs/__sharedCutoffs/${encodeURIComponent(key)}.json`, opts);
+        if (!fbRes.ok) throw new Error("ไม่สามารถบันทึกเวลาตัดรอบขึ้นส่วนกลางได้");
+      }
+    }
+
+    async function syncSharedCutoffsOnly() {
+      const prevSig = JSON.stringify({ d: adminState.dailyCutoffs, def: adminState.defaultCutoffTime });
+      await fetchSharedCutoffs();
+      const nextSig = JSON.stringify({ d: adminState.dailyCutoffs, def: adminState.defaultCutoffTime });
+      if (prevSig !== nextSig) {
+        updateCutoffUI();
+        updateKPIs();
+        renderLogsTable();
+        if (!document.getElementById("modal-cutoff").classList.contains("hidden")) {
+          renderDailyCutoffsHistory();
+        }
+      }
+    }
+
+    function getEffectiveCutoffTimeForDate(dateKey) {
+      const rec = adminState.dailyCutoffs[dateKey];
+      if (rec && rec.time) return rec.time;
+      return adminState.defaultCutoffTime || "";
+    }
+
     function getAccountingDateKey(effectiveIso) {
       if (!effectiveIso) return "";
       const d = new Date(effectiveIso);
       if (isNaN(d.getTime())) return "";
 
       const dateKey = getLocalDateKey(d);
-      const cutoffRec = getEffectiveCutoffForDate(dateKey);
-      if (!cutoffRec || !cutoffRec.time) return dateKey;
+      const cutoffTime = getEffectiveCutoffTimeForDate(dateKey);
+      if (!cutoffTime) return dateKey;
 
-      const [cutH, cutM] = String(cutoffRec.time).split(":").map(Number);
+      const [cutH, cutM] = String(cutoffTime).split(":").map(Number);
       const slipMinutes = d.getHours() * 60 + d.getMinutes();
       const cutoffMinutes = (cutH || 0) * 60 + (cutM || 0);
 
@@ -1127,32 +1064,33 @@
 
     function updateCutoffUI() {
       const todayKey = getLocalDateKey(new Date());
-      const todayRec = getEffectiveCutoffForDate(todayKey);
+      const todayRec = adminState.dailyCutoffs[todayKey];
+      const defTime = adminState.defaultCutoffTime;
       const navLabel = document.getElementById("nav-cutoff-label");
       const navBtn = document.getElementById("btn-cutoff-nav");
 
       if (todayRec && todayRec.time) {
-        navLabel.textContent = todayRec.isDefault
-          ? `ตัดรอบมาตรฐานทุกวัน (${todayRec.time} น.)`
-          : `ปิดรอบวันนี้แล้ว (${todayRec.time} น.)`;
+        navLabel.textContent = `ปิดรอบวันนี้แล้ว (${todayRec.time} น.)`;
         navBtn.className = "px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold flex items-center gap-1.5 transition";
+      } else if (defTime) {
+        navLabel.textContent = `ตัดรอบมาตรฐาน: ${defTime} น.`;
+        navBtn.className = "px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold flex items-center gap-1.5 transition";
       } else {
         navLabel.textContent = `ตัดรอบวันนี้: ยังไม่ปิดรอบ`;
         navBtn.className = "px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center gap-1.5 transition";
       }
 
-      const defRec = adminState.dailyCutoffs && adminState.dailyCutoffs._default;
       const defStatusEl = document.getElementById("default-cutoff-status");
       const defInputEl = document.getElementById("input-default-cutoff-time");
-      const defClearBtn = document.getElementById("btn-clear-default-cutoff");
-      if (defStatusEl && defInputEl && defClearBtn) {
-        if (defRec && defRec.time) {
-          defStatusEl.textContent = `ตั้งไว้ ${defRec.time} น. (โดย ${defRec.closedBy || "Admin"})`;
-          defInputEl.value = defRec.time;
-          defClearBtn.classList.remove("hidden");
+      const clearDefBtn = document.getElementById("btn-clear-default-cutoff");
+      if (defStatusEl && defInputEl && clearDefBtn) {
+        if (defTime) {
+          defStatusEl.textContent = `ใช้งานอยู่: ${defTime} น. ทุกวัน`;
+          defInputEl.value = defTime;
+          clearDefBtn.classList.remove("hidden");
         } else {
           defStatusEl.textContent = "ยังไม่ได้ตั้งค่า";
-          defClearBtn.classList.add("hidden");
+          clearDefBtn.classList.add("hidden");
         }
       }
 
@@ -1160,30 +1098,23 @@
       const singleInfo = document.getElementById("single-day-cutoff-info");
       if (singleDateVal && singleInfo) {
         const prevKey = addDaysToDateKey(singleDateVal, -1);
-        const prevRec = getEffectiveCutoffForDate(prevKey);
-        const currRec = getEffectiveCutoffForDate(singleDateVal);
+        const prevTime = getEffectiveCutoffTimeForDate(prevKey);
+        const currTime = getEffectiveCutoffTimeForDate(singleDateVal);
 
-        const startText = prevRec && prevRec.time ? `หลัง ${prevRec.time} น. ของเมื่อวาน` : `00:00 น.`;
-        const endText = currRec && currRec.time
-          ? (currRec.isDefault ? `ตัดรอบ ${currRec.time} น.` : `ปิดรอบ ${currRec.time} น.`)
-          : `ยังไม่ปิดรอบ`;
+        const startText = prevTime ? `หลัง ${prevTime} น. ของเมื่อวาน` : `00:00 น.`;
+        const endText = currTime ? `ปิดรอบ ${currTime} น.` : `ยังไม่ปิดรอบ`;
         singleInfo.textContent = `${startText} → ${endText}`;
       }
     }
 
-    async function openCutoffModal() {
+    function openCutoffModal() {
       const todayKey = getLocalDateKey(new Date());
       document.getElementById("input-cutoff-date").value = todayKey;
       syncDateInputDisplays();
-      document.getElementById("modal-cutoff").classList.remove("hidden");
-
-      // ดึงเวลาตัดรอบล่าสุดจากส่วนกลางทุกครั้งที่เปิดหน้าต่าง
-      try {
-        adminState.dailyCutoffs = await fetchSharedCutoffsFromFirebase();
-      } catch (e) {}
-      updateCutoffUI();
       onCutoffModalDateChange();
+      updateCutoffUI();
       renderDailyCutoffsHistory();
+      document.getElementById("modal-cutoff").classList.remove("hidden");
     }
 
     function closeCutoffModal() {
@@ -1195,6 +1126,8 @@
       const existing = adminState.dailyCutoffs[dateKey];
       if (existing && existing.time) {
         document.getElementById("input-cutoff-time").value = existing.time;
+      } else if (adminState.defaultCutoffTime) {
+        document.getElementById("input-cutoff-time").value = adminState.defaultCutoffTime;
       } else {
         const now = new Date();
         document.getElementById("input-cutoff-time").value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -1204,26 +1137,23 @@
     async function saveDefaultCutoffTime() {
       const timeVal = document.getElementById("input-default-cutoff-time").value;
       if (!timeVal) {
-        showToast("กรุณาระบุเวลาตัดรอบมาตรฐาน", "error");
+        showToast("กรุณาเลือกเวลาตัดรอบมาตรฐาน", "error");
         return;
       }
-
       const btn = document.getElementById("btn-save-default-cutoff");
       btn.disabled = true;
-      btn.textContent = "กำลังซิงค์...";
+      btn.textContent = "กำลังบันทึก...";
 
       try {
-        const record = { time: timeVal, closedBy: adminState.adminName, closedAt: new Date().toISOString() };
-        await writeSharedCutoffToFirebase("_default", record);
-        adminState.dailyCutoffs._default = record;
-
+        const rec = { time: timeVal, updatedBy: adminState.adminName, updatedAt: new Date().toISOString() };
+        await writeSharedCutoffNode("_default", "PUT", rec);
+        adminState.defaultCutoffTime = timeVal;
         updateCutoffUI();
-        renderDailyCutoffsHistory();
         updateKPIs();
         renderLogsTable();
-        showToast(`ตั้งเวลาตัดรอบมาตรฐาน ${timeVal} น. ให้ทุกเครื่องเรียบร้อยแล้ว`, "success");
+        showToast(`ตั้งเวลาตัดรอบมาตรฐาน ${timeVal} น. ให้ทุกคนเรียบร้อยแล้ว`, "success");
       } catch (err) {
-        showToast(err.message || "บันทึกเวลาตัดรอบมาตรฐานไม่สำเร็จ", "error");
+        showToast(err.message || "บันทึกไม่สำเร็จ", "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "ใช้เวลานี้ทุกคน";
@@ -1232,16 +1162,14 @@
 
     async function clearDefaultCutoffTime() {
       try {
-        await writeSharedCutoffToFirebase("_default", null);
-        delete adminState.dailyCutoffs._default;
-
+        await writeSharedCutoffNode("_default", "DELETE");
+        adminState.defaultCutoffTime = "";
         updateCutoffUI();
-        renderDailyCutoffsHistory();
         updateKPIs();
         renderLogsTable();
-        showToast("ยกเลิกเวลาตัดรอบมาตรฐานแล้ว", "info");
+        showToast("ล้างเวลาตัดรอบมาตรฐานแล้ว", "info");
       } catch (err) {
-        showToast(err.message || "ยกเลิกเวลาตัดรอบมาตรฐานไม่สำเร็จ", "error");
+        showToast("ล้างค่าไม่สำเร็จ", "error");
       }
     }
 
@@ -1263,21 +1191,20 @@
 
       const btn = document.getElementById("btn-save-cutoff");
       btn.disabled = true;
-      btn.textContent = "กำลังซิงค์ทุกเครื่อง...";
+      btn.textContent = "กำลังบันทึก...";
 
       try {
         const record = { time: timeVal, closedBy: adminState.adminName, closedAt: new Date().toISOString() };
-        await writeSharedCutoffToFirebase(dateKey, record);
+        await writeSharedCutoffNode(dateKey, "PUT", record);
         adminState.dailyCutoffs[dateKey] = record;
 
         updateCutoffUI();
         renderDailyCutoffsHistory();
         updateKPIs();
         renderLogsTable();
-        showToast(`ซิงค์เวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} (${timeVal} น.) ให้ทุกคนแล้ว`, "success");
+        showToast(`บันทึกปิดรอบวันที่ ${formatAccountingDateThai(dateKey)} เวลา ${timeVal} น. (ซิงค์ทุกคนแล้ว)`, "success");
       } catch (err) {
-        console.error("Save cutoff error:", err);
-        showToast(err.message || "ไม่สามารถบันทึกเวลาตัดรอบขึ้นระบบกลางได้", "error");
+        showToast(err.message || "บันทึกเวลาตัดรอบไม่สำเร็จ", "error");
       } finally {
         btn.disabled = false;
         btn.textContent = "บันทึกเวลาตัดรอบวันที่เลือก";
@@ -1286,24 +1213,21 @@
 
     async function deleteCutoffRecord(dateKey) {
       try {
-        await writeSharedCutoffToFirebase(dateKey, null);
+        await writeSharedCutoffNode(dateKey, "DELETE");
         delete adminState.dailyCutoffs[dateKey];
-
         updateCutoffUI();
         renderDailyCutoffsHistory();
         updateKPIs();
         renderLogsTable();
-        showToast(`ลบเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} ออกจากทุกเครื่องแล้ว`, "info");
+        showToast(`ลบเวลาตัดรอบวันที่ ${formatAccountingDateThai(dateKey)} แล้ว`, "info");
       } catch (err) {
-        showToast(err.message || "ลบเวลาตัดรอบไม่สำเร็จ", "error");
+        showToast("ลบเวลาตัดรอบไม่สำเร็จ", "error");
       }
     }
 
     function renderDailyCutoffsHistory() {
       const listEl = document.getElementById("daily-cutoffs-history-list");
-      const entries = Object.entries(adminState.dailyCutoffs || {})
-        .filter(([k, rec]) => !k.startsWith("_") && rec && rec.time)
-        .sort((a, b) => b[0].localeCompare(a[0]));
+      const entries = Object.entries(adminState.dailyCutoffs || {}).sort((a, b) => b[0].localeCompare(a[0]));
       if (entries.length === 0) {
         listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีประวัติการบันทึกเวลาตัดรอบเฉพาะวัน</p>`;
         return;
@@ -1324,6 +1248,60 @@
       `).join("");
     }
 
+    // ==================== LOAD ALL DATA ====================
+    async function loadAllData(showSuccessToast = false) {
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
+      try {
+        const [logsRes, contractsRes, bindingsRes] = await Promise.all([
+          fetch(`${base}/paymentLogs.json`),
+          fetch(`${base}/contracts.json`),
+          fetch(`${base}/userBindings.json`),
+          fetchSharedCutoffs()
+        ]);
+
+        if (!logsRes.ok || !contractsRes.ok || !bindingsRes.ok) {
+          throw new Error("ไม่สามารถอ่านข้อมูลจาก Firebase ได้ (กรุณาตรวจสอบ Firebase Rules)");
+        }
+
+        const [logsData, contractsData, bindingsData] = await Promise.all([
+          logsRes.json(),
+          contractsRes.json(),
+          bindingsRes.json()
+        ]);
+
+        const logsArr = logsData
+          ? Object.entries(logsData)
+              .filter(([id, val]) => id !== "__sharedCutoffs" && val && typeof val === "object")
+              .map(([id, val]) => {
+                const item = { txId: id, ...val };
+                item._effectiveTs = parseSlipTransferTimestamp(item);
+                item._effectiveIso = getEffectiveSlipIso(item);
+                return item;
+              })
+          : [];
+
+        logsArr.sort((a, b) => (a._effectiveTs || 0) - (b._effectiveTs || 0));
+
+        adminState.paymentLogs = logsArr;
+        adminState.contracts = contractsData || {};
+        adminState.userBindings = bindingsData || {};
+
+        updateCutoffUI();
+        updateKPIs();
+        renderPendingQueue();
+        renderLogsTable();
+        renderCustomersTable();
+
+        if (showSuccessToast) {
+          showToast("อัปเดตข้อมูลล่าสุดเรียบร้อยแล้ว", "success");
+        }
+      } catch (err) {
+        console.error("Load Data Error:", err);
+        showToast(err.message || "โหลดข้อมูลจาก Firebase ไม่สำเร็จ", "error");
+      }
+    }
+
+    // ==================== KPI & NAVIGATION ====================
     function handleKpiCardClick(target) {
       if (target === "pending") {
         switchAdminTab("pending");
@@ -1402,11 +1380,7 @@
       });
     }
 
-    /**
-     * =========================================================================
-     * 6. แสดงคิวสลิปรอแอดมินตรวจสอบ (แยกช่อง ค่างวด + ค่าปรับ/ค่าปลด ชัดเจน)
-     * =========================================================================
-     */
+    // ==================== TAB 1: PENDING QUEUE ====================
     function getSplitAmountsForLog(tx) {
       const totalSlip = Number(tx.slipAmount || tx.expectedAmount || 0);
       const hasExplicitInst = tx.installmentPaidAmount !== undefined && tx.installmentPaidAmount !== null && tx.installmentPaidAmount !== "";
@@ -1468,10 +1442,14 @@
                     <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
                     ${isUnbound
                       ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
-                      : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>
-                         <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(tx.deviceCode)}')"
-                                 class="text-[10px] font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded-md transition">ย้ายรหัส</button>`
+                      : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>`
                     }
+                    ${!isUnbound ? `
+                      <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(tx.deviceCode)}', '${escapeAttr(tx.txId)}')"
+                              class="text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md transition">
+                        ⇄ ย้ายรหัสลูกค้า
+                      </button>
+                    ` : ""}
                     ${split.penaltyAmt > 0 ? `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">มีค่าปรับ/ค่าปลด</span>` : ""}
                   </div>
                   <p class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(tx.customerName || slipSender || "ไม่ระบุชื่อในระบบ")}</p>
@@ -1564,7 +1542,7 @@
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (น.)</label>
                   <input id="approve-time-${escapeAttr(tx.txId)}" type="time" value="${formatTimeInputVal(effIso)}"
-                         class="w-full px-2 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้โอน</label>
@@ -1655,11 +1633,7 @@
       }
     }
 
-    /**
-     * =========================================================================
-     * 7. อนุมัติ / ปฏิเสธสลิป (ส่งยอดค่างวด และ ค่าปรับ/ปลด แยกกันไป Apps Script)
-     * =========================================================================
-     */
+    // ==================== APPROVE / REJECT ====================
     async function handleApproveTx(txId) {
       const amtInput = document.getElementById(`approve-amt-${txId}`);
       const penInput = document.getElementById(`approve-penalty-${txId}`);
@@ -1857,6 +1831,7 @@
       }
     }
 
+    // ==================== TAB 2: PAYMENT LOGS ====================
     function initDefaultFilterDates() {
       const todayKey = getLocalDateKey(new Date());
       const singleEl = document.getElementById("filter-single-date");
@@ -2092,391 +2067,6 @@
       }).join("");
     }
 
-    /**
-     * =========================================================================
-     * 8. พิมพ์ประวัติชำระเงินประจำรอบเป็นไฟล์ PDF (แบบฟอร์มตาราง 30 แถวตามต้นฉบับ)
-     * =========================================================================
-     */
-    function formatDateKeyShortBE(dateKey) {
-      if (!dateKey || !dateKey.includes("-")) return "";
-      const [yStr, mStr, dStr] = dateKey.split("-");
-      const yNum = parseInt(yStr, 10);
-      const yBE = yNum > 2400 ? yNum : yNum + 543;
-      return `${dStr}/${mStr}/${String(yBE).slice(-2)}`;
-    }
-
-    function formatPurchaseDateShortBE(rawStr) {
-      if (!rawStr) return "";
-      const d = parseThaiPurchaseDate(rawStr);
-      if (!d || isNaN(d.getTime())) return String(rawStr).trim();
-      const dd = String(d.getDate()).padStart(2, "0");
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const yyBE = String(d.getFullYear() + 543).slice(-2);
-      return `${dd}/${mm}/${yyBE}`;
-    }
-
-    function formatTimeDot(iso) {
-      if (!iso) return "";
-      const d = new Date(iso);
-      if (isNaN(d.getTime())) return "";
-      return `${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`;
-    }
-
-    function getActiveRoundDateHeaderBE() {
-      const preset = document.getElementById("filter-log-date-preset").value;
-      const currentRoundKey = getCurrentAccountingDateKey();
-      if (preset === "SINGLE_DAY") {
-        const val = document.getElementById("filter-single-date").value || currentRoundKey;
-        return formatDateKeyShortBE(val);
-      }
-      if (preset === "TODAY") return formatDateKeyShortBE(currentRoundKey);
-      if (preset === "YESTERDAY") return formatDateKeyShortBE(addDaysToDateKey(currentRoundKey, -1));
-      if (preset === "CUSTOM") {
-        const s = document.getElementById("filter-date-start").value;
-        const e = document.getElementById("filter-date-end").value;
-        if (s && e && s === e) return formatDateKeyShortBE(s);
-        return `${formatDateKeyShortBE(s)} - ${formatDateKeyShortBE(e)}`;
-      }
-      if (preset === "THIS_MONTH") {
-        const [yStr, mStr] = currentRoundKey.split("-");
-        const yBE = parseInt(yStr, 10) + 543;
-        return `เดือน ${mStr}/${String(yBE).slice(-2)}`;
-      }
-      return formatDateKeyShortBE(currentRoundKey);
-    }
-
-    function printRoundReportPDF() {
-      const filtered = getFilteredLogs().filter(r => (r.status || "").toUpperCase() === "APPROVED");
-      if (filtered.length === 0) {
-        showToast("ไม่มีรายการที่อนุมัติแล้วในรอบนี้สำหรับพิมพ์ PDF", "error");
-        return;
-      }
-
-      const roundDateLabel = getActiveRoundDateHeaderBE();
-      const installmentEntries = [];
-      let totalInstallmentMoney = 0;
-
-      filtered.forEach(log => {
-        const split = getSplitAmountsForLog(log);
-        const isCash = (log.paymentMethod || log.paymentType || "").toUpperCase() === "CASH" || String(log.txId || "").startsWith("CASH-");
-        const effIso = log._effectiveIso || log.createdAt;
-        const timeText = isCash ? "เงินสด" : formatTimeDot(effIso);
-        const code = String(log.deviceCode || "").trim();
-        const contract = code && code !== "UNBOUND" ? adminState.contracts[code] : null;
-        const boundInfo = getBoundCustomerInfoForLog(log);
-
-        const purchaseDateShort = contract ? formatPurchaseDateShortBE(contract.purchaseDate) : "";
-        const rawPhone = contract ? String(contract.phone || "").replace(/\D/g, "") : "";
-        const phone4 = rawPhone.length >= 4 ? rawPhone.slice(-4) : (rawPhone || "-");
-        const modelText = contract ? String(contract.model || "-") : "-";
-        const fullName = boundInfo.boundName || "-";
-
-        // รายการค่างวดลงตารางหลัก
-        if (split.instAmt > 0) {
-          totalInstallmentMoney += split.instAmt;
-          installmentEntries.push({
-            time: timeText,
-            purchaseDate: purchaseDateShort,
-            name: fullName,
-            phone4: phone4,
-            model: modelText,
-            code: code || "-",
-            instNo: String(log.installmentNo || "-"),
-            amount: split.instAmt
-          });
-        }
-      });
-
-      const ROWS_PER_PAGE = 40;
-      const totalPages = Math.max(1, Math.ceil(installmentEntries.length / ROWS_PER_PAGE));
-      const pagesHtml = [];
-
-      for (let p = 0; p < totalPages; p++) {
-        const startIdx = p * ROWS_PER_PAGE;
-        const pageSlice = installmentEntries.slice(startIdx, startIdx + ROWS_PER_PAGE);
-        const isLastPage = (p === totalPages - 1);
-
-        let rowsHtml = "";
-        for (let r = 0; r < ROWS_PER_PAGE; r++) {
-          const seqNo = startIdx + r + 1;
-          const item = pageSlice[r];
-          if (item) {
-            rowsHtml += `
-              <tr>
-                <td class="col-time">${escapeHtml(item.time)}</td>
-                <td class="col-seq">${seqNo}</td>
-                <td class="col-pdate">${escapeHtml(item.purchaseDate)}</td>
-                <td class="col-name">${escapeHtml(item.name)}</td>
-                <td class="col-phone">${escapeHtml(item.phone4)}</td>
-                <td class="col-model">${escapeHtml(item.model)}</td>
-                <td class="col-code">${escapeHtml(item.code)}</td>
-                <td class="col-inst">${escapeHtml(item.instNo)}</td>
-                <td class="col-amt">${Number(item.amount).toLocaleString("th-TH")}</td>
-              </tr>
-            `;
-          } else {
-            rowsHtml += `
-              <tr>
-                <td class="col-time"></td>
-                <td class="col-seq">${seqNo}</td>
-                <td class="col-pdate"></td>
-                <td class="col-name"></td>
-                <td class="col-phone"></td>
-                <td class="col-model"></td>
-                <td class="col-code"></td>
-                <td class="col-inst"></td>
-                <td class="col-amt"></td>
-              </tr>
-            `;
-          }
-        }
-
-        // ส่วนสรุปยอดและชื่อผู้จัดทำ (แสดงท้ายหน้าสุดท้าย)
-        let bottomSectionHtml = "";
-        if (isLastPage) {
-          bottomSectionHtml = `
-            <div class="bottom-area">
-              <div class="summary-sign">
-                <div class="summary-line">
-                  <span class="dot-val" style="min-width:48px;">${installmentEntries.length}</span> รายการ
-                  <span class="dot-val" style="min-width:100px;">${totalInstallmentMoney.toLocaleString("th-TH")}</span> บาท
-                  <span class="dot-val" style="min-width:96px;">${escapeHtml(adminState.adminName || "")}</span> ผู้จัดทำ
-                </div>
-              </div>
-            </div>
-          `;
-        }
-
-        pagesHtml.push(`
-          <div class="sheet-page ${p < totalPages - 1 ? "page-break" : ""}">
-            <div class="page-header">
-              <div class="date-title">
-                วันที่ <span class="date-dots">${escapeHtml(roundDateLabel)}</span>
-              </div>
-              <div class="page-circle">${p + 1}</div>
-            </div>
-
-            <table class="main-table">
-              <thead>
-                <tr>
-                  <th class="col-time">เวลา</th>
-                  <th class="col-seq">ลำดับ</th>
-                  <th class="col-pdate">วันที่ซื้อ</th>
-                  <th class="col-name">ชื่อ</th>
-                  <th class="col-phone">เบอร์โทร</th>
-                  <th class="col-model">รุ่น</th>
-                  <th class="col-code">รหัสลูกค้า</th>
-                  <th class="col-inst">งวดที่</th>
-                  <th class="col-amt">จำนวนเงิน</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml}
-              </tbody>
-            </table>
-
-            ${bottomSectionHtml}
-          </div>
-        `);
-      }
-
-      const printDocHtml = `<!DOCTYPE html>
-<html lang="th">
-<head>
-  <meta charset="UTF-8">
-  <title>รายงานยอดผ่อนประจำรอบ ${escapeHtml(roundDateLabel)}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    @page {
-      size: A4 portrait;
-      margin: 8mm 8mm 8mm 8mm;
-    }
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Sarabun', sans-serif;
-      color: #111827;
-      background: #e2e8f0;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    .no-print-bar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-    }
-    .no-print-bar button {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 16px;
-      font-family: 'Sarabun', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn-print-now {
-      background: #10b981;
-      color: #fff;
-    }
-    .btn-print-now:hover { background: #059669; }
-    .btn-close-win {
-      background: #334155;
-      color: #e2e8f0;
-    }
-    .sheet-page {
-      width: 210mm;
-      min-height: 280mm;
-      margin: 12px auto;
-      padding: 8mm 8mm 8mm 8mm;
-      background: #ffffff;
-      box-shadow: 0 6px 24px rgba(15,23,42,0.15);
-    }
-    .page-header {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .date-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .date-dots {
-      display: inline-block;
-      min-width: 150px;
-      text-align: center;
-      border-bottom: 1px dotted #111827;
-      padding: 0 12px 1px;
-      font-size: 15px;
-    }
-    .page-circle {
-      position: absolute;
-      right: 6mm;
-      top: -2px;
-      width: 24px;
-      height: 24px;
-      border: 1.5px solid #111827;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .main-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-      font-size: 11.5px;
-    }
-    .main-table th,
-    .main-table td {
-      border: 1px solid #334155;
-      height: 21.5px;
-      padding: 1px 4px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-    .main-table thead th {
-      background: #cbd5e1;
-      font-weight: 700;
-      text-align: center;
-      height: 24px;
-      font-size: 11.5px;
-    }
-    .col-time  { width: 15mm; text-align: center; font-weight: 600; color: #1e293b; }
-    .col-seq   { width: 10mm; text-align: center; background: #e2e8f0; font-weight: 600; }
-    .col-pdate { width: 17mm; text-align: center; }
-    .col-name  { width: 34mm; text-align: left; padding-left: 5px !important; }
-    .col-phone { width: 15mm; text-align: center; }
-    .col-model { width: 44mm; text-align: left; padding-left: 5px !important; }
-    .col-code  { width: 18mm; text-align: center; font-weight: 600; }
-    .col-inst  { width: 13mm; text-align: center; font-weight: 600; }
-    .col-amt   { width: 22mm; text-align: right; padding-right: 6px !important; font-weight: 600; }
-
-    .bottom-area {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      margin-top: 12px;
-    }
-    .summary-sign {
-      text-align: right;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .dot-val {
-      display: inline-block;
-      border-bottom: 1px dotted #111827;
-      text-align: center;
-      font-weight: 700;
-      padding: 0 4px;
-      margin: 0 2px;
-    }
-
-    @media print {
-      body { background: #ffffff; }
-      .no-print-bar { display: none !important; }
-      .sheet-page {
-        width: auto;
-        min-height: auto;
-        margin: 0;
-        padding: 0;
-        box-shadow: none;
-      }
-      .page-break {
-        page-break-after: always;
-        break-after: page;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="no-print-bar">
-    <div>
-      <strong>แบบฟอร์มบันทึกยอดผ่อนประจำรอบ (${escapeHtml(roundDateLabel)})</strong>
-      <span style="font-size:12px; color:#94a3b8; margin-left:8px;">ทั้งหมด ${installmentEntries.length} รายการ | รวม ${totalInstallmentMoney.toLocaleString("th-TH")} บาท</span>
-    </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn-print-now" onclick="window.print()">🖨️ พิมพ์ / บันทึกเป็น PDF</button>
-      <button class="btn-close-win" onclick="window.close()">ปิดหน้าต่าง</button>
-    </div>
-  </div>
-  ${pagesHtml.join("")}
-</body>
-</html>`;
-
-      const win = window.open("", "_blank");
-      if (!win) {
-        showToast("กรุณาอนุญาต Pop-up ของเบราว์เซอร์เพื่อเปิดหน้าพิมพ์ PDF", "error");
-        return;
-      }
-      win.document.open();
-      win.document.write(printDocHtml);
-      win.document.close();
-      win.focus();
-    }
-
-    /**
-     * คัดลอกรายการที่อนุมัติแล้วลง Google Sheets (ดึงเฉพาะยอดตัดค่างวด ไม่เอาค่าปรับไปปน)
-     */
     function copyApprovedLogsForSheet() {
       const rows = getFilteredLogs().filter(r => (r.status || "").toUpperCase() === "APPROVED");
       const lines = [];
@@ -2520,6 +2110,244 @@
       showToast(msg, "success");
     }
 
+    // ==================== PRINT ROUND REPORT PDF (40 แถว + คอลัมน์เวลา) ====================
+    function formatShortThaiBE(dateInput) {
+      if (!dateInput) return "";
+      let d = null;
+      if (typeof dateInput === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateInput)) {
+        const [y, m, day] = dateInput.split("-").map(Number);
+        d = new Date(y, m - 1, day);
+      } else if (dateInput instanceof Date) {
+        d = dateInput;
+      } else {
+        d = parseThaiPurchaseDate(dateInput);
+      }
+      if (!d || isNaN(d.getTime())) return String(dateInput || "");
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = String((d.getFullYear() + 543) % 100).padStart(2, "0");
+      return `${dd}/${mm}/${yy}`;
+    }
+
+    function printRoundReportPDF() {
+      const approved = getFilteredLogs()
+        .filter(r => (r.status || "").toUpperCase() === "APPROVED")
+        .sort((a, b) => (a._effectiveTs || 0) - (b._effectiveTs || 0));
+
+      const items = [];
+      let grandTotal = 0;
+
+      approved.forEach(log => {
+        const split = getSplitAmountsForLog(log);
+        if (split.instAmt <= 0) return;
+
+        const isCash = (log.paymentMethod || log.paymentType || "").toUpperCase() === "CASH" || String(log.txId || "").startsWith("CASH-");
+        const effIso = log._effectiveIso || log.createdAt;
+        const d = new Date(effIso);
+        const timeStr = isCash
+          ? "เงินสด"
+          : (!isNaN(d.getTime()) ? `${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}` : "-");
+
+        const code = String(log.deviceCode || "").trim();
+        const contract = adminState.contracts[code] || {};
+        const boundInfo = getBoundCustomerInfoForLog(log);
+        const purchaseShort = formatShortThaiBE(contract.purchaseDate || "");
+        const firstName = String(boundInfo.boundName || "").trim().split(/\s+/)[0] || "-";
+        const cleanPhone = String(contract.phone || "").replace(/\D/g, "");
+        const phone4 = cleanPhone.length >= 4 ? cleanPhone.slice(-4) : (cleanPhone || "-");
+        const model = String(contract.model || "-").trim();
+
+        grandTotal += split.instAmt;
+        items.push({
+          time: timeStr,
+          purchaseDate: purchaseShort || "-",
+          name: firstName,
+          phone4: phone4,
+          model: model,
+          code: code || "-",
+          instNo: String(log.installmentNo || "-"),
+          amount: split.instAmt
+        });
+      });
+
+      const preset = document.getElementById("filter-log-date-preset").value;
+      let headerDateStr = formatShortThaiBE(getCurrentAccountingDateKey());
+      if (preset === "SINGLE_DAY") {
+        headerDateStr = formatShortThaiBE(document.getElementById("filter-single-date").value);
+      } else if (preset === "YESTERDAY") {
+        headerDateStr = formatShortThaiBE(addDaysToDateKey(getCurrentAccountingDateKey(), -1));
+      } else if (preset === "CUSTOM") {
+        const s = formatShortThaiBE(document.getElementById("filter-date-start").value);
+        const e = formatShortThaiBE(document.getElementById("filter-date-end").value);
+        headerDateStr = s === e ? s : `${s} - ${e}`;
+      } else if (preset === "ALL") {
+        headerDateStr = "ทั้งหมด";
+      }
+
+      const ROWS_PER_PAGE = 40;
+      const totalPages = Math.max(1, Math.ceil(items.length / ROWS_PER_PAGE));
+      const pagesHtml = [];
+
+      for (let p = 0; p < totalPages; p++) {
+        const startIdx = p * ROWS_PER_PAGE;
+        const rowsHtml = [];
+        for (let r = 0; r < ROWS_PER_PAGE; r++) {
+          const globalIdx = startIdx + r;
+          const it = items[globalIdx];
+          if (it) {
+            rowsHtml.push(`
+              <tr>
+                <td class="c-time">${escapeHtml(it.time)}</td>
+                <td class="c-idx">${globalIdx + 1}</td>
+                <td class="c-date">${escapeHtml(it.purchaseDate)}</td>
+                <td class="c-name">${escapeHtml(it.name)}</td>
+                <td class="c-phone">${escapeHtml(it.phone4)}</td>
+                <td class="c-model">${escapeHtml(it.model)}</td>
+                <td class="c-code">${escapeHtml(it.code)}</td>
+                <td class="c-inst">${escapeHtml(it.instNo)}</td>
+                <td class="c-amt">${Number(it.amount).toLocaleString("th-TH")}</td>
+              </tr>
+            `);
+          } else {
+            rowsHtml.push(`
+              <tr>
+                <td class="c-time"></td>
+                <td class="c-idx">${globalIdx + 1}</td>
+                <td class="c-date"></td>
+                <td class="c-name"></td>
+                <td class="c-phone"></td>
+                <td class="c-model"></td>
+                <td class="c-code"></td>
+                <td class="c-inst"></td>
+                <td class="c-amt"></td>
+              </tr>
+            `);
+          }
+        }
+
+        const isLastPage = p === totalPages - 1;
+        pagesHtml.push(`
+          <div class="sheet-page">
+            <div class="page-header">
+              <div class="header-spacer"></div>
+              <div class="header-date">วันที่ <span class="dotted-val">${escapeHtml(headerDateStr)}</span></div>
+              <div class="page-circle">${p + 1}</div>
+            </div>
+
+            <table class="report-table">
+              <thead>
+                <tr>
+                  <th style="width:9%;">เวลา</th>
+                  <th style="width:6%;">ลำดับ</th>
+                  <th style="width:11%;">วันที่ซื้อ</th>
+                  <th style="width:13%;">ชื่อ</th>
+                  <th style="width:9%;">เบอร์โทร</th>
+                  <th style="width:22%;">รุ่น</th>
+                  <th style="width:11%;">รหัสลูกค้า</th>
+                  <th style="width:8%;">งวดที่</th>
+                  <th style="width:11%;">จำนวนเงิน</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml.join("")}</tbody>
+            </table>
+
+            <div class="page-footer">
+              ${isLastPage
+                ? `<span><strong class="foot-val">${items.length}</strong> รายการ</span>
+                   <span><strong class="foot-val">${grandTotal.toLocaleString("th-TH")}</strong> บาท</span>
+                   <span><strong class="foot-val">${escapeHtml(adminState.adminName || "")}</strong> ผู้จัดทำ</span>`
+                : `<span>หน้า ${p + 1} / ${totalPages} (ต่อหน้าถัดไป)</span>`
+              }
+            </div>
+          </div>
+        `);
+      }
+
+      const printWin = window.open("", "_blank", "width=900,height=1100");
+      if (!printWin) {
+        showToast("เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป กรุณาอนุญาตป๊อปอัปเพื่อพิมพ์ PDF", "error");
+        return;
+      }
+
+      printWin.document.write(`<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>รายงานรับชำระรอบวันที่ ${escapeHtml(headerDateStr)}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 portrait; margin: 10mm 10mm 10mm 10mm; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: 'Sarabun', sans-serif; color: #111827; background: #e2e8f0; }
+    .no-print-bar {
+      position: sticky; top: 0; z-index: 10; background: #0f172a; color: #fff;
+      padding: 10px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px;
+    }
+    .no-print-btn {
+      background: #10b981; color: #fff; border: none; border-radius: 8px;
+      padding: 8px 16px; font-weight: 700; cursor: pointer; font-family: 'Sarabun', sans-serif;
+    }
+    .sheet-page {
+      width: 210mm; min-height: 297mm; margin: 12px auto; background: #fff;
+      padding: 8mm 10mm; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      page-break-after: always; display: flex; flex-direction: column;
+    }
+    .sheet-page:last-child { page-break-after: auto; }
+    .page-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; padding: 0 4px;
+    }
+    .header-spacer { width: 32px; }
+    .header-date { font-size: 15px; font-weight: 700; }
+    .dotted-val {
+      display: inline-block; min-width: 110px; text-align: center;
+      border-bottom: 1px dotted #334155; padding: 0 8px;
+    }
+    .page-circle {
+      width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #1e293b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700;
+    }
+    .report-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11.5px; }
+    .report-table th, .report-table td {
+      border: 1px solid #334155; padding: 2px 4px; height: 22px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .report-table thead th {
+      background: #cbd5e1; font-weight: 700; text-align: center; height: 25px;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .c-time, .c-idx, .c-date, .c-phone, .c-code, .c-inst { text-align: center; }
+    .c-name, .c-model { text-align: left; padding-left: 6px !important; }
+    .c-amt { text-align: right; padding-right: 6px !important; font-weight: 600; }
+    .page-footer {
+      margin-top: 10px; display: flex; justify-content: flex-end; gap: 18px;
+      font-size: 13px; padding-right: 4px;
+    }
+    .foot-val {
+      display: inline-block; min-width: 68px; text-align: center;
+      border-bottom: 1px dotted #334155; padding: 0 6px;
+    }
+    @media print {
+      body { background: #fff; }
+      .no-print-bar { display: none; }
+      .sheet-page { margin: 0; padding: 0; width: 100%; min-height: auto; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print-bar">
+    <span>รายงานรับชำระค่างวด รอบวันที่ ${escapeHtml(headerDateStr)} (${items.length} รายการ | รวม ฿${grandTotal.toLocaleString("th-TH")})</span>
+    <button class="no-print-btn" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+  </div>
+  ${pagesHtml.join("")}
+</body>
+</html>`);
+      printWin.document.close();
+    }
+
+    // ==================== DELETE TRANSACTION ====================
     function openDeleteModal(txId) {
       const tx = adminState.paymentLogs.find(l => l.txId === txId);
       if (!tx) return;
@@ -2566,6 +2394,7 @@
       }
     }
 
+    // ==================== TAB 3: CUSTOMERS TABLE ====================
     function renderCustomersTable() {
       const tbody = document.getElementById("customers-table-body");
       const q = (document.getElementById("filter-cust-search").value || "").trim().toLowerCase();
@@ -2628,10 +2457,10 @@
             </td>
             <td class="py-3 px-4 text-center" onclick="event.stopPropagation()">
               <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
-                <button type="button" onclick="openCustomerDetailModal('${escapeAttr(code)}')"
-                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-semibold transition shadow-sm">ดูข้อมูล</button>
                 <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(code)}')"
                         class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-semibold transition">ย้ายรหัส</button>
+                <button type="button" onclick="openCustomerDetailModal('${escapeAttr(code)}')"
+                        class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-[11px] font-semibold transition shadow-sm">ดูข้อมูล</button>
                 <button type="button" onclick="openDeleteCustomerModal('${escapeAttr(code)}')"
                         class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold transition">ลบ</button>
               </div>
@@ -2641,139 +2470,115 @@
       }).join("");
     }
 
-    /**
-     * =========================================================================
-     * ย้ายรหัสเครื่องลูกค้า (แสดงรหัสลูกค้าแทนเบอร์โทรในช่องค้นหา)
-     * =========================================================================
-     */
-    function openSwitchDeviceModal(oldDeviceCode) {
-      const c = adminState.contracts[oldDeviceCode];
-      if (!c) {
-        showToast("ไม่พบข้อมูลสัญญาของรหัสเครื่องนี้", "error");
-        return;
-      }
+    // ==================== SWITCH DEVICE MODAL ====================
+    function openSwitchDeviceModal(oldDeviceCode, sourceTxId = null) {
+      const oldContract = adminState.contracts[oldDeviceCode] || {};
+      const txObj = sourceTxId ? adminState.paymentLogs.find(l => l.txId === sourceTxId) : null;
 
-      let matchedLineUserId = c.lineUserId || "";
-      let lineDisplayName = c.customerName || "-";
+      let matchedLineUserId = oldContract.lineUserId || (txObj && txObj.lineUserId) || "";
+      let lineDisplayName = "";
       Object.entries(adminState.userBindings || {}).forEach(([uid, b]) => {
-        if (b && (String(b.deviceCode).trim() === String(oldDeviceCode).trim() || uid === matchedLineUserId)) {
+        if (b && (String(b.deviceCode).trim() === String(oldDeviceCode).trim() || (matchedLineUserId && uid === matchedLineUserId))) {
           matchedLineUserId = uid;
           if (b.displayName) lineDisplayName = b.displayName;
         }
       });
 
-      if (!matchedLineUserId) {
-        showToast("รหัสเครื่องนี้ยังไม่ได้ผูกบัญชี LINE", "error");
-        return;
-      }
-
-      adminState.pendingSwitchDevice = {
+      adminState.switchDevice = {
         oldDeviceCode: String(oldDeviceCode).trim(),
-        customerName: c.customerName || "-",
-        phone: String(c.phone || "").replace(/\D/g, ""),
-        model: c.model || "-",
         lineUserId: matchedLineUserId,
-        lineDisplayName
+        displayName: lineDisplayName || oldContract.customerName || (txObj && txObj.customerName) || "",
+        selectedNewDeviceCode: null,
+        sourceTxId: sourceTxId || null
       };
-      adminState.selectedNewDeviceCode = null;
 
-      document.getElementById("switch-old-title").textContent = `รหัส ${oldDeviceCode} — ${c.customerName || "-"}`;
-      document.getElementById("switch-old-sub").textContent = `บัญชี LINE: ${lineDisplayName} • รุ่น: ${c.model || "-"} • โทร: ${c.phone || "-"}`;
-      document.getElementById("switch-migrate-pending").checked = true;
+      const oldName = oldContract.customerName || (txObj && txObj.customerName) || "-";
+      const oldPhone = String(oldContract.phone || "").replace(/\D/g, "");
+      document.getElementById("switch-old-title").textContent = `รหัส ${oldDeviceCode} — ${oldName}`;
+      document.getElementById("switch-old-sub").textContent =
+        `บัญชี LINE: ${lineDisplayName || (matchedLineUserId ? "ผูกบัญชีแล้ว" : "ยังไม่ผูก LINE")} • รุ่น: ${oldContract.model || "-"} • โทร: ${oldContract.phone || "-"}`;
 
-      // ค้นหาสัญญาเครื่องใหม่ของลูกค้ารายนี้ (เทียบจากเบอร์โทรหรือชื่อ) แล้วแสดง "รหัสลูกค้า" แทนเบอร์โทร
-      const oldPhone = adminState.pendingSwitchDevice.phone;
-      const oldName = String(c.customerName || "").trim().toLowerCase();
-      const suggestedMatches = Object.entries(adminState.contracts || {})
-        .filter(([code, item]) => {
-          if (!item || String(code).trim() === String(oldDeviceCode).trim()) return false;
-          const itemPhone = String(item.phone || "").replace(/\D/g, "");
-          const itemName = String(item.customerName || "").trim().toLowerCase();
-          if (oldPhone && oldPhone.length >= 9 && itemPhone === oldPhone) return true;
-          if (oldName && oldName !== "-" && itemName === oldName) return true;
-          return false;
-        })
-        .sort((a, b) => (parseInt(b[0], 10) || 0) - (parseInt(a[0], 10) || 0));
-
-      const searchInput = document.getElementById("switch-device-search");
-      if (suggestedMatches.length > 0) {
-        // โชว์รหัสลูกค้าใหม่ที่พบแทนเบอร์โทร
-        searchInput.value = String(suggestedMatches[0][0]).trim();
-      } else {
-        searchInput.value = "";
+      // ค้นหารหัสลูกค้าใหม่ที่ตรงกับเบอร์โทรหรือชื่อเดียวกัน เพื่อเติม "รหัสลูกค้า" ลงช่องค้นหาแทนเบอร์โทร
+      let suggestedNewCode = "";
+      const normOldName = String(oldName || "").trim().toLowerCase();
+      for (const [code, c] of Object.entries(adminState.contracts || {})) {
+        if (!c || String(code).trim() === String(oldDeviceCode).trim()) continue;
+        const cPhone = String(c.phone || "").replace(/\D/g, "");
+        const cName = String(c.customerName || "").trim().toLowerCase();
+        if ((oldPhone.length >= 9 && cPhone === oldPhone) || (normOldName.length > 3 && cName === normOldName)) {
+          suggestedNewCode = String(code).trim();
+        }
       }
 
-      updateSwitchConfirmButton();
+      const searchEl = document.getElementById("switch-device-search");
+      searchEl.value = suggestedNewCode;
+      document.getElementById("switch-migrate-pending").checked = true;
+      document.getElementById("btn-confirm-switch-device").disabled = true;
+
       searchTargetDeviceForSwitch();
       document.getElementById("modal-switch-device").classList.remove("hidden");
+      setTimeout(() => {
+        searchEl.focus();
+        if (suggestedNewCode) searchEl.select();
+      }, 80);
     }
 
     function closeSwitchDeviceModal() {
-      adminState.pendingSwitchDevice = null;
-      adminState.selectedNewDeviceCode = null;
+      adminState.switchDevice = null;
       document.getElementById("modal-switch-device").classList.add("hidden");
     }
 
     function clearSwitchSearchInput() {
-      const inp = document.getElementById("switch-device-search");
-      inp.value = "";
-      adminState.selectedNewDeviceCode = null;
-      updateSwitchConfirmButton();
+      const el = document.getElementById("switch-device-search");
+      el.value = "";
+      if (adminState.switchDevice) adminState.switchDevice.selectedNewDeviceCode = null;
+      document.getElementById("btn-confirm-switch-device").disabled = true;
       searchTargetDeviceForSwitch();
-      inp.focus();
+      el.focus();
     }
 
     function searchTargetDeviceForSwitch() {
-      const target = adminState.pendingSwitchDevice;
-      const resultsBox = document.getElementById("switch-device-results");
+      const sw = adminState.switchDevice;
+      if (!sw) return;
+
       const searchEl = document.getElementById("switch-device-search");
       const clearBtn = document.getElementById("btn-clear-switch-search");
-      if (!target || !resultsBox) return;
+      const q = (searchEl.value || "").trim().toLowerCase();
+      if (clearBtn) {
+        if (q) clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
 
-      const rawVal = (searchEl.value || "").trim();
-      const q = rawVal.toLowerCase();
-      if (clearBtn) clearBtn.classList.toggle("hidden", !rawVal);
-
+      const resultsEl = document.getElementById("switch-device-results");
       const matches = [];
       for (const [code, c] of Object.entries(adminState.contracts || {})) {
-        if (!c || String(code).trim() === target.oldDeviceCode) continue;
-        if (!q) {
-          // ถ้าช่องค้นหาว่าง ให้ช่วยแนะนำสัญญาที่มีเบอร์หรือชื่อตรงกัน
-          const itemPhone = String(c.phone || "").replace(/\D/g, "");
-          const itemName = String(c.customerName || "").trim().toLowerCase();
-          if ((target.phone && itemPhone === target.phone) || (target.customerName && itemName === target.customerName.toLowerCase())) {
-            matches.push({ code, c });
-          }
-        } else if (`${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
-          matches.push({ code, c });
+        if (!c || String(code).trim() === sw.oldDeviceCode) continue;
+        if (!q || `${code} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
+          matches.push({ code: String(code).trim(), c });
           if (matches.length >= 30) break;
         }
       }
 
-      matches.sort((a, b) => (parseInt(b.code, 10) || 0) - (parseInt(a.code, 10) || 0));
-
       if (matches.length === 0) {
-        resultsBox.innerHTML = `<p class="p-5 text-center text-xs text-slate-400">${q ? `ไม่พบรหัสเครื่องที่ตรงกับ "${escapeHtml(rawVal)}"` : "พิมพ์รหัสลูกค้าใหม่ ชื่อลูกค้า หรือเบอร์โทรเพื่อค้นหา"}</p>`;
+        resultsEl.innerHTML = `<p class="p-4 text-center text-xs text-slate-400">ไม่พบรหัสเครื่องที่ตรงกับ "${escapeHtml(q)}"</p>`;
         return;
       }
 
-      resultsBox.innerHTML = matches.map(({ code, c }) => {
-        const isSelected = adminState.selectedNewDeviceCode === code;
-        const paid = Number(c.paidInstallments || 0);
-        const total = Number(c.totalInstallments || 0);
+      resultsEl.innerHTML = matches.map(({ code, c }) => {
+        const isSel = sw.selectedNewDeviceCode === code;
         return `
           <button type="button" onclick="selectTargetDeviceForSwitch('${escapeAttr(code)}')"
-                  class="w-full p-3.5 text-left transition flex items-center justify-between gap-3 ${isSelected ? "bg-blue-50/90 ring-2 ring-inset ring-blue-500" : "hover:bg-slate-50"}">
+                  class="w-full p-3 text-left transition flex items-center justify-between gap-2 ${isSel ? "bg-blue-50 ring-2 ring-inset ring-blue-500" : "hover:bg-slate-50"}">
             <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-lg border ${isSelected ? "bg-blue-600 text-white border-blue-600" : "bg-blue-50 text-blue-700 border-blue-200"}">${escapeHtml(code)}</span>
-                <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md ${isSel ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700 border border-blue-200"}">${escapeHtml(code)}</span>
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
               </div>
-              <p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHtml(c.model || "-")} • โทร ${escapeHtml(c.phone || "-")}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(c.model || "-")} • โทร ${escapeHtml(c.phone || "-")}</p>
             </div>
             <div class="text-right shrink-0">
-              <p class="text-xs sm:text-sm font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
-              <p class="text-[11px] text-slate-400">${paid}/${total} งวด</p>
+              <p class="text-xs font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
+              <p class="text-[10px] text-slate-500">${Number(c.paidInstallments || 0)}/${Number(c.totalInstallments || 0)} งวด</p>
             </div>
           </button>
         `;
@@ -2781,66 +2586,87 @@
     }
 
     function selectTargetDeviceForSwitch(newCode) {
-      adminState.selectedNewDeviceCode = String(newCode).trim();
-      updateSwitchConfirmButton();
+      if (!adminState.switchDevice) return;
+      adminState.switchDevice.selectedNewDeviceCode = newCode;
+      document.getElementById("btn-confirm-switch-device").disabled = false;
       searchTargetDeviceForSwitch();
     }
 
-    function updateSwitchConfirmButton() {
-      const btn = document.getElementById("btn-confirm-switch-device");
-      if (!btn) return;
-      if (adminState.selectedNewDeviceCode) {
-        btn.disabled = false;
-        btn.textContent = `ยืนยันย้ายไปรหัส ${adminState.selectedNewDeviceCode}`;
-      } else {
-        btn.disabled = true;
-        btn.textContent = "ยืนยันย้ายรหัสเครื่อง";
-      }
-    }
-
     async function confirmSwitchDeviceBinding() {
-      const target = adminState.pendingSwitchDevice;
-      const newCode = adminState.selectedNewDeviceCode;
-      if (!target || !newCode) return;
+      const sw = adminState.switchDevice;
+      if (!sw || !sw.selectedNewDeviceCode) return;
 
+      const newCode = sw.selectedNewDeviceCode;
       const newContract = adminState.contracts[newCode] || {};
-      const migratePendingLogs = document.getElementById("switch-migrate-pending").checked;
+      const migratePending = document.getElementById("switch-migrate-pending").checked;
 
       const btn = document.getElementById("btn-confirm-switch-device");
       btn.disabled = true;
       btn.textContent = "กำลังย้ายรหัสเครื่อง...";
 
-      try {
-        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "switchDeviceBinding",
-            oldDeviceCode: target.oldDeviceCode,
-            newDeviceCode: newCode,
-            lineUserId: target.lineUserId,
-            displayName: target.lineDisplayName,
-            newCustomerName: newContract.customerName || target.customerName,
-            newPhone: newContract.phone || target.phone,
-            migratePendingLogs,
-            adminName: adminState.adminName
-          })
-        });
-        const result = await res.json();
-        if (!result.success) throw new Error(result.error || "ย้ายรหัสเครื่องไม่สำเร็จ");
+      const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
 
-        closeSwitchDeviceModal();
-        closeCustomerDetailModal();
-        const extraMsg = result.migratedLogsCount > 0 ? ` (ย้ายสลิปรอตรวจ ${result.migratedLogsCount} รายการ)` : "";
-        showToast(`ย้ายจากรหัส ${target.oldDeviceCode} → ${newCode} เรียบร้อยแล้ว${extraMsg}`, "success");
+      try {
+        // กรณีมี LINE User ID -> เรียกหลังบ้าน Apps Script เพื่ออัปเดตพร้อมกันทั้ง Firebase + ชีต LINE_USERS + ย้ายสลิป PENDING
+        if (sw.lineUserId) {
+          const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "switchDeviceBinding",
+              oldDeviceCode: sw.oldDeviceCode,
+              newDeviceCode: newCode,
+              lineUserId: sw.lineUserId,
+              displayName: sw.displayName,
+              newCustomerName: newContract.customerName || "",
+              newPhone: newContract.phone || "",
+              migratePendingLogs: migratePending,
+              adminName: adminState.adminName
+            })
+          });
+          const result = await res.json();
+          if (!result.success) throw new Error(result.error || "ย้ายรหัสเครื่องไม่สำเร็จ");
+
+          closeSwitchDeviceModal();
+          closeCustomerDetailModal();
+          showToast(
+            result.migratedLogsCount > 0
+              ? `ย้ายรหัส ${sw.oldDeviceCode} → ${newCode} และย้ายสลิปรอตรวจ ${result.migratedLogsCount} รายการแล้ว!`
+              : `ย้ายรหัสลูกค้า ${sw.oldDeviceCode} → ${newCode} เรียบร้อยแล้ว!`,
+            "success"
+          );
+        } else if (sw.sourceTxId) {
+          // กรณีสลิปรอตรวจที่ยังไม่มี lineUserId -> ย้ายรหัสเครื่องของสลิปใบนั้นโดยตรงบน Firebase
+          const nextInst = Math.min(
+            Number(newContract.paidInstallments || 0) + 1,
+            Number(newContract.totalInstallments || 0) || 99
+          );
+          await fetch(`${base}/paymentLogs/${encodeURIComponent(sw.sourceTxId)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              deviceCode: newCode,
+              customerName: newContract.customerName || "",
+              installmentNo: String(nextInst),
+              switchedFromDevice: sw.oldDeviceCode
+            })
+          });
+          closeSwitchDeviceModal();
+          showToast(`ย้ายสลิปไปรหัส ${newCode} เรียบร้อยแล้ว!`, "success");
+        } else {
+          throw new Error("ไม่พบข้อมูลบัญชี LINE สำหรับย้ายรหัส");
+        }
+
         await loadAllData(false);
       } catch (err) {
         console.error("Switch Device Error:", err);
-        showToast("ย้ายรหัสเครื่องไม่สำเร็จ: " + err.message, "error");
-        updateSwitchConfirmButton();
+        showToast("ย้ายรหัสไม่สำเร็จ: " + err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "ยืนยันย้ายรหัสเครื่อง";
       }
     }
 
+    // ==================== DELETE / UNLINK CUSTOMER ====================
     function openDeleteCustomerModal(deviceCode) {
       const c = adminState.contracts[deviceCode];
       if (!c) return;
@@ -2901,6 +2727,7 @@
       }
     }
 
+    // ==================== CUSTOMER DETAIL MODAL ====================
     function switchCustModalTab(tab) {
       const schPanel = document.getElementById("cust-modal-panel-schedule");
       const histPanel = document.getElementById("cust-modal-panel-history");
@@ -2911,11 +2738,11 @@
         schPanel.classList.remove("hidden");
         histPanel.classList.add("hidden");
         schBtn.className = "py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition";
-        histBtn.className = "py-2 px-3 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+        histBtn.className = "py-2 px-3 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5";
       } else {
         schPanel.classList.add("hidden");
         histPanel.classList.remove("hidden");
-        histBtn.className = "py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition";
+        histBtn.className = "py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5";
         schBtn.className = "py-2 px-3 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition";
       }
     }
@@ -3078,15 +2905,6 @@
           return new Date(year, monthIdx, day);
         }
       }
-      const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
-      if (slashMatch) {
-        const day = parseInt(slashMatch[1], 10);
-        const month = parseInt(slashMatch[2], 10) - 1;
-        let year = parseInt(slashMatch[3], 10);
-        if (year < 100) year += 2500;
-        if (year > 2400) year -= 543;
-        return new Date(year, month, day);
-      }
       const d = new Date(s);
       return isNaN(d.getTime()) ? null : d;
     }
@@ -3099,6 +2917,7 @@
       return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
     }
 
+    // ==================== CASH PAYMENT MODAL ====================
     function openCashPaymentModal(presetDeviceCode = null) {
       adminState.selectedCashCustomerCode = null;
       document.getElementById("cash-search-input").value = "";
@@ -3250,6 +3069,7 @@
       }
     }
 
+    // ==================== SLIP VIEWER & UTILS ====================
     function openSlipViewer(url, caption) {
       document.getElementById("modal-slip-img").src = url;
       document.getElementById("modal-slip-caption").textContent = caption || "ภาพหลักฐานการโอนเงิน";
