@@ -354,9 +354,9 @@
                   <th class="py-3.5 px-4">ชื่อสลิป (ผู้โอน)</th>
                   <th class="py-3.5 px-4">งวดที่</th>
                   <th class="py-3.5 px-4 text-right">ยอดค่างวด / ค่าปรับ</th>
-                  <th class="py-3.5 px-4 text-center">สถานะ</th>
+                  <th class="py-3.5 px-4 text-center whitespace-nowrap">สถานะ</th>
                   <th class="py-3.5 px-4">ผู้ตรวจสอบ / หมายเหตุ</th>
-                  <th class="py-3.5 px-4 text-center">สลิป / จัดการ</th>
+                  <th class="py-3.5 px-4 text-center whitespace-nowrap">สลิป / จัดการ</th>
                 </tr>
               </thead>
               <tbody id="logs-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
@@ -2144,9 +2144,9 @@
         const slipSender = log.senderName || (isCash ? "ชำระเงินสดหน้าร้าน" : "-");
         const boundInfo = getBoundCustomerInfoForLog(log);
 
-        let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">อนุมัติแล้ว</span>`;
-        if (st === "PENDING_ADMIN") statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700">รอตรวจสอบ</span>`;
-        else if (st === "REJECTED") statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700">ไม่ผ่าน</span>`;
+        let statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>อนุมัติแล้ว</span>`;
+        if (st === "PENDING_ADMIN") statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>รอตรวจสอบ</span>`;
+        else if (st === "REJECTED") statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>ไม่ผ่าน</span>`;
 
         const methodBadge = isCash
           ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">เงินสด</span>`
@@ -2196,16 +2196,19 @@
                 </div>
               ` : ""}
             </td>
-            <td class="py-3 px-4 text-center">${statusBadge}</td>
-            <td class="py-3 px-4 text-xs text-slate-500 max-w-[200px]">
+            <td class="py-3 px-4 text-center whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-4 text-xs text-slate-500 max-w-[210px]">
               ${log.verifiedBy ? `<p class="font-medium text-slate-700">โดย: ${escapeHtml(log.verifiedBy)}</p>` : ""}
-              ${log.failReason ? `<p class="text-[11px] ${isCash ? "text-slate-500" : "text-rose-600"} truncate" title="${escapeAttr(log.failReason)}">${escapeHtml(log.failReason)}</p>` : ""}
+              ${log.failReason ? `<p class="text-[11px] ${st === "APPROVED" || isCash ? "text-slate-500" : "text-rose-600"} truncate" title="${escapeAttr(log.failReason)}">${escapeHtml(log.failReason)}</p>` : ""}
             </td>
-            <td class="py-3 px-4 text-center">
-              <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
-                ${log.slipImageUrl ? `<button onclick="openSlipViewer('${escapeAttr(log.slipImageUrl)}', 'รหัส ${escapeAttr(log.deviceCode)} - ${escapeAttr(boundInfo.boundName)}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">ดูสลิป</button>` : `<span class="text-[11px] text-slate-400 px-1">-</span>`}
-                <button onclick="openEditLogModal('${escapeAttr(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[11px] font-semibold">แก้ไข/ส่งซ้ำ</button>
-                <button onclick="openDeleteModal('${escapeAttr(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-semibold">ลบ</button>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
+                ${log.slipImageUrl
+                  ? `<button type="button" onclick="openSlipViewer('${escapeAttr(log.slipImageUrl)}', 'รหัส ${escapeAttr(log.deviceCode)} - ${escapeAttr(boundInfo.boundName)}')" class="h-7 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200/80 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center whitespace-nowrap transition">ดูสลิป</button>`
+                  : `<span class="h-7 px-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-400 inline-flex items-center justify-center whitespace-nowrap">ไม่มีสลิป</span>`
+                }
+                <button type="button" onclick="openEditLogModal('${escapeAttr(log.txId)}')" class="h-7 px-2.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200/80 text-[11px] font-semibold inline-flex items-center justify-center whitespace-nowrap transition">แก้ไข/ส่งซ้ำ</button>
+                <button type="button" onclick="openDeleteModal('${escapeAttr(log.txId)}')" class="h-7 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 text-[11px] font-semibold inline-flex items-center justify-center whitespace-nowrap transition">ลบ</button>
               </div>
             </td>
           </tr>
