@@ -742,9 +742,25 @@
                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
           </div>
           <div>
-            <label for="cash-input-amount" class="block text-xs font-semibold text-slate-700 mb-1">จำนวนเงินสดที่รับ (บาท)</label>
-            <input id="cash-input-amount" type="number" inputmode="decimal" step="0.01" min="1" placeholder="0.00"
+            <label for="cash-input-amount" class="block text-xs font-semibold text-slate-700 mb-1">ยอดตัดค่างวด (บาท)</label>
+            <input id="cash-input-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"
+                   oninput="updateCashTotalPreview()"
                    class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:border-emerald-500 outline-none text-base font-bold text-emerald-700 bg-emerald-50/40 focus:bg-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="cash-input-penalty" class="block text-xs font-semibold text-rose-700 mb-1">ค่าปรับ / ค่าปลด (บาท)</label>
+            <input id="cash-input-penalty" type="number" inputmode="decimal" step="0.01" min="0" value="0" placeholder="0.00"
+                   oninput="updateCashTotalPreview()"
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 focus:border-rose-500 outline-none text-sm font-bold text-rose-600 bg-rose-50/40 focus:bg-white">
+          </div>
+          <div class="flex flex-col justify-end">
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white flex items-center justify-between text-xs">
+              <span class="text-slate-300">รวมรับสด:</span>
+              <strong id="cash-total-preview" class="text-sm text-emerald-300">฿0.00</strong>
+            </div>
           </div>
         </div>
 
@@ -1753,7 +1769,19 @@
         return;
       }
 
+      // ยืนยัน 1 ครั้งก่อนลบแบบกลุ่ม (กันแอดมินเผลอกดโดน)
+      const cacheKey = "confirm_nonslip_armed";
+      const now = Date.now();
+      const armedAt = Number(sessionStorage.getItem(cacheKey) || 0);
+      if (now - armedAt > 5000) {
+        sessionStorage.setItem(cacheKey, String(now));
+        showToast(`กดปุ่ม "ลบรูปที่ไม่ใช่สลิปทั้งหมด" อีกครั้งภายใน 5 วิ เพื่อยืนยันลบ ${targets.length} รายการ`, "info");
+        return;
+      }
+      sessionStorage.removeItem(cacheKey);
+
       const btn = document.getElementById("btn-clear-nonslips");
+      const prevHtml = btn ? btn.innerHTML : "";
       if (btn) {
         btn.disabled = true;
         btn.textContent = "กำลังลบรูปที่ไม่ใช่สลิป...";
@@ -1774,148 +1802,10 @@
       } catch (err) {
         showToast("ลบรายการไม่สำเร็จ: " + err.message, "error");
       } finally {
-        if (btn) btn.disabled = false;
-      }
-    }
-
-    // ==================== APPROVE / REJECT ====================
-    async function handleApproveTx(txId) {
-      const amtInput = document.getElementById(`approve-amt-${txId}`);
-      const penInput = document.getElementById(`approve-penalty-${txId}`);
-      const instInput = document.getElementById(`approve-inst-${txId}`);
-      const timeInput = document.getElementById(`approve-time-${txId}`);
-      const senderInput = document.getElementById(`approve-sender-${txId}`);
-
-      const installmentAmount = amtInput ? (parseFloat(amtInput.value) || 0) : 0;
-      const penaltyAmount = penInput ? (parseFloat(penInput.value) || 0) : 0;
-      const totalApproved = installmentAmount + penaltyAmount;
-      const confirmedTime = timeInput ? timeInput.value : "";
-      const confirmedSenderName = senderInput ? senderInput.value.trim() : "";
-
-      if (totalApproved <= 0) {
-        showToast("กรุณาระบุยอดค่างวด หรือ ค่าปรับอย่างน้อย 1 ช่อง", "error");
-        return;
-      }
-
-      const txObj = adminState.paymentLogs.find(l => l.txId === txId);
-      let targetDeviceCode = txObj ? txObj.deviceCode : "";
-      let targetInstallmentNo = instInput ? instInput.value.trim() : (txObj ? txObj.installmentNo : "");
-      let isNewlyBound = false;
-
-      const bindSelectEl = document.getElementById(`bind-select-${txId}`);
-      if (bindSelectEl) {
-        targetDeviceCode = bindSelectEl.value.trim();
-        if (!targetDeviceCode) {
-          showToast("กรุณาเลือกรหัสเครื่องของลูกค้าก่อนกดอนุมัติ", "error");
-          return;
-        }
-        isNewlyBound = true;
-      }
-
-      if (!targetInstallmentNo) targetInstallmentNo = "-";
-
-      let confirmedSlipIso = txObj ? (txObj._effectiveIso || txObj.createdAt) : new Date().toISOString();
-      if (confirmedTime && confirmedSlipIso) {
-        const baseD = new Date(confirmedSlipIso);
-        const [hh, mm] = confirmedTime.split(":").map(Number);
-        if (!isNaN(baseD.getTime()) && !isNaN(hh)) {
-          baseD.setHours(hh, mm || 0, 0, 0);
-          confirmedSlipIso = baseD.toISOString();
-        }
-      }
-
-      const btn = document.getElementById(`btn-approve-${txId}`);
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "กำลังบันทึก...";
-      }
-
-      try {
-        const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
-        const matchedContract = adminState.contracts[targetDeviceCode] || {};
-
-        if (isNewlyBound) {
-          const patchTasks = [
-            fetch(`${base}/paymentLogs/${encodeURIComponent(txId)}.json`, {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                deviceCode: targetDeviceCode,
-                customerName: matchedContract.customerName || txObj.customerName || "",
-                installmentNo: targetInstallmentNo
-              })
-            })
-          ];
-
-          if (txObj && txObj.lineUserId) {
-            patchTasks.push(
-              fetch(`${base}/contracts/${encodeURIComponent(targetDeviceCode)}.json`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ lineUserId: txObj.lineUserId })
-              }),
-              fetch(`${base}/userBindings/${encodeURIComponent(txObj.lineUserId)}.json`, {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  deviceCode: targetDeviceCode,
-                  displayName: txObj.lineDisplayName || confirmedSenderName || matchedContract.customerName || "",
-                  boundAt: new Date().toISOString()
-                })
-              })
-            );
-          }
-          await Promise.all(patchTasks);
-        }
-
-        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "adminDecision",
-            txId: txId,
-            deviceCode: targetDeviceCode,
-            installmentNo: targetInstallmentNo,
-            decision: "APPROVED",
-            approvedAmount: totalApproved,
-            installmentAmount: installmentAmount,
-            penaltyAmount: penaltyAmount,
-            slipDateTime: confirmedSlipIso,
-            transferTime: confirmedTime,
-            senderName: confirmedSenderName,
-            adminName: adminState.adminName
-          })
-        });
-        const result = await res.json();
-        if (!result.success) throw new Error(result.error || "อนุมัติไม่สำเร็จ");
-
-        try {
-          await fetch(`${base}/paymentLogs/${encodeURIComponent(txId)}.json`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              slipDateTime: confirmedSlipIso,
-              transferTime: confirmedTime,
-              senderName: confirmedSenderName,
-              installmentPaidAmount: installmentAmount,
-              penaltyAmount: penaltyAmount
-            })
-          });
-        } catch (patchErr) {}
-
-        showToast(
-          penaltyAmount > 0
-            ? `อนุมัติแล้ว (ค่างวด ${formatTHB(installmentAmount)} + ค่าปรับ ${formatTHB(penaltyAmount)})`
-            : `อนุมัติยอด ${formatTHB(installmentAmount)} เรียบร้อยแล้ว`,
-          "success"
-        );
-        await loadAllData(false);
-      } catch (err) {
-        console.error("Approve Error:", err);
-        showToast("เกิดข้อผิดพลาด: " + err.message, "error");
         if (btn) {
           btn.disabled = false;
-          btn.textContent = "อนุมัติยอดนี้";
+          btn.innerHTML = prevHtml || `<span>ลบรูปที่ไม่ใช่สลิปทั้งหมด (<span id="nonslip-count-badge">0</span>)</span>`;
+          renderPendingQueue();
         }
       }
     }
@@ -2577,9 +2467,15 @@
 
       const btnSaveOnly = document.getElementById("btn-edit-log-save-only");
       const btnSaveSend = document.getElementById("btn-edit-log-save-send");
+      const prevSaveOnlyText = btnSaveOnly.textContent;
+      const prevSaveSendText = btnSaveSend.textContent;
       btnSaveOnly.disabled = true;
       btnSaveSend.disabled = true;
-      btnSaveSend.textContent = resendToCustomer ? "กำลังบันทึก & ส่ง LINE..." : "กำลังบันทึก...";
+      if (resendToCustomer) {
+        btnSaveSend.textContent = "กำลังบันทึก & ส่ง LINE...";
+      } else {
+        btnSaveOnly.textContent = "กำลังบันทึก...";
+      }
 
       try {
         const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
@@ -2616,7 +2512,8 @@
       } finally {
         btnSaveOnly.disabled = false;
         btnSaveSend.disabled = false;
-        btnSaveSend.textContent = "บันทึก & ส่งแจ้งลูกค้า";
+        btnSaveOnly.textContent = prevSaveOnlyText;
+        btnSaveSend.textContent = prevSaveSendText;
       }
     }
 
@@ -2645,9 +2542,11 @@
       const base = ADMIN_CONFIG.FIREBASE_URL.replace(/\/$/, "");
       try {
         const tasks = [
-          fetch(`${base}/paymentLogs/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" }),
-          fetch(`${base}/paymentHistory/${encodeURIComponent(tx.deviceCode)}/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" })
+          fetch(`${base}/paymentLogs/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" })
         ];
+        if (tx.deviceCode && tx.deviceCode !== "UNBOUND") {
+          tasks.push(fetch(`${base}/paymentHistory/${encodeURIComponent(tx.deviceCode)}/${encodeURIComponent(tx.txId)}.json`, { method: "DELETE" }));
+        }
 
         if (tx.transRef) {
           const cleanRef = String(tx.transRef).trim().replace(/[.#$\[\]\/]/g, "_");
@@ -2933,6 +2832,7 @@
       } catch (err) {
         console.error("Switch Device Error:", err);
         showToast("ย้ายรหัสไม่สำเร็จ: " + err.message, "error");
+      } finally {
         btn.disabled = false;
         btn.textContent = "ยืนยันย้ายรหัสเครื่อง";
       }
@@ -3177,8 +3077,50 @@
           return new Date(year, monthIdx, day);
         }
       }
+      // รองรับรูปแบบ วว/ดด/ปป หรือ วว/ดด/ปปปป (เช่น 25/04/69 หรือ 25/04/2569)
+      const slashMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (slashMatch) {
+        const day = parseInt(slashMatch[1], 10);
+        const monthIdx = parseInt(slashMatch[2], 10) - 1;
+        let year = parseInt(slashMatch[3], 10);
+        if (year < 100) year += 2500;
+        if (year > 2400) year -= 543;
+        if (monthIdx >= 0 && monthIdx < 12) {
+          return new Date(year, monthIdx, day);
+        }
+      }
       const d = new Date(s);
       return isNaN(d.getTime()) ? null : d;
+    }
+
+    function addMonthsClampedAdmin(dateObj, monthsToAdd) {
+      const targetYear = dateObj.getFullYear();
+      const targetMonth = dateObj.getMonth() + monthsToAdd;
+      const desiredDay = dateObj.getDate();
+      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
+    }
+
+    // ==================== CASH PAYMENT MODAL ====================
+    function openCashPaymentModal(presetDeviceCode = null) {
+      adminState.selectedCashCustomerCode = null;
+      document.getElementById("cash-search-input").value = "";
+      document.getElementById("cash-search-results").classList.add("hidden");
+      document.getElementById("cash-selected-form").classList.add("hidden");
+      document.getElementById("cash-empty-hint").classList.remove("hidden");
+      document.getElementById("cash-input-penalty").value = "0";
+      document.getElementById("cash-input-note").value = "";
+      updateCashTotalPreview();
+      document.getElementById("modal-cash-payment").classList.remove("hidden");
+      if (presetDeviceCode && adminState.contracts[presetDeviceCode]) selectCustomerForCash(presetDeviceCode);
+      else setTimeout(() => document.getElementById("cash-search-input").focus(), 100);
+    }
+
+    function updateCashTotalPreview() {
+      const inst = Math.max(0, parseFloat(document.getElementById("cash-input-amount").value) || 0);
+      const pen = Math.max(0, parseFloat(document.getElementById("cash-input-penalty").value) || 0);
+      const el = document.getElementById("cash-total-preview");
+      if (el) el.textContent = formatTHB(inst + pen, true);
     }
 
     function addMonthsClampedAdmin(dateObj, monthsToAdd) {
@@ -3281,11 +3223,14 @@
 
       document.getElementById("cash-input-installment").value = String(nextInst);
       document.getElementById("cash-input-amount").value = instAmt > 0 ? instAmt : "";
+      document.getElementById("cash-input-penalty").value = "0";
+      updateCashTotalPreview();
     }
 
     function applyCashPreset(inst, amount) {
       document.getElementById("cash-input-installment").value = inst;
       document.getElementById("cash-input-amount").value = amount;
+      updateCashTotalPreview();
     }
 
     function clearCashSelectedCustomer() {
@@ -3300,11 +3245,13 @@
       const deviceCode = adminState.selectedCashCustomerCode;
       if (!deviceCode) return;
       const installmentNo = document.getElementById("cash-input-installment").value.trim();
-      const amount = parseFloat(document.getElementById("cash-input-amount").value);
+      const instAmount = Math.max(0, parseFloat(document.getElementById("cash-input-amount").value) || 0);
+      const penaltyAmount = Math.max(0, parseFloat(document.getElementById("cash-input-penalty").value) || 0);
+      const amount = Math.round((instAmount + penaltyAmount) * 100) / 100;
       const note = document.getElementById("cash-input-note").value.trim();
       const contract = adminState.contracts[deviceCode] || {};
 
-      if (!installmentNo || !amount || amount <= 0) {
+      if (!installmentNo || amount <= 0) {
         showToast("กรุณากรอกงวดและยอดเงินสดให้ครบถ้วน", "error");
         return;
       }
@@ -3323,6 +3270,8 @@
             customerName: contract.customerName || "",
             installmentNo,
             amount,
+            installmentAmount: instAmount,
+            penaltyAmount,
             note,
             adminName: adminState.adminName
           })
@@ -3371,7 +3320,11 @@
     }
 
     function escapeAttr(str) {
-      return String(str || "").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/\r?\n/g, " ")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
     }
 
     let toastTimer = null;
