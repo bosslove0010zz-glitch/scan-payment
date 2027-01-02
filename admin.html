@@ -1633,22 +1633,10 @@
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
-                    ${sourceBadge}
-                    ${dupInfo ? `<span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md">⚠️ สลิปซ้ำ (${dupInfo.count + 1} ใบ)</span>` : ""}
-                    ${isUnbound
-                      ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
-                      : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>`
-                    }
-                    ${!isUnbound ? `
-                      <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(tx.deviceCode)}', '${escapeAttr(tx.txId)}')"
-                              class="text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md transition">
-                        ⇄ ย้ายรหัสลูกค้า
-                      </button>
-                    ` : ""}
-                    ${split.penaltyAmt > 0 ? `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">มีค่าปรับ/ค่าปลด</span>` : ""}
-                  </div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (24 ชม.)</label>
+                  <input id="approve-time-${escapeAttr(tx.txId)}" type="text" inputmode="decimal" value="${formatTimeInputVal(effIso).replace(':', '.')}" placeholder="เช่น 17.58"
+                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white text-center">
+                </div>
                   <p class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(tx.customerName || slipSender || "ไม่ระบุชื่อในระบบ")}</p>
                   <p class="text-[11px] text-slate-600 font-medium">
                     ${hasDistinctSlipTime ? "เวลาโอนจริง:" : "เวลาโอน/แจ้ง:"} <strong class="text-slate-900">${formatThaiDateTime(effIso)}</strong>
@@ -1874,7 +1862,10 @@
       const penaltyAmount = Math.max(0, parseFloat(penAmtEl ? penAmtEl.value : 0) || 0);
       const totalAmount = Math.round((installmentAmount + penaltyAmount) * 100) / 100;
       const installmentNo = (instNoEl ? instNoEl.value : "").trim();
-      const transferTime = (timeEl ? timeEl.value : "").trim();
+      const rawTransferTime = (timeEl ? timeEl.value : "").trim().replace(/\./g, ":");
+      const transferTime = /^\d{1,2}:\d{2}$/.test(rawTransferTime)
+        ? rawTransferTime.split(":").map(p => p.padStart(2, "0")).join(":")
+        : rawTransferTime;
       const senderName = (senderEl ? senderEl.value : "").trim();
 
       let targetDeviceCode = String(tx.deviceCode || "").trim();
