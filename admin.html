@@ -1623,20 +1623,20 @@
         const isUnbound = !tx.deviceCode || tx.deviceCode === "UNBOUND" || !adminState.contracts[tx.deviceCode];
         const slipSender = tx.senderName || tx.lineDisplayName || "";
         const dupInfo = dupMap[tx.txId] || null;
-      const isLineOaSource = tx.source === "LINE_OA_CHAT" || tx.paymentType === "LINE_CHAT_SLIP" || String(tx.failReason || "").includes("LINE OA");
-      const sourceBadge = isLineOaSource
-        ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">💬 ส่งใน LINE OA</span>`
-        : `<span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">📱 ส่งใน LIFF</span>`;
+        const isLineOaSource = tx.source === "LINE_OA_CHAT" || tx.paymentType === "LINE_CHAT_SLIP" || String(tx.failReason || "").includes("LINE OA");
+        const sourceBadge = isLineOaSource
+          ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">💬 ส่งใน LINE OA</span>`
+          : `<span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">📱 ส่งใน LIFF</span>`;
 
-      return `
-        <div class="bg-white rounded-3xl p-4 border ${dupInfo ? "border-rose-400 ring-2 ring-rose-100" : isUnbound ? "border-rose-300 ring-2 ring-rose-100" : split.penaltyAmt > 0 ? "border-rose-300" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
-          <div class="space-y-3">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
-                  ${sourceBadge}
-                  ${dupInfo ? `<span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md">⚠️ สลิปซ้ำ (${dupInfo.count + 1} ใบ)</span>` : ""}
+        return `
+          <div class="bg-white rounded-3xl p-4 border ${dupInfo ? "border-rose-400 ring-2 ring-rose-100" : isUnbound ? "border-rose-300 ring-2 ring-rose-100" : split.penaltyAmt > 0 ? "border-rose-300" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
+                    ${sourceBadge}
+                    ${dupInfo ? `<span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md">⚠️ สลิปซ้ำ (${dupInfo.count + 1} ใบ)</span>` : ""}
                     ${isUnbound
                       ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
                       : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>`
@@ -3367,27 +3367,6 @@
       const pen = Math.max(0, parseFloat(document.getElementById("cash-input-penalty").value) || 0);
       const el = document.getElementById("cash-total-preview");
       if (el) el.textContent = formatTHB(inst + pen, true);
-    }
-
-    function addMonthsClampedAdmin(dateObj, monthsToAdd) {
-      const targetYear = dateObj.getFullYear();
-      const targetMonth = dateObj.getMonth() + monthsToAdd;
-      const desiredDay = dateObj.getDate();
-      const lastDay = new Date(targetYear, targetMonth + 1, 0).getDate();
-      return new Date(targetYear, targetMonth, Math.min(desiredDay, lastDay));
-    }
-
-    // ==================== CASH PAYMENT MODAL ====================
-    function openCashPaymentModal(presetDeviceCode = null) {
-      adminState.selectedCashCustomerCode = null;
-      document.getElementById("cash-search-input").value = "";
-      document.getElementById("cash-search-results").classList.add("hidden");
-      document.getElementById("cash-selected-form").classList.add("hidden");
-      document.getElementById("cash-empty-hint").classList.remove("hidden");
-      document.getElementById("cash-input-note").value = "";
-      document.getElementById("modal-cash-payment").classList.remove("hidden");
-      if (presetDeviceCode && adminState.contracts[presetDeviceCode]) selectCustomerForCash(presetDeviceCode);
-      else setTimeout(() => document.getElementById("cash-search-input").focus(), 100);
     }
 
     function closeCashPaymentModal() {
