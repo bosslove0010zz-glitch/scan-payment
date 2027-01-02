@@ -809,6 +809,14 @@
 
       <div class="space-y-3">
         <div>
+          <label for="edit-log-device-code" class="block text-xs font-semibold text-slate-700 mb-1">รหัสลูกค้า / รหัสเครื่อง (เปลี่ยนรหัสได้ที่นี่)</label>
+          <input id="edit-log-device-code" type="text" list="edit-log-contracts-list" oninput="onEditLogDeviceCodeInput()" placeholder="พิมพ์รหัสลูกค้า เช่น 32932"
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 focus:border-blue-500 outline-none text-sm font-bold font-mono text-blue-800 bg-blue-50/40 focus:bg-white">
+          <datalist id="edit-log-contracts-list"></datalist>
+          <p id="edit-log-device-hint" class="text-[11px] text-slate-500 mt-1">-</p>
+        </div>
+
+        <div>
           <label for="edit-log-inst" class="block text-xs font-semibold text-slate-700 mb-1">งวดที่ (เช่น 5 หรือ 7-10)</label>
           <input id="edit-log-inst" type="text" oninput="updateEditLogSummary()"
                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
@@ -854,7 +862,7 @@
           </select>
         </div>
 
-        <div id="edit-log-preview-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 whitespace-pre-line leading-relaxed"></div>
+        <div id="edit-log-preview-box" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 leading-relaxed"></div>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -2607,6 +2615,17 @@
       document.getElementById("edit-log-title").textContent = `รหัส ${tx.deviceCode || "-"} — ${boundInfo.boundName}`;
       document.getElementById("edit-log-sub").textContent = `เวลาโอน: ${formatThaiDateTime(tx._effectiveIso || tx.createdAt)} • Ref: ${tx.txId}`;
 
+      // เติมรายการสัญญาสำหรับ datalist ค้นหารหัสเครื่อง
+      const dl = document.getElementById("edit-log-contracts-list");
+      if (dl) {
+        dl.innerHTML = Object.entries(adminState.contracts || {})
+          .slice(0, 500)
+          .map(([code, c]) => `<option value="${escapeAttr(code)}">${escapeHtml((c && c.customerName) || "-")}</option>`)
+          .join("");
+      }
+      document.getElementById("edit-log-device-code").value = String(tx.deviceCode || "");
+      onEditLogDeviceCodeInput();
+
       const lineBadge = document.getElementById("edit-log-line-badge");
       if (hasLine) {
         lineBadge.textContent = "ส่ง LINE ได้";
@@ -2620,7 +2639,7 @@
       const effIso = tx._effectiveIso || tx.createdAt || "";
       const effDate = effIso ? new Date(effIso) : null;
       document.getElementById("edit-log-date").value = (effDate && !isNaN(effDate.getTime())) ? getLocalDateKey(effDate) : getLocalDateKey(new Date());
-      document.getElementById("edit-log-time").value = (formatTimeInputVal(effIso) || "00:00").replace(":", ".");
+      document.getElementById("edit-log-time").value = formatTimeInputVal(effIso) || "00:00";
       document.getElementById("edit-log-inst-amt").value = split.instAmt;
       document.getElementById("edit-log-penalty-amt").value = split.penaltyAmt;
       document.getElementById("edit-log-send-format").value = "TEXT";
@@ -2634,8 +2653,32 @@
       document.getElementById("modal-edit-log").classList.add("hidden");
     }
 
+    function onEditLogDeviceCodeInput() {
+      const code = (document.getElementById("edit-log-device-code").value || "").trim();
+      const hintEl = document.getElementById("edit-log-device-hint");
+      const c = code ? adminState.contracts[code] : null;
+      if (hintEl) {
+        if (c) {
+          hintEl.textContent = `พบสัญญา: ${c.customerName || "-"} • รุ่น ${c.model || "-"} • ค่างวด ${formatTHB(c.installmentAmount)}`;
+          hintEl.className = "text-[11px] text-emerald-700 font-semibold mt-1";
+        } else if (code) {
+          hintEl.textContent = "ไม่พบรหัสเครื่องนี้ในฐานข้อมูลสัญญา (ตรวจสอบตัวเลขอีกครั้ง)";
+          hintEl.className = "text-[11px] text-rose-600 font-medium mt-1";
+        } else {
+          hintEl.textContent = "-";
+          hintEl.className = "text-[11px] text-slate-500 mt-1";
+        }
+      }
+      updateEditLogSummary();
+    }
+
     function updateEditLogSummary() {
       const tx = adminState.paymentLogs.find(l => l.txId === adminState.editingLogTxId);
+      const targetCode = (document.getElementById("edit-log-device-code").value || (tx && tx.deviceCode) || "-").trim();
+      const targetContract = targetCode ? adminState.contracts[targetCode] : null;
+      const boundInfo = tx ? getBoundCustomerInfoForLog(tx) : { boundName: "-" };
+      const displayName = (targetContract && targetContract.customerName) || boundInfo.boundName || "-";
+
       const instNo = (document.getElementById("edit-log-inst").value || "-").trim();
       const dateVal = document.getElementById("edit-log-date").value;
       const rawTimeVal = (document.getElementById("edit-log-time").value || "").trim().replace(/\./g, ":");
@@ -2651,16 +2694,41 @@
 
       const previewEl = document.getElementById("edit-log-preview-box");
       if (fmt === "TEXT") {
-        const boundInfo = tx ? getBoundCustomerInfoForLog(tx) : { boundName: "-" };
         const splitText = penAmt > 0
           ? `\n(ค่างวด ${instAmt.toLocaleString("th-TH")} บาท + ค่าปรับ/ปลด ${penAmt.toLocaleString("th-TH")} บาท)`
           : "";
         const timeNote = (dateVal || timeVal) ? `\nเวลาโอน: ${formatAccountingDateThai(dateVal)} ${timeVal || ""} น.` : "";
+        previewEl.className = "bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 whitespace-pre-line leading-relaxed";
         previewEl.textContent =
-          `ตัวอย่างข้อความที่จะส่ง:\n✅ รับยอด งวดที่ ${instNo} จำนวน ${totalAmt.toLocaleString("th-TH")} บาท เรียบร้อยครับ${splitText}${timeNote}\nรหัสเครื่อง: ${(tx && tx.deviceCode) || "-"} (${boundInfo.boundName})\nขอบคุณที่ใช้บริการสบายโฟนบางแสนครับ 🙏`;
+          `ตัวอย่างข้อความแชทที่จะส่ง:\n✅ รับยอด งวดที่ ${instNo} จำนวน ${totalAmt.toLocaleString("th-TH")} บาท เรียบร้อยครับ${splitText}${timeNote}\nรหัสเครื่อง: ${targetCode} (${displayName})\nขอบคุณที่ใช้บริการสบายโฟนบางแสนครับ 🙏`;
       } else {
-        previewEl.textContent =
-          `จะส่ง "กล่องใบเสร็จรับเงิน Flex ธีมสีเข้ม + โลโก้ร้านสบายโฟนบางแสน" แสดงงวดที่ ${instNo} ยอด ${formatTHB(totalAmt, true)} เข้าแชท LINE ลูกค้าครับ`;
+        const splitRowsHtml = penAmt > 0
+          ? `<div class="flex justify-between"><span>ยอดตัดค่างวด</span><strong class="text-emerald-600">${formatTHB(instAmt, true)}</strong></div>
+             <div class="flex justify-between"><span>ค่าปรับ / ค่าปลด</span><strong class="text-rose-600">${formatTHB(penAmt, true)}</strong></div>`
+          : "";
+        previewEl.className = "rounded-xl overflow-hidden border border-slate-200 shadow-sm bg-white";
+        previewEl.innerHTML = `
+          <div class="bg-[#0F172A] text-white p-2.5 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[11px] font-bold">สบายโฟนบางแสน</p>
+              <p class="text-[9px] text-slate-400">ตัวอย่างใบเสร็จรับเงินอิเล็กทรอนิกส์</p>
+            </div>
+            <div class="bg-[#1E293B] border border-slate-700 rounded-lg px-2 py-0.5 text-center">
+              <p class="text-[8px] text-slate-400">รหัสเครื่อง</p>
+              <p class="text-[11px] font-bold text-emerald-400">${escapeHtml(targetCode)}</p>
+            </div>
+          </div>
+          <div class="bg-[#1E293B] mx-2.5 -mt-1 mb-2 rounded-lg p-2 flex items-center justify-between">
+            <span class="text-base font-bold text-emerald-400">${formatTHB(totalAmt, true)}</span>
+            <span class="text-[9px] font-bold bg-emerald-900/80 text-emerald-300 border border-emerald-500/50 px-2 py-0.5 rounded-full">ชำระสำเร็จ</span>
+          </div>
+          <div class="px-3 pb-2.5 space-y-1 text-[11px] text-slate-600">
+            <div class="flex justify-between"><span>ชื่อลูกค้า</span><strong class="text-slate-900">${escapeHtml(displayName)}</strong></div>
+            <div class="flex justify-between"><span>งวดที่ชำระ</span><strong class="text-slate-900">งวดที่ ${escapeHtml(instNo)}</strong></div>
+            ${splitRowsHtml}
+            <div class="flex justify-between"><span>วัน-เวลา</span><span>${escapeHtml(formatAccountingDateThai(dateVal))} ${escapeHtml(timeVal || "")} น.</span></div>
+          </div>
+        `;
       }
     }
 
@@ -2668,6 +2736,7 @@
       const txId = adminState.editingLogTxId;
       if (!txId) return;
 
+      const deviceCode = document.getElementById("edit-log-device-code").value.trim();
       const installmentNo = document.getElementById("edit-log-inst").value.trim();
       const dateVal = document.getElementById("edit-log-date").value;
       const rawTimeVal = (document.getElementById("edit-log-time").value || "").trim().replace(/\./g, ":");
@@ -2715,6 +2784,7 @@
           body: JSON.stringify({
             action: "editAndResendLog",
             txId: txId,
+            deviceCode: deviceCode,
             installmentNo: installmentNo,
             installmentAmount: installmentAmount,
             penaltyAmount: penaltyAmount,
