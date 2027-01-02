@@ -810,9 +810,14 @@
       <div class="space-y-3">
         <div>
           <label for="edit-log-device-code" class="block text-xs font-semibold text-slate-700 mb-1">รหัสลูกค้า / รหัสเครื่อง (เปลี่ยนรหัสได้ที่นี่)</label>
-          <input id="edit-log-device-code" type="text" list="edit-log-contracts-list" oninput="onEditLogDeviceCodeInput()" placeholder="พิมพ์รหัสลูกค้า เช่น 32932"
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 focus:border-blue-500 outline-none text-sm font-bold font-mono text-blue-800 bg-blue-50/40 focus:bg-white">
-          <datalist id="edit-log-contracts-list"></datalist>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="edit-log-device-code" type="text" onfocus="openEditLogDeviceDropdown()" oninput="onEditLogDeviceCodeInput()" placeholder="พิมพ์รหัสลูกค้าใหม่ เช่น 32932 หรือชื่อลูกค้า..."
+                   class="w-full pl-10 pr-9 py-2.5 rounded-2xl border-2 border-blue-200 focus:border-blue-500 outline-none text-sm font-bold font-mono text-blue-800 bg-white transition">
+            <button id="btn-clear-edit-device" type="button" onclick="clearEditLogDeviceInput()" title="ล้างช่องค้นหา"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs flex items-center justify-center transition">✕</button>
+          </div>
+          <div id="edit-log-device-results" class="hidden mt-1.5 max-h-48 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
           <p id="edit-log-device-hint" class="text-[11px] text-slate-500 mt-1">-</p>
         </div>
 
@@ -2615,16 +2620,11 @@
       document.getElementById("edit-log-title").textContent = `รหัส ${tx.deviceCode || "-"} — ${boundInfo.boundName}`;
       document.getElementById("edit-log-sub").textContent = `เวลาโอน: ${formatThaiDateTime(tx._effectiveIso || tx.createdAt)} • Ref: ${tx.txId}`;
 
-      // เติมรายการสัญญาสำหรับ datalist ค้นหารหัสเครื่อง
-      const dl = document.getElementById("edit-log-contracts-list");
-      if (dl) {
-        dl.innerHTML = Object.entries(adminState.contracts || {})
-          .slice(0, 500)
-          .map(([code, c]) => `<option value="${escapeAttr(code)}">${escapeHtml((c && c.customerName) || "-")}</option>`)
-          .join("");
-      }
+      // เติมรหัสเครื่องเดิมและซ่อนรายการค้นหาไว้ตอนเปิดหน้าต่าง
       document.getElementById("edit-log-device-code").value = String(tx.deviceCode || "");
-      onEditLogDeviceCodeInput();
+      const resultsEl = document.getElementById("edit-log-device-results");
+      if (resultsEl) resultsEl.classList.add("hidden");
+      onEditLogDeviceCodeInput(false);
 
       const lineBadge = document.getElementById("edit-log-line-badge");
       if (hasLine) {
@@ -2650,11 +2650,92 @@
 
     function closeEditLogModal() {
       adminState.editingLogTxId = null;
+      const resultsEl = document.getElementById("edit-log-device-results");
+      if (resultsEl) resultsEl.classList.add("hidden");
       document.getElementById("modal-edit-log").classList.add("hidden");
     }
 
-    function onEditLogDeviceCodeInput() {
-      const code = (document.getElementById("edit-log-device-code").value || "").trim();
+    function openEditLogDeviceDropdown() {
+      renderEditLogDeviceResults();
+    }
+
+    function clearEditLogDeviceInput() {
+      const inp = document.getElementById("edit-log-device-code");
+      if (!inp) return;
+      inp.value = "";
+      onEditLogDeviceCodeInput();
+      renderEditLogDeviceResults();
+      resultsEl.classList.remove("hidden");
+    }
+
+    function clearEditLogDeviceInput() {
+      const inp = document.getElementById("edit-log-device-code");
+      if (!inp) return;
+      inp.value = "";
+      onEditLogDeviceCodeInput(true);
+      inp.focus();
+    }
+
+    function selectEditLogDeviceCode(code) {
+      const inp = document.getElementById("edit-log-device-code");
+      if (inp) inp.value = String(code || "").trim();
+      onEditLogDeviceCodeInput(false);
+      const resultsEl = document.getElementById("edit-log-device-results");
+      if (resultsEl) resultsEl.classList.add("hidden");
+    }
+
+    function renderEditLogDeviceResults() {
+      const inp = document.getElementById("edit-log-device-code");
+      const resultsEl = document.getElementById("edit-log-device-results");
+      if (!inp || !resultsEl) return;
+
+      const q = (inp.value || "").trim().toLowerCase();
+      const matches = [];
+      for (const [code, c] of Object.entries(adminState.contracts || {})) {
+        if (!c) continue;
+        const codeStr = String(code).trim();
+        if (!q || `${codeStr} ${c.customerName || ""} ${c.phone || ""} ${c.model || ""}`.toLowerCase().includes(q)) {
+          matches.push({ code: codeStr, c });
+          if (matches.length >= 30) break;
+        }
+      }
+
+      if (matches.length === 0) {
+        resultsEl.innerHTML = `<p class="p-3.5 text-center text-xs text-slate-400">ไม่พบรหัสเครื่องที่ตรงกับ "${escapeHtml(q)}"</p>`;
+        resultsEl.classList.remove("hidden");
+        return;
+      }
+
+      resultsEl.innerHTML = matches.map(({ code, c }) => {
+        const isSel = q === code.toLowerCase();
+        return `
+          <button type="button" onclick="selectEditLogDeviceCode('${escapeAttr(code)}')"
+                  class="w-full p-2.5 text-left transition flex items-center justify-between gap-2 ${isSel ? "bg-blue-50 ring-2 ring-inset ring-blue-500" : "hover:bg-slate-50"}">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md ${isSel ? "bg-blue-600 text-white" : "bg-blue-50 text-blue-700 border border-blue-200"}">${escapeHtml(code)}</span>
+                <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(c.customerName || "-")}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5 truncate">${escapeHtml(c.model || "-")} • โทร ${escapeHtml(c.phone || "-")}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-xs font-bold text-slate-800">${formatTHB(c.installmentAmount)}/งวด</p>
+              <p class="text-[10px] text-slate-500">${Number(c.paidInstallments || 0)}/${Number(c.totalInstallments || 0)} งวด</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+      resultsEl.classList.remove("hidden");
+    }
+
+    function onEditLogDeviceCodeInput(showDropdown = true) {
+      const inp = document.getElementById("edit-log-device-code");
+      const clearBtn = document.getElementById("btn-clear-edit-device");
+      const code = (inp ? inp.value : "").trim();
+      if (clearBtn) {
+        if (code) clearBtn.classList.remove("hidden");
+        else clearBtn.classList.add("hidden");
+      }
       const hintEl = document.getElementById("edit-log-device-hint");
       const c = code ? adminState.contracts[code] : null;
       if (hintEl) {
@@ -2668,6 +2749,9 @@
           hintEl.textContent = "-";
           hintEl.className = "text-[11px] text-slate-500 mt-1";
         }
+      }
+      if (showDropdown) {
+        renderEditLogDeviceResults();
       }
       updateEditLogSummary();
     }
