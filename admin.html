@@ -98,9 +98,8 @@
             </div>
           </div>
           <div>
-            <label for="edit-log-time" class="block text-xs font-semibold text-slate-700 mb-1">เวลาโอนตามสลิป (24 ชม.)</label>
-            <input id="edit-log-time" type="text" inputmode="decimal" placeholder="เช่น 18.00" oninput="updateEditLogSummary()"
-                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white text-center">
+            <h1 class="text-base sm:text-lg font-bold leading-tight">สบายโฟนบางแสน</h1>
+            <p class="text-[11px] text-slate-400">ระบบตรวจสลิป แยกยอดค่าปรับ &amp; บันทึกตัดรอบรายวัน</p>
           </div>
         </div>
 
@@ -441,390 +440,9 @@
         <p class="text-xs font-bold text-slate-700">หรือกำหนดวันที่ / เวลาตัดรอบเฉพาะวัน:</p>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">วันที่ตัดรอบ</label>
-            <div class="relative w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white flex items-center justify-between cursor-pointer">
-              <span id="input-cutoff-date-display" class="text-xs font-bold text-slate-800">30/12/2026</span>
-              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-              <input id="input-cutoff-date" type="date" onchange="syncDateInputDisplays(); onCutoffModalDateChange()"
-                     onclick="if(this.showPicker) try{this.showPicker()}catch(e){}"
-                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-            </div>
-          </div>
-          <div>
-            <label for="input-cutoff-time" class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาปิดรอบ (น.)</label>
-            <input id="input-cutoff-time" type="time" value="22:00"
-                   class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white outline-none">
-          </div>
-        </div>
-        <button id="btn-save-cutoff" onclick="saveCutoffTimeForDate()"
-                class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
-          บันทึกเวลาตัดรอบวันที่เลือก
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto space-y-2 pr-1">
-        <p class="text-xs font-bold text-slate-700">ประวัติเวลาตัดรอบเฉพาะวันที่บันทึกไว้:</p>
-        <div id="daily-cutoffs-history-list" class="space-y-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 2: ปฏิเสธสลิป ==================== -->
-  <div id="modal-reject-tx" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeRejectModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">ปฏิเสธสลิปการโอนเงิน</h3>
-        <button onclick="closeRejectModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" onclick="setRejectPreset('ยอดโอนไม่ตรงกับค่างวดที่เลือก')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">ยอดโอนไม่ตรง</button>
-        <button type="button" onclick="setRejectPreset('สลิปไม่ชัดเจน / อ่าน QR ไม่ได้')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">สลิปไม่ชัด</button>
-        <button type="button" onclick="setRejectPreset('สลิปซ้ำ / เคยใช้แจ้งชำระแล้ว')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">สลิปซ้ำ</button>
-        <button type="button" onclick="setRejectPreset('โอนผิดบัญชีปลายทาง')" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">โอนผิดบัญชี</button>
-      </div>
-      <textarea id="reject-reason-input" rows="3" placeholder="ระบุเหตุผลที่ปฏิเสธสลิป..."
-                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 focus:border-rose-500 outline-none text-xs sm:text-sm bg-slate-50 focus:bg-white"></textarea>
-      <div class="flex gap-2.5">
-        <button onclick="closeRejectModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
-        <button id="btn-confirm-reject" onclick="confirmRejectTransaction()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันปฏิเสธสลิป</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3: ยืนยันลบรายการยอดชำระ ==================== -->
-  <div id="modal-delete-tx" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeDeleteModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 text-center" onclick="event.stopPropagation()">
-      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto font-bold text-lg">!</div>
-      <div>
-        <h3 class="text-base font-bold text-slate-800">ยืนยันลบรายการยอดชำระ?</h3>
-        <p id="delete-tx-summary" class="text-xs text-slate-500 mt-1">-</p>
-      </div>
-      <p class="text-[11px] text-rose-600 bg-rose-50 border border-rose-100 rounded-xl p-2.5">
-        ระบบจะลบรายการนี้ออกจากคิวและประวัติรับเงิน <strong>โดยไม่ส่งแจ้งเตือนไปยังลูกค้า</strong> และปลดล็อกรหัสอ้างอิงสลิป
-      </p>
-      <div class="flex gap-2.5">
-        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">ยกเลิก</button>
-        <button id="btn-confirm-delete" onclick="confirmDeleteTransaction()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">ยืนยันลบรายการ</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3.5: ยืนยันยกเลิกการผูก LINE / ลบข้อมูลลูกค้า ==================== -->
-  <div id="modal-delete-customer" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeDeleteCustomerModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-800">จัดการ / ลบข้อมูลลูกค้า</h3>
-        <button onclick="closeDeleteCustomerModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-
-      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs space-y-1">
-        <p id="del-cust-title" class="font-bold text-slate-800 text-sm">-</p>
-        <p id="del-cust-sub" class="text-slate-500">-</p>
-      </div>
-
-      <div class="space-y-2.5">
-        <button id="btn-unlink-customer" type="button" onclick="executeCustomerDeleteAction('UNLINK')"
-                class="w-full p-3.5 rounded-2xl border-2 border-amber-200 bg-amber-50/70 hover:bg-amber-100/70 text-left transition">
-          <p class="text-xs sm:text-sm font-bold text-amber-900">1. ยกเลิกการผูก LINE เท่านั้น (ปลดผูกบัญชี)</p>
-          <p class="text-[11px] text-amber-700 mt-0.5">ล้างการเชื่อมต่อ LINE เพื่อให้ลูกค้ากดผูกบัญชีใหม่ได้ (ข้อมูลสัญญาและประวัติเดิมยังอยู่)</p>
-        </button>
-
-        <button id="btn-full-delete-customer" type="button" onclick="executeCustomerDeleteAction('DELETE_ALL')"
-                class="w-full p-3.5 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100/70 text-left transition">
-          <p class="text-xs sm:text-sm font-bold text-rose-800">2. ลบข้อมูลลูกค้านี้ออกจากระบบทั้งหมด</p>
-          <p class="text-[11px] text-rose-600 mt-0.5">ลบทั้งสัญญา, การผูก LINE และประวัติการชำระของรหัสเครื่องนี้</p>
-        </button>
-      </div>
-
-      <button onclick="closeDeleteCustomerModal()" class="w-full py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
-        ยกเลิก
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 3.6: ย้ายรหัสเครื่องลูกค้า ==================== -->
-  <div id="modal-switch-device" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeSwitchDeviceModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-800">ย้ายรหัสเครื่องลูกค้า</h3>
-            <p class="text-[11px] text-slate-500">อัปเดตการผูกบัญชีใหม่ให้ทั้งหน้า LIFF และแชท LINE OA ทันที</p>
-          </div>
-        </div>
-        <button onclick="closeSwitchDeviceModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-
-      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1">
-        <p class="text-[11px] font-semibold text-slate-500">รหัสเครื่องเดิมที่ผูกอยู่</p>
-        <p id="switch-old-title" class="text-sm font-bold text-slate-800">-</p>
-        <p id="switch-old-sub" class="text-xs text-slate-500">-</p>
-      </div>
-
-      <div class="space-y-2 flex-1 overflow-hidden flex flex-col">
-        <label for="switch-device-search" class="block text-xs font-semibold text-slate-700">ค้นหารหัสเครื่องใหม่ที่ต้องการย้ายไป</label>
-        <div class="relative">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input id="switch-device-search" type="text" oninput="searchTargetDeviceForSwitch()"
-                 placeholder="พิมพ์รหัสลูกค้าใหม่ เช่น 32932 หรือชื่อลูกค้า..."
-                 class="w-full pl-10 pr-9 py-2.5 rounded-2xl border-2 border-blue-200 focus:border-blue-500 outline-none text-sm font-semibold text-slate-800 bg-white transition">
-          <button id="btn-clear-switch-search" type="button" onclick="clearSwitchSearchInput()" title="ล้างช่องค้นหา"
-                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs flex items-center justify-center transition">✕</button>
-        </div>
-
-        <div id="switch-device-results" class="flex-1 min-h-[100px] max-h-56 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100"></div>
-      </div>
-
-      <label class="flex items-start gap-2.5 p-3 rounded-2xl bg-amber-50/90 border border-amber-200/90 cursor-pointer select-none">
-        <input id="switch-migrate-pending" type="checkbox" checked class="mt-0.5 w-4 h-4 rounded text-blue-600 focus:ring-blue-500">
-        <span class="text-xs font-medium text-amber-900 leading-snug">
-          <strong>ย้ายสลิปที่ยังรอตรวจสอบ (PENDING)</strong> ของรหัสเก่า มารหัสเครื่องใหม่นี้ด้วยอัตโนมัติ
-        </span>
-      </label>
-
-      <div class="flex gap-2.5 pt-1">
-        <button type="button" onclick="closeSwitchDeviceModal()"
-                class="flex-1 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
-          ยกเลิก
-        </button>
-        <button id="btn-confirm-switch-device" type="button" onclick="confirmSwitchDeviceBinding()" disabled
-                class="flex-[2] py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-600/20 transition">
-          ยืนยันย้ายรหัสเครื่อง
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 4: ดูข้อมูลลูกค้า ตารางงวด และประวัติ ==================== -->
-  <div id="modal-customer-detail" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeCustomerDetailModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] flex flex-col space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <span id="cust-modal-code" class="text-xs font-mono font-bold bg-slate-900 text-white px-2.5 py-0.5 rounded-lg">-</span>
-            <h3 id="cust-modal-name" class="text-base sm:text-lg font-bold text-slate-800">-</h3>
-            <span id="cust-modal-line" class="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full">-</span>
-          </div>
-          <p id="cust-modal-sub" class="text-xs text-slate-500 mt-1">-</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btn-cust-modal-switch" type="button" onclick=""
-                  class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition">
-            ย้ายรหัสเครื่อง
-          </button>
-          <button id="btn-cust-modal-delete" type="button" onclick=""
-                  class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
-            ลบ / ปลดผูก LINE
-          </button>
-          <button onclick="closeCustomerDetailModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-        <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
-          <p class="text-[11px] text-slate-500">ค่างวดปกติ</p>
-          <p id="cust-modal-inst-amt" class="text-sm font-bold text-slate-800 mt-0.5">฿0</p>
-        </div>
-        <div class="bg-blue-50/70 rounded-2xl p-2.5 border border-blue-100">
-          <p class="text-[11px] text-blue-700">ชำระแล้ว</p>
-          <p id="cust-modal-progress" class="text-sm font-bold text-blue-800 mt-0.5">0 / 0 งวด</p>
-        </div>
-        <div class="bg-rose-50/70 rounded-2xl p-2.5 border border-rose-100">
-          <p class="text-[11px] text-rose-700">ยอดค้างชำระ</p>
-          <p id="cust-modal-overdue" class="text-sm font-bold text-rose-700 mt-0.5">฿0</p>
-        </div>
-        <div class="bg-emerald-50/70 rounded-2xl p-2.5 border border-emerald-100">
-          <p class="text-[11px] text-emerald-700">ยอดปิดบัญชี</p>
-          <p id="cust-modal-payoff" class="text-sm font-bold text-emerald-700 mt-0.5">฿0</p>
-        </div>
-      </div>
-
-      <div class="bg-slate-100 p-1 rounded-2xl grid grid-cols-2 gap-1">
-        <button id="cust-subtab-btn-schedule" onclick="switchCustModalTab('schedule')"
-                class="py-2 px-3 rounded-xl text-xs font-bold bg-white text-slate-900 shadow-sm transition">
-          ตารางวันครบกำหนดชำระ
-        </button>
-        <button id="cust-subtab-btn-history" onclick="switchCustModalTab('history')"
-                class="py-2 px-3 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-          <span>ประวัติการชำระ (รวมชีตเก่า)</span>
-          <span id="cust-modal-hist-count" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">0</span>
-        </button>
-      </div>
-
-      <div class="flex-1 overflow-y-auto pr-1">
-        <div id="cust-modal-panel-schedule" class="space-y-2"></div>
-        <div id="cust-modal-panel-history" class="hidden space-y-2"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 5: ขยายรูปสลิปเต็มจอ ==================== -->
-  <div id="modal-slip-viewer" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeSlipViewer)" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="max-w-md w-full flex flex-col items-center" onclick="event.stopPropagation()">
-      <div class="w-full flex items-center justify-between text-white mb-3">
-        <p id="modal-slip-caption" class="text-xs font-medium text-slate-200 truncate">-</p>
-        <button onclick="closeSlipViewer()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white">✕</button>
-      </div>
-      <img id="modal-slip-img" src="" alt="Slip" class="max-h-[75vh] w-auto rounded-2xl shadow-2xl bg-white object-contain">
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 6: รับชำระเงินสดหน้าร้าน ==================== -->
-  <div id="modal-cash-payment" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeCashPaymentModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] flex flex-col space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-800">รับชำระเงินสดหน้าร้าน</h3>
-            <p class="text-[11px] text-slate-500">ค้นหารหัสเครื่องเพื่อบันทึกยอดลงระบบและตัดรอบบัญชี</p>
-          </div>
-        </div>
-        <button onclick="closeCashPaymentModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-
-      <div class="space-y-2">
-        <label for="cash-search-input" class="block text-xs font-semibold text-slate-700">ค้นหารหัสเครื่อง / ชื่อลูกค้า / เบอร์โทร</label>
-        <div class="relative">
-          <input id="cash-search-input" type="text" oninput="searchCustomerForCash()"
-                 placeholder="พิมพ์รหัสเครื่อง เช่น 32451 หรือชื่อลูกค้า..."
-                 class="w-full pl-10 pr-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-emerald-500 outline-none text-sm font-medium bg-slate-50 focus:bg-white transition">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-        <div id="cash-search-results" class="hidden max-h-44 overflow-y-auto rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-sm"></div>
-      </div>
-
-      <div id="cash-selected-form" class="hidden flex-1 overflow-y-auto space-y-4 pr-0.5">
-        <div class="bg-slate-900 text-white rounded-2xl p-4 space-y-2">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span id="cash-cust-code" class="text-xs font-mono font-bold bg-emerald-500 text-white px-2 py-0.5 rounded-md">-</span>
-                <span id="cash-cust-line-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/15 text-emerald-300">-</span>
-              </div>
-              <p id="cash-cust-name" class="text-base font-bold mt-1">-</p>
-              <p id="cash-cust-model" class="text-xs text-slate-300">-</p>
-            </div>
-            <button type="button" onclick="clearCashSelectedCustomer()" class="text-[11px] text-slate-300 hover:text-white underline shrink-0">
-              เปลี่ยนลูกค้า
-            </button>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-xs">
-            <div class="bg-white/5 rounded-xl p-2">
-              <p class="text-[10px] text-slate-400">ค่างวดปกติ</p>
-              <p id="cash-cust-inst-amt" class="font-bold text-white mt-0.5">฿0</p>
-            </div>
-            <div class="bg-white/5 rounded-xl p-2">
-              <p class="text-[10px] text-slate-400">ชำระแล้ว</p>
-              <p id="cash-cust-progress" class="font-bold text-emerald-300 mt-0.5">0/0 งวด</p>
-            </div>
-            <div class="bg-white/5 rounded-xl p-2">
-              <p class="text-[10px] text-slate-400">ยอดค้าง</p>
-              <p id="cash-cust-overdue" class="font-bold text-rose-300 mt-0.5">฿0</p>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-xs font-semibold text-slate-700 mb-1.5">เลือกยอดรับชำระด่วน:</p>
-          <div id="cash-quick-presets" class="flex flex-wrap gap-1.5"></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="cash-input-installment" class="block text-xs font-semibold text-slate-700 mb-1">งวดที่ชำระ</label>
-            <input id="cash-input-installment" type="text" placeholder="เช่น 5 หรือ 5-6"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
-          </div>
-          <div>
-            <label for="cash-input-amount" class="block text-xs font-semibold text-slate-700 mb-1">ยอดตัดค่างวด (บาท)</label>
-            <input id="cash-input-amount" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00"
-                   oninput="updateCashTotalPreview()"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 focus:border-emerald-500 outline-none text-base font-bold text-emerald-700 bg-emerald-50/40 focus:bg-white">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="cash-input-penalty" class="block text-xs font-semibold text-rose-700 mb-1">ค่าปรับ / ค่าปลด (บาท)</label>
-            <input id="cash-input-penalty" type="number" inputmode="decimal" step="0.01" min="0" value="0" placeholder="0.00"
-                   oninput="updateCashTotalPreview()"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-rose-300 focus:border-rose-500 outline-none text-sm font-bold text-rose-600 bg-rose-50/40 focus:bg-white">
-          </div>
-          <div class="flex flex-col justify-end">
-            <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white flex items-center justify-between text-xs">
-              <span class="text-slate-300">รวมรับสด:</span>
-              <strong id="cash-total-preview" class="text-sm text-emerald-300">฿0.00</strong>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label for="cash-input-note" class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
-          <input id="cash-input-note" type="text" placeholder="เช่น ชำระเงินสดที่หน้าร้านบางแสน"
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs sm:text-sm bg-slate-50 focus:bg-white">
-        </div>
-
-        <div class="flex gap-2.5 pt-1">
-          <button type="button" onclick="closeCashPaymentModal()"
-                  class="flex-1 py-3 rounded-2xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
-            ยกเลิก
-          </button>
-          <button id="btn-submit-cash" type="button" onclick="submitCashPayment()"
-                  class="flex-[2] py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition">
-            ยืนยันรับชำระเงินสด
-          </button>
-        </div>
-      </div>
-
-      <div id="cash-empty-hint" class="py-8 text-center text-xs text-slate-400">
-        พิมพ์รหัสเครื่องหรือชื่อลูกค้าในช่องด้านบนเพื่อเลือกรายการรับชำระเงินสด
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL 7: แก้ไขงวด/ยอดเงิน และส่งแจ้งลูกค้าอีกรอบ ==================== -->
-  <div id="modal-edit-log" onmousedown="onModalBackdropMouseDown(event, this)" onclick="onModalBackdropClick(event, this, closeEditLogModal)" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4" onclick="event.stopPropagation()">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-base font-bold text-slate-800">แก้ไขงวดที่ / จำนวนเงิน &amp; ส่งแจ้งลูกค้า</h3>
-          <p class="text-[11px] text-slate-500">แก้ยอดในประวัติรับเงินและส่งยืนยันเข้าแชท LINE ลูกค้าอีกรอบได้ทันที</p>
-        </div>
-        <button onclick="closeEditLogModal()" class="p-2 rounded-full hover:bg-slate-100 text-slate-500">✕</button>
-      </div>
-
-      <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 text-xs space-y-1">
-        <div class="flex items-center justify-between gap-2">
-          <p id="edit-log-title" class="font-bold text-slate-800 text-sm">-</p>
-          <span id="edit-log-line-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">-</span>
-        </div>
-        <p id="edit-log-sub" class="text-slate-500">-</p>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="edit-log-inst" class="block text-xs font-semibold text-slate-700 mb-1">งวดที่ (เช่น 5 หรือ 7-10)</label>
-          <input id="edit-log-inst" type="text" oninput="updateEditLogSummary()"
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm font-bold text-slate-800 bg-slate-50 focus:bg-white">
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label for="edit-log-date" class="block text-xs font-semibold text-slate-700 mb-1">วันที่โอนตามสลิป</label>
-            <input id="edit-log-date" type="date" oninput="updateEditLogSummary()"
-                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
-          </div>
-          <div>
-            <label for="edit-log-time" class="block text-xs font-semibold text-slate-700 mb-1">เวลาโอนตามสลิป (น.)</label>
-            <input id="edit-log-time" type="time" oninput="updateEditLogSummary()"
-                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+            <label for="edit-log-time" class="block text-xs font-semibold text-slate-700 mb-1">เวลาโอนตามสลิป (24 ชม.)</label>
+            <input id="edit-log-time" type="text" inputmode="decimal" placeholder="เช่น 18.00" oninput="updateEditLogSummary()"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white text-center">
           </div>
         </div>
 
@@ -1634,10 +1252,22 @@
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (24 ชม.)</label>
-                  <input id="approve-time-${escapeAttr(tx.txId)}" type="text" inputmode="decimal" value="${formatTimeInputVal(effIso).replace(':', '.')}" placeholder="เช่น 17.58"
-                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white text-center">
-                </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
+                    ${sourceBadge}
+                    ${isUnbound
+                      ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
+                      : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>`
+                    }
+                    ${!isUnbound ? `
+                      <button type="button" onclick="openSwitchDeviceModal('${escapeAttr(tx.deviceCode)}', '${escapeAttr(tx.txId)}')"
+                              class="text-[10px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-md transition">
+                        ⇄ ย้ายรหัสลูกค้า
+                      </button>
+                    ` : ""}
+                    ${split.penaltyAmt > 0 ? `<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-md">มีค่าปรับ/ค่าปลด</span>` : ""}
+                    ${dupInfo ? `<span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md">⚠️ สลิปซ้ำ</span>` : ""}
+                  </div>
                   <p class="font-bold text-sm text-slate-800 mt-1">${escapeHtml(tx.customerName || slipSender || "ไม่ระบุชื่อในระบบ")}</p>
                   <p class="text-[11px] text-slate-600 font-medium">
                     ${hasDistinctSlipTime ? "เวลาโอนจริง:" : "เวลาโอน/แจ้ง:"} <strong class="text-slate-900">${formatThaiDateTime(effIso)}</strong>
@@ -1732,9 +1362,9 @@
                          class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
                 </div>
                 <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (น.)</label>
-                  <input id="approve-time-${escapeAttr(tx.txId)}" type="time" value="${formatTimeInputVal(effIso)}"
-                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">เวลาโอน (24 ชม.)</label>
+                  <input id="approve-time-${escapeAttr(tx.txId)}" type="text" inputmode="decimal" value="${formatTimeInputVal(effIso).replace(':', '.')}" placeholder="เช่น 17.58"
+                         class="w-full px-2.5 py-1.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-xs font-bold text-slate-800 bg-slate-50 focus:bg-white text-center">
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">ชื่อผู้โอน</label>
