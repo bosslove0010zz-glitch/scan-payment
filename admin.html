@@ -1492,6 +1492,72 @@
     }
 
     // ==================== TAB 1: PENDING QUEUE ====================
+    function getDuplicateLogInfoMap() {
+      const logs = adminState.paymentLogs || [];
+      const refMap = {};
+      const fpMap = {};
+
+      logs.forEach(log => {
+        if (!log || String(log.status || "").toUpperCase() === "REJECTED") return;
+        const ref = String(log.transRef || "").trim();
+        if (ref) {
+          if (!refMap[ref]) refMap[ref] = [];
+          refMap[ref].push(log);
+        }
+        const code = String(log.deviceCode || "").trim();
+        const amt = Math.round(Number(log.slipAmount || log.expectedAmount || 0) * 100);
+        const ts = log._effectiveTs || 0;
+        if (code && code !== "UNBOUND" && amt > 0 && ts > 0) {
+          const minBucket = Math.floor(ts / 60000);
+          const fpKey = `${code}|${amt}|${minBucket}`;
+          if (!fpMap[fpKey]) fpMap[fpKey] = [];
+          fpMap[fpKey].push(log);
+        }
+      });
+
+      const dupInfoByTxId = {};
+      logs.forEach(log => {
+        if (!log || String(log.status || "").toUpperCase() === "REJECTED") return;
+        const related = new Map();
+
+        const ref = String(log.transRef || "").trim();
+        if (ref && refMap[ref]) {
+          refMap[ref].forEach(item => {
+            if (item.txId !== log.txId) related.set(item.txId, item);
+          });
+        }
+
+        const code = String(log.deviceCode || "").trim();
+        const amt = Math.round(Number(log.slipAmount || log.expectedAmount || 0) * 100);
+        const ts = log._effectiveTs || 0;
+        if (code && code !== "UNBOUND" && amt > 0 && ts > 0) {
+          const minBucket = Math.floor(ts / 60000);
+          [minBucket - 1, minBucket, minBucket + 1].forEach(b => {
+            const list = fpMap[`${code}|${amt}|${b}`];
+            if (list) {
+              list.forEach(item => {
+                if (item.txId !== log.txId && Math.abs((item._effectiveTs || 0) - ts) <= 60000) {
+                  related.set(item.txId, item);
+                }
+              });
+            }
+          });
+        }
+
+        const relatedArr = Array.from(related.values());
+        if (relatedArr.length > 0) {
+          dupInfoByTxId[log.txId] = {
+            count: relatedArr.length,
+            hasPendingDuplicate: relatedArr.some(r => String(r.status || "").toUpperCase() === "PENDING_ADMIN"),
+            hasApprovedDuplicate: relatedArr.some(r => String(r.status || "").toUpperCase() === "APPROVED"),
+            relatedTxIds: relatedArr.map(r => r.txId)
+          };
+        }
+      });
+
+      return dupInfoByTxId;
+    }
+
     function getSplitAmountsForLog(tx) {
       const totalSlip = Number(tx.slipAmount || tx.expectedAmount || 0);
       const hasExplicitInst = tx.installmentPaidAmount !== undefined && tx.installmentPaidAmount !== null && tx.installmentPaidAmount !== "";
@@ -1525,6 +1591,7 @@
         const tb = b._effectiveTs || 0;
         return sortOrder === "ASC" ? ta - tb : tb - ta;
       });
+      const dupMap = getDuplicateLogInfoMap();
 
       const nonSlipItems = pending.filter(isNonSlipPendingLog);
       const clearBtn = document.getElementById("btn-clear-nonslips");
@@ -1555,14 +1622,21 @@
         const hasDistinctSlipTime = Boolean(tx.slipDateTime || tx.transferTime || tx.transDate);
         const isUnbound = !tx.deviceCode || tx.deviceCode === "UNBOUND" || !adminState.contracts[tx.deviceCode];
         const slipSender = tx.senderName || tx.lineDisplayName || "";
+        const dupInfo = dupMap[tx.txId] || null;
+      const isLineOaSource = tx.source === "LINE_OA_CHAT" || tx.paymentType === "LINE_CHAT_SLIP" || String(tx.failReason || "").includes("LINE OA");
+      const sourceBadge = isLineOaSource
+        ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">💬 ส่งใน LINE OA</span>`
+        : `<span class="text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-md">📱 ส่งใน LIFF</span>`;
 
-        return `
-          <div class="bg-white rounded-3xl p-4 border ${isUnbound ? "border-rose-300 ring-2 ring-rose-100" : split.penaltyAmt > 0 ? "border-rose-300" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
-            <div class="space-y-3">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
+      return `
+        <div class="bg-white rounded-3xl p-4 border ${dupInfo ? "border-rose-400 ring-2 ring-rose-100" : isUnbound ? "border-rose-300 ring-2 ring-rose-100" : split.penaltyAmt > 0 ? "border-rose-300" : "border-amber-200"} shadow-sm flex flex-col justify-between space-y-3">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md">#${idx + 1}</span>
+                  ${sourceBadge}
+                  ${dupInfo ? `<span class="text-[10px] font-bold bg-rose-600 text-white px-2 py-0.5 rounded-md">⚠️ สลิปซ้ำ (${dupInfo.count + 1} ใบ)</span>` : ""}
                     ${isUnbound
                       ? `<span class="text-xs font-bold bg-rose-600 text-white px-2.5 py-0.5 rounded-md">ยังไม่ผูกบัญชี</span>`
                       : `<span class="text-xs font-mono font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">${escapeHtml(tx.deviceCode)}</span>`
@@ -1606,6 +1680,12 @@
               ${tx.failReason ? `
                 <div class="bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 text-[11px] text-amber-900">
                   <strong>สาเหตุที่ต้องตรวจ:</strong> ${escapeHtml(tx.failReason)}
+                </div>
+              ` : ""}
+
+              ${dupInfo ? `
+                <div class="bg-rose-50 border border-rose-300 rounded-xl p-2.5 text-[11px] text-rose-700 font-semibold">
+                  ⚠️ พบสลิปซ้ำในระบบ (${dupInfo.count} รายการที่เวลา/ยอด/รหัสอ้างอิงตรงกัน)${dupInfo.hasApprovedDuplicate ? " — มีรายการอนุมัติแล้วในประวัติรับเงิน" : ""}
                 </div>
               ` : ""}
 
@@ -2111,6 +2191,7 @@
       if (indicatorEl) indicatorEl.textContent = sortOrder === "ASC" ? "↑ (น้อย→มาก)" : "↓ (มาก→น้อย)";
 
       const rows = getFilteredLogs();
+      const dupMap = getDuplicateLogInfoMap();
 
       let approvedSum = 0;
       let approvedInstSum = 0;
@@ -2146,14 +2227,15 @@
         const hasDistinctSlipTime = Boolean(log.slipDateTime || log.transferTime || log.transDate);
         const slipSender = log.senderName || (isCash ? "ชำระเงินสดหน้าร้าน" : "-");
         const boundInfo = getBoundCustomerInfoForLog(log);
+        const dupInfo = dupMap[log.txId] || null;
 
         let statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>อนุมัติแล้ว</span>`;
-        if (st === "PENDING_ADMIN") statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>รอตรวจสอบ</span>`;
-        else if (st === "REJECTED") statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>ไม่ผ่าน</span>`;
-
+        const isLineOaSource = log.source === "LINE_OA_CHAT" || log.paymentType === "LINE_CHAT_SLIP" || String(log.failReason || "").includes("LINE OA");
         const methodBadge = isCash
           ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">เงินสด</span>`
-          : `<span class="text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded font-semibold">โอน/สลิป</span>`;
+          : isLineOaSource
+            ? `<span class="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded font-semibold">💬 ส่งใน LINE OA</span>`
+            : `<span class="text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.5 rounded font-semibold">📱 ส่งใน LIFF</span>`;
 
         return `
           <tr class="hover:bg-slate-50/80 transition">
@@ -2203,6 +2285,10 @@
             <td class="py-3 px-4 text-xs text-slate-500 max-w-[210px]">
               ${log.verifiedBy ? `<p class="font-medium text-slate-700">โดย: ${escapeHtml(log.verifiedBy)}</p>` : ""}
               ${log.failReason ? `<p class="text-[11px] ${st === "APPROVED" || isCash ? "text-slate-500" : "text-rose-600"} truncate" title="${escapeAttr(log.failReason)}">${escapeHtml(log.failReason)}</p>` : ""}
+              ${dupInfo && dupInfo.hasPendingDuplicate && st !== "PENDING_ADMIN"
+                ? `<button type="button" onclick="switchAdminTab('pending')" class="mt-1 inline-block text-left text-[11px] font-bold text-rose-600 hover:text-rose-700 underline">⚠️ มีสลิปซ้ำรอตรวจสอบในคิวตรวจสลิป</button>`
+                : (dupInfo ? `<p class="mt-1 text-[11px] font-bold text-rose-600">⚠️ พบสลิปซ้ำในระบบ (${dupInfo.count + 1} ใบ)</p>` : "")
+              }
             </td>
             <td class="py-3 px-4 text-center whitespace-nowrap">
               <div class="inline-flex items-center justify-center gap-1.5 flex-nowrap">
@@ -2940,7 +3026,7 @@
             "success"
           );
         } else if (sw.sourceTxId) {
-          // กรณีสลิปรอตรวจที่ยังไม่มี lineUserId -> ย้ายรหัสเครื่องของสลิปใบนั้นโดยตรงบน Firebase
+          // กรณีสลิปรอตรวจที่ยังไม่มี lineUserId -> ย้ายรหัสเครื่องทั้ง paymentLogs และ paymentHistory บน Firebase
           const nextInst = Math.min(
             Number(newContract.paidInstallments || 0) + 1,
             Number(newContract.totalInstallments || 0) || 99
@@ -2955,8 +3041,30 @@
               switchedFromDevice: sw.oldDeviceCode
             })
           });
+
+          // ย้ายประวัติใน paymentHistory จากรหัสเก่าไปรหัสใหม่ด้วย
+          try {
+            const oldHistRes = await fetch(`${base}/paymentHistory/${encodeURIComponent(sw.oldDeviceCode)}/${encodeURIComponent(sw.sourceTxId)}.json`);
+            if (oldHistRes.ok) {
+              const oldHist = await oldHistRes.json();
+              if (oldHist) {
+                oldHist.installmentNo = String(nextInst);
+                await fetch(`${base}/paymentHistory/${encodeURIComponent(newCode)}/${encodeURIComponent(sw.sourceTxId)}.json`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(oldHist)
+                });
+                await fetch(`${base}/paymentHistory/${encodeURIComponent(sw.oldDeviceCode)}/${encodeURIComponent(sw.sourceTxId)}.json`, {
+                  method: "DELETE"
+                });
+              }
+            }
+          } catch (histErr) {
+            console.warn("Move paymentHistory failed:", histErr);
+          }
+
           closeSwitchDeviceModal();
-          showToast(`ย้ายสลิปไปรหัส ${newCode} เรียบร้อยแล้ว!`, "success");
+          showToast(`ย้ายสลิปไปรหัส ${newCode} แล้ว (ยังไม่มี LINE User ID จึงไม่ได้แก้ชีต LINE_USERS)`, "info");
         } else {
           throw new Error("ไม่พบข้อมูลบัญชี LINE สำหรับย้ายรหัส");
         }
