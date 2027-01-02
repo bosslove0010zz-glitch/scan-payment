@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-wid๐th, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>สบายโฟนบางแสน | Admin Dashboard</title>
   <link rel="icon" type="image/jpeg" href="https://img2.pic.in.th/859255158_4149919365312804_1830451656999917195_n.jpeg" />
 
@@ -1772,6 +1772,98 @@
       if (c && instEl) {
         const nextInst = Math.min(Number(c.paidInstallments || 0) + 1, Number(c.totalInstallments || 0) || 99);
         instEl.value = String(nextInst);
+      }
+    }
+
+    async function handleApproveTx(txId) {
+      const tx = adminState.paymentLogs.find(l => l.txId === txId);
+      if (!tx) {
+        showToast("ไม่พบรายการธุรกรรมนี้", "error");
+        return;
+      }
+
+      const instAmtEl = document.getElementById(`approve-amt-${txId}`);
+      const penAmtEl = document.getElementById(`approve-penalty-${txId}`);
+      const instNoEl = document.getElementById(`approve-inst-${txId}`);
+      const timeEl = document.getElementById(`approve-time-${txId}`);
+      const senderEl = document.getElementById(`approve-sender-${txId}`);
+      const bindSelectEl = document.getElementById(`bind-select-${txId}`);
+      const btn = document.getElementById(`btn-approve-${txId}`);
+
+      const installmentAmount = Math.max(0, parseFloat(instAmtEl ? instAmtEl.value : 0) || 0);
+      const penaltyAmount = Math.max(0, parseFloat(penAmtEl ? penAmtEl.value : 0) || 0);
+      const totalAmount = Math.round((installmentAmount + penaltyAmount) * 100) / 100;
+      const installmentNo = (instNoEl ? instNoEl.value : "").trim();
+      const transferTime = (timeEl ? timeEl.value : "").trim();
+      const senderName = (senderEl ? senderEl.value : "").trim();
+
+      let targetDeviceCode = String(tx.deviceCode || "").trim();
+      const isUnbound = !targetDeviceCode || targetDeviceCode === "UNBOUND" || !adminState.contracts[targetDeviceCode];
+      if (isUnbound && bindSelectEl && bindSelectEl.value) {
+        targetDeviceCode = bindSelectEl.value;
+      }
+
+      if (!targetDeviceCode || targetDeviceCode === "UNBOUND") {
+        showToast("กรุณาเลือกรหัสเครื่องของลูกค้าก่อนกดอนุมัติ", "error");
+        return;
+      }
+      if (!installmentNo) {
+        showToast("กรุณาระบุงวดที่ชำระ", "error");
+        return;
+      }
+      if (totalAmount <= 0) {
+        showToast("กรุณาระบุยอดเงินที่ต้องการอนุมัติให้มากกว่า 0", "error");
+        return;
+      }
+
+      let slipDateTimeIso = "";
+      if (transferTime && /^\d{2}:\d{2}$/.test(transferTime)) {
+        const baseIso = tx._effectiveIso || tx.createdAt;
+        const baseDate = baseIso ? new Date(baseIso) : new Date();
+        if (!isNaN(baseDate.getTime())) {
+          const dateKey = getLocalDateKey(baseDate);
+          const parsed = new Date(`${dateKey}T${transferTime}:00+07:00`);
+          if (!isNaN(parsed.getTime())) slipDateTimeIso = parsed.toISOString();
+        }
+      }
+
+      const prevText = btn ? btn.textContent : "อนุมัติยอดนี้";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "กำลังอนุมัติ...";
+      }
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "adminDecision",
+            txId: txId,
+            decision: "APPROVED",
+            deviceCode: targetDeviceCode,
+            installmentNo: installmentNo,
+            installmentAmount: installmentAmount,
+            penaltyAmount: penaltyAmount,
+            approvedAmount: totalAmount,
+            transferTime: transferTime,
+            slipDateTime: slipDateTimeIso,
+            senderName: senderName,
+            adminName: adminState.adminName
+          })
+        });
+        const result = await res.json();
+        if (!result.success) throw new Error(result.error || "อนุมัติยอดไม่สำเร็จ");
+
+        showToast(`อนุมัติยอด ${formatTHB(totalAmount)} (งวดที่ ${installmentNo}) เรียบร้อยแล้ว!`, "success");
+        await loadAllData(false);
+      } catch (err) {
+        console.error("Approve Error:", err);
+        showToast("เกิดข้อผิดพลาด: " + err.message, "error");
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
       }
     }
 
