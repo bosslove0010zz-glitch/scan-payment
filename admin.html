@@ -2230,6 +2230,11 @@
         const dupInfo = dupMap[log.txId] || null;
 
         let statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>อนุมัติแล้ว</span>`;
+        if (st === "PENDING_ADMIN") {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>รอตรวจสอบ</span>`;
+        } else if (st === "REJECTED") {
+          statusBadge = `<span class="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-100 text-rose-700"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>ไม่ผ่าน</span>`;
+        }
         const isLineOaSource = log.source === "LINE_OA_CHAT" || log.paymentType === "LINE_CHAT_SLIP" || String(log.failReason || "").includes("LINE OA");
         const methodBadge = isCash
           ? `<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">เงินสด</span>`
